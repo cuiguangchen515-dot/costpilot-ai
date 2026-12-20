@@ -92,3 +92,13 @@ body:has(.cp){margin:0;background:#f3f6f4}
 .cp-bar{padding:8px 12px 8px 17px}.cp-compose{padding:2px 14px 12px}.cp-input textarea{height:65px}.cp-preset span{height:28px;width:28px}
 .cp-start p{margin-bottom:15px}.cp .cp-preset{padding:7px 11px}.cp-panel{padding:18px}.cp-hint{font-size:11px}.cp footer{font-size:10px}.cp-turn section p{font-size:14px}.cp-count input{font-size:16px}}
 .cp-check{display:flex;align-items:center;gap:6px;font-size:13px;margin:12px 0;color:#526462}.cp-check input,.cp-warn input{accent-color:#076953}
+.cp-edit{background:#f4f8f6;border:1px solid #dae7de;border-radius:14px;padding:16px;margin:12px 0;overflow-wrap:anywhere;line-height:1.65}
+.cp .cp-edit p,.cp-edit details{margin:7px 0;font-size:13px}
+.cp-edit summary{color:#09644c;cursor:pointer}
+.cp-edit input,.cp-edit select{border:1px solid #bdcdc6;background:white;padding:8px;border-radius:8px}
+.cp-edit input{width:100%;margin:6px 0 10px}
+.cp-edit .cp-rail{flex-wrap:wrap}
+.cp-edit .cp-swap button{padding:4px 0;font-size:13px;display:block;text-align:left}
+.cp .cp-edit h3{font-size:15px}
+.cp-delta{background:white;margin-top:12px;padding:12px;border-radius:10px;border-left:3px solid #087557}
+.cp-edit ol{padding-left:20px;font-size:13px}

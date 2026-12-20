@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {Board, type Geometry} from './Board'
+import {Editor, type Revision} from './Editor'
 import './studio.css'
 
 type Fields=Record<string,string|number>
@@ -58,10 +59,12 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   const [live,setLive]=useState(false),[consent,agree]=useState(false)
   const [project,attach]=useState<Project>(),[quote,estimate]=useState<Quote>(),[count,quantity]=useState('')
   const help=useRef<HTMLDialogElement>(null), input=useRef<HTMLTextAreaElement>(null), scroll=useRef<HTMLDivElement>(null)
+  const [view,setView]=useState<Revision>()
+  const edited=!!view?.history.length
   const last=turns[turns.length-1]?.r
   const data=last?.parameters||last?.observed||{}
   const valid=last?.status==='VALID'
-  const ready=valid&&!busy&&!draft.trim()
+  const ready=valid&&!edited&&!busy&&!draft.trim()
   const dirty=!!draft.trim()
   const frozen=!!busy||!catalog
   const downloadable=useRef<Blob>()
@@ -78,14 +81,14 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       if(op==='reset'){
         if(session)await api({op,session,revision:turns.length}).catch(()=>{})
         setTurns([]);setSession('');write('');attach(undefined);estimate(undefined);quantity('');setLive(false);agree(false);demoMode(false)
-        downloadable.current=undefined;return
+        setView(undefined);downloadable.current=undefined;return
       }
       const opts=op==='ask'?{provider:live?'deepseek':'mock',confirmed:live&&consent,text:draft.trim()}:(op==='quote'||op==='demo')?{count:Number(count)}:{}
       const r=await api({op,session,revision:turns.length,...opts})
       if(op==='ask'){
         const {session:id,...clean}=r
         setSession(id);setTurns(t=>[...t,{text:draft.trim(),r:clean}]);write('');demoMode(false)
-        attach(undefined);estimate(undefined);quantity('');downloadable.current=undefined
+        attach(undefined);estimate(undefined);quantity('');setView(undefined);downloadable.current=undefined
       }else if(op==='generate'){
         const bytes=Uint8Array.from(atob(r.archive),c=>c.charCodeAt(0))
         const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -96,8 +99,29 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     }catch(e){warn(e instanceof Error&&e.message.length<90?e.message:'本地服务不可用，请检查进程。')}
     finally{setBusy('')}
   }
+  async function edit(op:string,extra:object){
+    if(busy||dirty)return
+    setBusy(op);warn('')
+    try{
+      const r=await api({op,session,revision:turns.length,...extra})
+      if(r.archive){
+        const {archive,...rev}=r
+        const bytes=Uint8Array.from(atob(archive),c=>c.charCodeAt(0))
+        const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
+        if(sha!==r.sha256||r.nativeDRC!=='NOT_RUN')throw Error('工程回读失败，请重新读取版本。')
+        downloadable.current=new Blob([bytes],{type:'application/octet-stream'})
+        setView(rev)
+        if(op!=='inspect'){estimate(undefined);quantity('');demoMode(false)}
+      }
+      return r
+    }catch{
+      // A lost response may follow a successful apply. Require a fresh server snapshot.
+      downloadable.current=undefined;setView(undefined);estimate(undefined)
+      warn('修改未确认。请重新查看工程，核实当前版本。')
+    }finally{setBusy('')}
+  }
   function report(){
-    const result={version:'S9.0',app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:view?'S9.5':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
     save('CostPilot_S9_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
@@ -110,7 +134,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.5 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -135,7 +159,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           <div className="cp-compose">
             {err&&<p className="cp-warn" role="alert">{err} {!catalog&&<button onClick={connect}>重试</button>}</p>}
             {live&&!session&&<label className="cp-warn"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> 允许本次对话将用户原文发往 DeepSeek，每轮最多 3 次付费调用。</label>}
-            <div className="cp-input"><textarea ref={input} aria-label="设计需求" rows={3} maxLength={2000} disabled={frozen} value={draft} placeholder={last?'补充参数，例如“负载 30 mA”':'例如，做一块 3.3 V 转 1.8 V 的 LDO 小板…'} onChange={e=>write(e.target.value)}
+            <div className="cp-input"><textarea ref={input} aria-label="设计需求" rows={3} maxLength={2000} disabled={frozen} value={draft} placeholder={project?'新需求会重置工程。改器件请用“查看工程与修改参数”。':last?'补充参数，例如“负载 30 mA”':'例如，做一块 3.3 V 转 1.8 V 的 LDO 小板…'} onChange={e=>write(e.target.value)}
               onKeyDown={e=>{if(!e.nativeEvent.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(askReady)act('ask')}}}/>
               <div className="cp-rail"><select disabled={frozen||!!session} aria-label="运行模式" value={live?'deepseek':'mock'} onChange={e=>{setLive(e.target.value==='deepseek');agree(false)}}>
                 <option value="mock">Mock · 离线</option><option value="deepseek" disabled={!catalog?.live}>DeepSeek {catalog?.live?'· 联网':'· 未配置'}</option></select>
@@ -146,16 +170,18 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         </section>
         <aside className="cp-card cp-inspect">
           <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
-          <div className="cp-panel"><div className="cp-rail"><h3>参数与依据</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>
+          <div className="cp-panel"><div className="cp-rail"><h3>{edited?'原始需求与依据':'参数与依据'}</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>
           {!Object.keys(data).length&&<div className="cp-empty">发送需求后，在这里核对参数、单位和原文出处。</div>}
           {Object.entries(data).map(([k,v])=><div key={k} className="cp-field"><span>{catalog?.units[k]||k}</span><b>{v}</b><small>{last?.evidence?.[k]?.map(e=>'第'+e.turn+'轮 · '+e.quote).join('，')}</small></div>)}
           {last?.missing?.map(k=><div key={k} className="cp-warn">请确认 {catalog?.units[k]||k}</div>)}
           {project?<div className="cp-got">
             <p>{project.counts.parts} 器件 · {project.counts.pins} 焊盘 · {project.counts.nets} 网络 · {project.counts.vias} 过孔</p>
-            <button className="cp-primary cp-wide" onClick={()=>downloadable.current&&save(project.file,downloadable.current)}>下载评审工程 .epro2</button>
+            <Editor key={project.sha256} view={view} disabled={!!busy||dirty} request={edit}/>
+            <button className="cp-primary cp-wide" disabled={!!busy||dirty||!downloadable.current} onClick={()=>downloadable.current&&save(view?.file||project.file,downloadable.current)}>{edited?'下载修改工程 .epro2':'下载评审工程 .epro2'}</button>
             <p className="cp-warn">原生 DRC 未运行。导入后请重铺、全检，再保存并关闭双标签，重开复检。</p>
           </div>:<button disabled={!ready} className="cp-primary cp-wide" onClick={()=>act('generate')}>确认参数并生成工程 <Icon path="M4 12h16m-6-6 6 6-6 6"/></button>}
           <h3 className="cp-price">物料估算</h3>
+          {edited&&<p className="cp-warn">QUOTE_INCOMPLETE · 修改后的物料未纳入三档报价。</p>}
           <div className="cp-count"><input aria-label="套数" inputMode="numeric" value={count} disabled={!ready} onChange={e=>{quantity(e.target.value);estimate(undefined)}} placeholder="输入套数"/>套
             <button className="cp-outline" disabled={!ready||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={()=>act(demo?'demo':'quote')}>查看三档</button></div>
           {valid&&<label className="cp-check"><input type="checkbox" checked={demo} disabled={!ready} onChange={e=>{demoMode(e.target.checked);estimate(undefined)}}/>使用模拟单价演示（非真实报价）</label>}
