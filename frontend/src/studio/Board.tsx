@@ -1,0 +1,34 @@
+import {useState} from 'react'
+export type Geometry = {
+  lines:[number,number,number,number,number,string,number][]
+  vias:[number,number,number,string][]
+  refs:[string,number,number][]
+}
+export function Board({geometry:g,width:w,height:h}:{geometry?:Geometry,width:number,height:number}){
+  const [focus,select]=useState('')
+  const nets=g ? Array.from(new Set([...g.lines.map(l=>l[5]),...g.vias.map(v=>v[3])])).sort() : []
+  return <section className="cp-board">
+    <div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>
+      {g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
+    {g ? <svg viewBox={[-1,-1,w+2,h+2].join(' ')} className="cp-diagram" aria-label="工程线段和过孔坐标">
+      <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
+      {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
+      {g.vias.map(([x,y,r,n],i)=><circle key={i} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
+      {g.refs.map(([k,x,y])=><text key={k} x={x} y={y} textAnchor="middle" fontSize={w/33} fill="#fff" stroke="#102929" strokeWidth={w/115} paintOrder="stroke">{k}</text>)}
+      </svg> : <svg viewBox="0 0 410 174" className="cp-diagram" aria-label="示意电路板，等待生成">
+      <g transform="translate(35 12)" fill="none" stroke="#6fc8a8" strokeWidth="1.4" strokeLinejoin="round">
+        <rect x="37" y="8" width="266" height="137" rx="10" fill="#153f39" stroke="#72b79d"/>
+        {[[50,21],[290,21],[50,132],[290,132]].map(([x,y])=><circle key={x+','+y} cx={x} cy={y} r="4" stroke="#9bcbaf"/>)}
+        <path d="M4 49H95L112 66H154M4 97H87L105 79H153M62 97V117H118L141 94H163M81 49V32H145L167 54V70M178 67V36H218L231 49H335M185 80H240L257 97H335M181 93L206 118H267V97M213 36V67H186" strokeWidth="2.4"/>
+        <path d="M110 66V98M233 48V100M206 118V81M115 117V128H180V87" strokeDasharray="4 3"/>
+        {[62,278].map(x=><g key={x}><rect x={x-12} y="34" width="24" height="78" rx="3" fill="#163734" stroke="#87bba9"/>{[49,73,97].map(y=><circle key={y} cx={x} cy={y} r="6" fill="#132e2d" stroke="#d7bc80" strokeWidth="3"/>)}</g>)}
+        {[110,233].map(x=><g key={x}><rect x={x-7} y="61" width="14" height="34" rx="2" stroke="#b3d6c8" fill="#0c2625"/><path d={'M'+x+' 66v1m0 22v1'} strokeWidth="9" stroke="#e0bd7d"/></g>)}
+        <g stroke="#e8c987" strokeWidth="4">{[61,72,83,94].map(y=><path key={y} d={'M143 '+y+' h52'}/>)}</g>
+        <rect x="151" y="47" width="36" height="57" rx="3" fill="#0e2223" stroke="#a7d3bd"/>
+        <circle cx="159" cy="56" r="2" fill="#dbebd8" stroke="none"/>
+        <g fontSize="10" fill="#aed5c3" stroke="none" textAnchor="middle"><text x="169" y="81">U1</text><text x="110" y="54">C1</text><text x="233" y="111">C2</text></g>
+        {[4,335].map(x=><g key={x}>{[49,97].map(y=><circle key={y} cx={x} cy={y} r="3.5" fill="#183532"/>)}</g>)}
+      </g></svg>}
+    <div className="cp-board-note">{g?w+' × '+h+' mm · 仅显示走线、过孔与位号':'生成后可按网络查看实际走线'}</div>
+  </section>
+}

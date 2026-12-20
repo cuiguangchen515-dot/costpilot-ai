@@ -8,6 +8,7 @@ import { PCBView } from './pages/PCBView'
 import { ProjectDetail } from './pages/ProjectDetail'
 import { SchematicView } from './pages/SchematicView'
 import { lazy, Suspense } from 'react'
+const Studio = lazy(() => import("./studio/Studio"))
 const ValidationReport = lazy(() => import('./pages/ValidationReport').then(m => ({ default:m.ValidationReport })))
 
 const Explorer=lazy(() => import('./stage84/Explorer').then(m=>({default:m.Explorer})))
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/studio" element={<Suspense fallback={<p>正在启动设计工作台…</p>}><Studio integrated /></Suspense>} />
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/new" element={<NewProject />} />

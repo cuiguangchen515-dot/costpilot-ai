@@ -62,7 +62,7 @@ class Studio:
         if d=={'op':'catalog'}:
             return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.0')
         op=d.get('op')
-        shapes={'ask':{'provider','text','confirmed'},'quote':{'count'},'generate':set(),'reset':set()}
+        shapes={'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
             return fail('BAD_REQUEST')
         token,rev=d['session'],d['revision']
@@ -98,12 +98,18 @@ class Studio:
                         model='deepseek-flash' if mode=='deepseek' else 'offline-rules')
         q=s['params']
         if not q:return fail('VALIDATION_REQUIRED')
-        if op=='quote':
+        if op in ('quote','demo'):
             n=d['count']
             if type(n)!=int or not 1<=n<=9999:return fail('INVALID_COUNT')
-            try:book=prices()
+            if op=='demo':
+                empty=core.cost_tiers(dict(q,count=n))
+                if not empty.get('rows'):return dict(empty,revision=rev,count=n,sourceOfCount='user',demo=(op=='demo'))
+                book={'prices':{item['supplier']:['1.00','2.00'] for row in empty['rows'] for item in row['items']},
+                      'source':'模拟单价 A 1 元 / B 2 元'}
+            try:
+                if op=='quote':book=prices()
             except (ValueError,OSError):return fail('INVALID_PRICE_BOOK')
-            return dict(core.cost_tiers(dict(q,count=n),book),revision=rev,count=n,sourceOfCount='user')
+            return dict(core.cost_tiers(dict(q,count=n),book),revision=rev,count=n,sourceOfCount='user',demo=(op=='demo'))
         if s['issued']:return fail('ALREADY_GENERATED')
         s['issued']=True
         with tempfile.TemporaryDirectory() as directory:

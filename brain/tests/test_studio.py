@@ -63,6 +63,14 @@ class Workbench(unittest.TestCase):
         self.assertFalse(q['comparison']['allowPurchase'])
         self.assertEqual(self.send('generate')['status'],'GENERATED')
 
+    def test_explicit_demo(self):
+        self.ask(FULL)
+        d=self.send('demo',count=3)
+        self.assertTrue(d['demo'])
+        self.assertEqual(d['status'],'ESTIMATED')
+        self.assertFalse(d['comparison']['optimizationEligible'])
+        self.assertEqual(self.send('quote',count=3)['status'],'QUOTE_INCOMPLETE')
+
     def test_offline(self):
         with patch.object(studio.DeepSeek,'complete') as f:
             self.assertEqual(self.ask(FULL,True)['reason'],'LIVE_DISABLED')
