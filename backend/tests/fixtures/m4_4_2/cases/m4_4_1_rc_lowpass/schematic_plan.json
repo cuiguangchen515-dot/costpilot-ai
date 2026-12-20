@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "plan_version": "m4.4.1-r1",
+  "case_id": "m4_4_1_rc_lowpass",
+  "family_id": "analog.lowpass_rc",
+  "topology_ir_sha256": "59e428c730ac0b07f54a02516529c414eccb3d9cf44dbff3a6d7d9706f4a0577",
+  "netlist_plan": {
+    "schema_version": "1.0",
+    "design_title": "analog.lowpass_rc v1.0.0",
+    "components": [
+      "C1",
+      "R1"
+    ],
+    "nets": [
+      {
+        "name": "GND",
+        "net_class": "ground",
+        "pins": [
+          {
+            "pin": "C1.2",
+            "role": "P2"
+          }
+        ],
+        "rationale": "GND 来自 Topology IR analog.lowpass_rc",
+        "evidence": "topology_ir_sha256=59e428c730ac0b07f54a02516529c414eccb3d9cf44dbff3a6d7d9706f4a0577;family=analog.lowpass_rc;net=GND"
+      },
+      {
+        "name": "VIN",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "R1.1",
+            "role": "P1"
+          }
+        ],
+        "rationale": "VIN 来自 Topology IR analog.lowpass_rc",
+        "evidence": "topology_ir_sha256=59e428c730ac0b07f54a02516529c414eccb3d9cf44dbff3a6d7d9706f4a0577;family=analog.lowpass_rc;net=VIN"
+      },
+      {
+        "name": "VOUT",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "C1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "R1.2",
+            "role": "P2"
+          }
+        ],
+        "rationale": "VOUT 来自 Topology IR analog.lowpass_rc",
+        "evidence": "topology_ir_sha256=59e428c730ac0b07f54a02516529c414eccb3d9cf44dbff3a6d7d9706f4a0577;family=analog.lowpass_rc;net=VOUT"
+      }
+    ],
+    "no_connect": [],
+    "rules": {
+      "units": "mil",
+      "wire_width_mil": 10.0,
+      "min_pin_clearance_mil": 10.0
+    },
+    "summary": {
+      "component_count": 2,
+      "net_count": 3,
+      "pin_count": 4,
+      "no_connect_count": 0
+    },
+    "expected_netlist_sha256": "1134b2a6792f469ba73317b5ac6982db8a05954ad0bcf4e61d19e4262064a8f0"
+  },
+  "components": [
+    {
+      "module_id": "C1",
+      "refdes": "C1",
+      "role": "capacitor",
+      "device_key": "C_15N",
+      "device_uuid": "30591fb2299846f8afa74b03c76dad76",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b9c5c1a112c41b5bc97649becffa1a4",
+      "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+      "symbol_name": "GRM188R72A153MAC4D",
+      "footprint_name": "C0603",
+      "value": "15nF",
+      "supplier_part": "C6261804",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 450.0,
+        "y": -420.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "R1",
+      "refdes": "R1",
+      "role": "resistor",
+      "device_key": "R_10K",
+      "device_uuid": "798253e4f8fb49a99618d2f46be2770d",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "aa93c98b018e43aea3252ed13380ab14",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RC0603FR-0710KP",
+      "footprint_name": "R0603",
+      "value": "10k",
+      "supplier_part": "C859094",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 300.0,
+        "y": -300.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    }
+  ],
+  "external_nets": [
+    "VIN",
+    "VOUT",
+    "GND"
+  ],
+  "no_connect": [],
+  "status": "PASS",
+  "notes": [
+    "一阶无源 RC：VIN→R1→VOUT，C1 从 VOUT 到 GND。"
+  ],
+  "plan_sha256": "f1a117884facc74e558d23aeb128e0228f02e2ec6748c993b072ca807c95df5e"
+}

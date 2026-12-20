@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "originalsUnchanged": true,
+  "passed": 4,
+  "total": 4,
+  "details": [
+    {
+      "status": "PASS",
+      "netlistSummary": {
+        "SHORT": 0,
+        "OPEN": 0,
+        "FLOATING": 0,
+        "UNKNOWN_PIN": 0,
+        "EXTRA_NET": 0,
+        "MISSING_NET": 0,
+        "NAME_MISMATCH": 0
+      },
+      "persistence": {
+        "identical": true,
+        "netlistAfterReopenPass": true
+      }
+    },
+    {
+      "status": "PASS",
+      "netlistSummary": {
+        "SHORT": 0,
+        "OPEN": 0,
+        "FLOATING": 0,
+        "UNKNOWN_PIN": 0,
+        "EXTRA_NET": 0,
+        "MISSING_NET": 0,
+        "NAME_MISMATCH": 0
+      },
+      "persistence": {
+        "identical": true,
+        "netlistAfterReopenPass": true
+      }
+    },
+    {
+      "status": "PASS",
+      "netlistSummary": {
+        "SHORT": 0,
+        "OPEN": 0,
+        "FLOATING": 0,
+        "UNKNOWN_PIN": 0,
+        "EXTRA_NET": 0,
+        "MISSING_NET": 0,
+        "NAME_MISMATCH": 0
+      },
+      "persistence": {
+        "identical": true,
+        "netlistAfterReopenPass": true
+      }
+    },
+    {
+      "status": "PASS",
+      "netlistSummary": {
+        "SHORT": 0,
+        "OPEN": 0,
+        "FLOATING": 0,
+        "UNKNOWN_PIN": 0,
+        "EXTRA_NET": 0,
+        "MISSING_NET": 0,
+        "NAME_MISMATCH": 0
+      },
+      "persistence": {
+        "identical": true,
+        "netlistAfterReopenPass": true
+      }
+    }
+  ]
+}

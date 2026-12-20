@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "plan_version": "m4.4.1-r1",
+  "case_id": "m4_4_1_opamp_non_inverting",
+  "family_id": "analog.opamp_non_inverting",
+  "topology_ir_sha256": "95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b",
+  "netlist_plan": {
+    "schema_version": "1.0",
+    "design_title": "analog.opamp_non_inverting v1.0.0",
+    "components": [
+      "C1",
+      "RF1",
+      "RG1",
+      "U1"
+    ],
+    "nets": [
+      {
+        "name": "FB",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "RF1.2",
+            "role": "P2"
+          },
+          {
+            "pin": "RG1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.4",
+            "role": "VINN"
+          }
+        ],
+        "rationale": "FB 来自 Topology IR analog.opamp_non_inverting",
+        "evidence": "topology_ir_sha256=95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b;family=analog.opamp_non_inverting;net=FB"
+      },
+      {
+        "name": "GND",
+        "net_class": "ground",
+        "pins": [
+          {
+            "pin": "C1.2",
+            "role": "P2"
+          },
+          {
+            "pin": "RG1.2",
+            "role": "P2"
+          },
+          {
+            "pin": "U1.2",
+            "role": "GND"
+          }
+        ],
+        "rationale": "GND 来自 Topology IR analog.opamp_non_inverting",
+        "evidence": "topology_ir_sha256=95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b;family=analog.opamp_non_inverting;net=GND"
+      },
+      {
+        "name": "VCC",
+        "net_class": "power",
+        "pins": [
+          {
+            "pin": "C1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.5",
+            "role": "VCC"
+          }
+        ],
+        "rationale": "VCC 来自 Topology IR analog.opamp_non_inverting",
+        "evidence": "topology_ir_sha256=95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b;family=analog.opamp_non_inverting;net=VCC"
+      },
+      {
+        "name": "VIN",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "U1.3",
+            "role": "VINP"
+          }
+        ],
+        "rationale": "VIN 来自 Topology IR analog.opamp_non_inverting",
+        "evidence": "topology_ir_sha256=95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b;family=analog.opamp_non_inverting;net=VIN"
+      },
+      {
+        "name": "VOUT",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "RF1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.1",
+            "role": "VOUT"
+          }
+        ],
+        "rationale": "VOUT 来自 Topology IR analog.opamp_non_inverting",
+        "evidence": "topology_ir_sha256=95977f8149e8b4ddf9d4a269491f9eba2e5c07b8bce10dd38b6691027bb3ee0b;family=analog.opamp_non_inverting;net=VOUT"
+      }
+    ],
+    "no_connect": [],
+    "rules": {
+      "units": "mil",
+      "wire_width_mil": 10.0,
+      "min_pin_clearance_mil": 10.0
+    },
+    "summary": {
+      "component_count": 4,
+      "net_count": 5,
+      "pin_count": 11,
+      "no_connect_count": 0
+    },
+    "expected_netlist_sha256": "f03ecce7a41fa9db0a68636a6a1faa7135bd10063602716f0736c322ae978b52"
+  },
+  "components": [
+    {
+      "module_id": "C1",
+      "refdes": "C1",
+      "role": "capacitor",
+      "device_key": "C_10N",
+      "device_uuid": "ba0ef844dedf4abe96b23ed2bec15b20",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "31eb325c21004af688adb424f5801a60",
+      "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+      "symbol_name": "0603B103K500NT",
+      "footprint_name": "C0603",
+      "value": "10nF",
+      "supplier_part": "C57112",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 350.0,
+        "y": -520.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": "电源去耦 10nF"
+    },
+    {
+      "module_id": "RF1",
+      "refdes": "RF1",
+      "role": "resistor",
+      "device_key": "R_91K",
+      "device_uuid": "74af14db59f34cbaadb7954c84acb37c",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7c97deb7aacd4341af7eb3c41b482278",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RC0603FR-0791KL",
+      "footprint_name": "R0603",
+      "value": "91k",
+      "supplier_part": "C137671",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 700.0,
+        "y": -300.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "RG1",
+      "refdes": "RG1",
+      "role": "resistor",
+      "device_key": "R_10K",
+      "device_uuid": "798253e4f8fb49a99618d2f46be2770d",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "aa93c98b018e43aea3252ed13380ab14",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RC0603FR-0710KP",
+      "footprint_name": "R0603",
+      "value": "10k",
+      "supplier_part": "C859094",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 700.0,
+        "y": -500.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "U1",
+      "refdes": "U1",
+      "role": "opamp",
+      "device_key": "OPAMP_TLV9061",
+      "device_uuid": "3ad9057f8b9f40d3add39140588b21a4",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cd020ec33a7248be8b433da0d7c0091a",
+      "footprint_uuid": "11f404b5e20a48df850f14d191e6df11",
+      "symbol_name": "TLV9061IDBVR-TUDI",
+      "footprint_name": "SOT-23-5_L3.0-W1.5-P0.95-LS2.8-BL",
+      "value": "TLV9061",
+      "supplier_part": "C56395567",
+      "pins": [
+        {
+          "port_id": "GND",
+          "pin": "2",
+          "pin_name": "V-"
+        },
+        {
+          "port_id": "VCC",
+          "pin": "5",
+          "pin_name": "V+"
+        },
+        {
+          "port_id": "VINN",
+          "pin": "4",
+          "pin_name": "IN -"
+        },
+        {
+          "port_id": "VINP",
+          "pin": "3",
+          "pin_name": "IN +"
+        },
+        {
+          "port_id": "VOUT",
+          "pin": "1",
+          "pin_name": "OUT"
+        }
+      ],
+      "placement": {
+        "x": 500.0,
+        "y": -400.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    }
+  ],
+  "external_nets": [
+    "VIN",
+    "VOUT",
+    "VCC",
+    "GND"
+  ],
+  "no_connect": [],
+  "status": "PASS",
+  "notes": [
+    "TLV9061 为单运放 SOT-23-5：1=OUT, 2=V-, 3=IN+, 4=IN-, 5=V+。",
+    "非反相增益 G=1+Rf/Rg=1+91k/10k=10.1，闭环带宽约 990kHz。"
+  ],
+  "plan_sha256": "3c263cd01b846c89a8552ac35bde3a032256f4923039c524997887eef3f7d11f"
+}

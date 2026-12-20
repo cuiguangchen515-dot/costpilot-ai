@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.0",
+  "plan_version": "m4.4.1-r1",
+  "case_id": "m4_4_1_555_blinker",
+  "family_id": "timing.astable_555",
+  "topology_ir_sha256": "2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8",
+  "netlist_plan": {
+    "schema_version": "1.0",
+    "design_title": "timing.astable_555 v1.0.0",
+    "components": [
+      "C1",
+      "C2",
+      "LED1",
+      "R1",
+      "R2",
+      "R3",
+      "U1"
+    ],
+    "nets": [
+      {
+        "name": "5V",
+        "net_class": "power",
+        "pins": [
+          {
+            "pin": "R1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.4",
+            "role": "RESET"
+          },
+          {
+            "pin": "U1.8",
+            "role": "VCC"
+          }
+        ],
+        "rationale": "555 电源与 RESET",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=5V"
+      },
+      {
+        "name": "GND",
+        "net_class": "ground",
+        "pins": [
+          {
+            "pin": "C1.2",
+            "role": "P2"
+          },
+          {
+            "pin": "C2.2",
+            "role": "P2"
+          },
+          {
+            "pin": "LED1.2",
+            "role": "K"
+          },
+          {
+            "pin": "U1.1",
+            "role": "GND"
+          }
+        ],
+        "rationale": "GND 来自 Topology IR timing.astable_555",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=GND"
+      },
+      {
+        "name": "N_CTRL",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "C2.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.5",
+            "role": "CONT"
+          }
+        ],
+        "rationale": "CONT 旁路",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=N_CTRL"
+      },
+      {
+        "name": "N_DIS",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "R1.2",
+            "role": "P2"
+          },
+          {
+            "pin": "R2.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.7",
+            "role": "DISCH"
+          }
+        ],
+        "rationale": "放电路径",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=N_DIS"
+      },
+      {
+        "name": "N_LED",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "LED1.1",
+            "role": "A"
+          },
+          {
+            "pin": "R3.2",
+            "role": "P2"
+          }
+        ],
+        "rationale": "N_LED 来自 Topology IR timing.astable_555",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=N_LED"
+      },
+      {
+        "name": "N_OUT",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "R3.1",
+            "role": "P1"
+          },
+          {
+            "pin": "U1.3",
+            "role": "OUT"
+          }
+        ],
+        "rationale": "N_OUT 来自 Topology IR timing.astable_555",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=N_OUT"
+      },
+      {
+        "name": "N_TRIG",
+        "net_class": "signal",
+        "pins": [
+          {
+            "pin": "C1.1",
+            "role": "P1"
+          },
+          {
+            "pin": "R2.2",
+            "role": "P2"
+          },
+          {
+            "pin": "U1.2",
+            "role": "TRIG"
+          },
+          {
+            "pin": "U1.6",
+            "role": "THRES"
+          }
+        ],
+        "rationale": "N_TRIG 来自 Topology IR timing.astable_555",
+        "evidence": "topology_ir_sha256=2ec7bd31cfb4718758a27a0afa71526a641abc5a2be2a1740f979d4a0282f5d8;family=timing.astable_555;net=N_TRIG"
+      }
+    ],
+    "no_connect": [],
+    "rules": {
+      "units": "mil",
+      "wire_width_mil": 10.0,
+      "min_pin_clearance_mil": 10.0
+    },
+    "summary": {
+      "component_count": 7,
+      "net_count": 7,
+      "pin_count": 20,
+      "no_connect_count": 0
+    },
+    "expected_netlist_sha256": "b3017dddeca1471b85d489b39fd43510cc2ea36b8515ff887d0596531c6b3291"
+  },
+  "components": [
+    {
+      "module_id": "C1",
+      "refdes": "C1",
+      "role": "capacitor",
+      "device_key": "C_6U8",
+      "device_uuid": "a91075141d814b2387f2ceb12f322b0d",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cb8ba5d24ec6460396d890841e70eacd",
+      "footprint_uuid": "ccb32feceadc4298b406326a506ce8e7",
+      "symbol_name": "C2012X5R1A685K085AB",
+      "footprint_name": "C0805",
+      "value": "6.8uF",
+      "supplier_part": "C3908399",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 620.0,
+        "y": -560.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "C2",
+      "refdes": "C2",
+      "role": "capacitor",
+      "device_key": "C_10N",
+      "device_uuid": "ba0ef844dedf4abe96b23ed2bec15b20",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "31eb325c21004af688adb424f5801a60",
+      "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+      "symbol_name": "0603B103K500NT",
+      "footprint_name": "C0603",
+      "value": "10nF",
+      "supplier_part": "C57112",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 840.0,
+        "y": -460.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": "NE555 CONT 旁路，datasheet 推荐 10nF"
+    },
+    {
+      "module_id": "LED1",
+      "refdes": "LED1",
+      "role": "led",
+      "device_key": "LED_RED",
+      "device_uuid": "044668f4d8a64015bfbf32f95a0f5c4c",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bcddfae8744546fc94f42ec3b23dc337",
+      "footprint_uuid": "2b6174e0f2f64c5da0cc3871989f25ee",
+      "symbol_name": "KT-0603R",
+      "footprint_name": "LED-SMD_L1.6-W0.8-R-RD",
+      "value": "RED",
+      "supplier_part": "C2286",
+      "pins": [
+        {
+          "port_id": "A",
+          "pin": "1",
+          "pin_name": "A"
+        },
+        {
+          "port_id": "K",
+          "pin": "2",
+          "pin_name": "K"
+        }
+      ],
+      "placement": {
+        "x": 250.0,
+        "y": -450.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "R1",
+      "refdes": "R1",
+      "role": "resistor",
+      "device_key": "R_68K",
+      "device_uuid": "e8000dce1bc2400bac62fc70285942f1",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c35565ef5fa14e11b86d00f8339d680f",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "0603WAF6802T5E",
+      "footprint_name": "R0603",
+      "value": "68k",
+      "supplier_part": "C23231",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 700.0,
+        "y": -250.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "R2",
+      "refdes": "R2",
+      "role": "resistor",
+      "device_key": "R_68K",
+      "device_uuid": "e8000dce1bc2400bac62fc70285942f1",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c35565ef5fa14e11b86d00f8339d680f",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "0603WAF6802T5E",
+      "footprint_name": "R0603",
+      "value": "68k",
+      "supplier_part": "C23231",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 760.0,
+        "y": -380.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    },
+    {
+      "module_id": "R3",
+      "refdes": "R3",
+      "role": "resistor",
+      "device_key": "R_270",
+      "device_uuid": "853780fef72040c8b424be8bd226b5ca",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4fbfa8f559404b878d77b2683571337c",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RC0603FR-07270RL",
+      "footprint_name": "R0603",
+      "value": "270",
+      "supplier_part": "C137754",
+      "pins": [
+        {
+          "port_id": "P1",
+          "pin": "1",
+          "pin_name": "1"
+        },
+        {
+          "port_id": "P2",
+          "pin": "2",
+          "pin_name": "2"
+        }
+      ],
+      "placement": {
+        "x": 330.0,
+        "y": -330.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": "M4.3.1 限流电阻 E12=270Ω"
+    },
+    {
+      "module_id": "U1",
+      "refdes": "U1",
+      "role": "timer_555",
+      "device_key": "NE555",
+      "device_uuid": "bb2944d37c55416a94f53e227fa1cdda",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "51b1598e82924db880217657cce65915",
+      "footprint_uuid": "9dc8c3c77596437188be634a9fd884fc",
+      "symbol_name": "NE555",
+      "footprint_name": "SOP-8_L5.0-W4.0-P1.27-LS6.0-BL",
+      "value": "NE555",
+      "supplier_part": "C504549",
+      "pins": [
+        {
+          "port_id": "CONT",
+          "pin": "5",
+          "pin_name": "CONT"
+        },
+        {
+          "port_id": "DISCH",
+          "pin": "7",
+          "pin_name": "DISCH"
+        },
+        {
+          "port_id": "GND",
+          "pin": "1",
+          "pin_name": "GND"
+        },
+        {
+          "port_id": "OUT",
+          "pin": "3",
+          "pin_name": "OUT"
+        },
+        {
+          "port_id": "RESET",
+          "pin": "4",
+          "pin_name": "RESET"
+        },
+        {
+          "port_id": "THRES",
+          "pin": "6",
+          "pin_name": "THRES"
+        },
+        {
+          "port_id": "TRIG",
+          "pin": "2",
+          "pin_name": "TRIG"
+        },
+        {
+          "port_id": "VCC",
+          "pin": "8",
+          "pin_name": "VCC"
+        }
+      ],
+      "placement": {
+        "x": 500.0,
+        "y": -400.0,
+        "rotation": 0,
+        "mirror": false
+      },
+      "note": ""
+    }
+  ],
+  "external_nets": [
+    "5V",
+    "GND"
+  ],
+  "no_connect": [],
+  "status": "PASS",
+  "notes": [
+    "555 拓扑的 OUT/限流电阻/LED 均在板内，外部接口只有 5V 与 GND。"
+  ],
+  "plan_sha256": "eac3a7a97f7e09e5dd0091d23f3bf8dac709704c7ad70c0e30746f5e16644f8f"
+}

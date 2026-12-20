@@ -1,0 +1,145 @@
+{
+  "schema": "P0_DEVICE_PROBE.v1",
+  "captured_at": "2026-12-08T10:39:30.262Z",
+  "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "status": "VERIFIED_READONLY",
+  "method": "lib_Device.search -> lib_Device.get -> lib_Symbol.getGeometry -> lib_Footprint.getGeometry (read-only)",
+  "probe_evidence": [
+    "scripts/p0/out/p0_library_search.json",
+    "scripts/p0/out/p0_library_details.json",
+    "scripts/p0/out/p0_library_probe_run.json",
+    "scripts/p0/out/p0_library_details_run.json"
+  ],
+  "notes": [
+    "只读探测：未创建工程、未放置器件、未修改 EDA 库。",
+    "所有器件均核对 device/symbol/footprint UUID、符号引脚编号与封装焊盘编号一致。",
+    "8.2k 1% 与 10nF 组合：fc=1941.0Hz，对 2kHz 目标偏差 -2.95%，满足 ±10%。"
+  ],
+  "devices": [
+    {
+      "key": "R_8K2",
+      "role": "resistor",
+      "device_uuid": "350ecf981c4f4dbdb621d40fd12dc555",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "669b8e79b6f841e385fc1ea5b3875e43",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RMC06038.2K1%N",
+      "footprint_name": "R0603",
+      "value": "8.2k",
+      "manufacturer_part": "RMC06038.2K1%N",
+      "supplier_part": "C325747",
+      "pins": [
+        {"number": "1", "name": "1"},
+        {"number": "2", "name": "2"}
+      ],
+      "pads": [
+        {"number": "1"},
+        {"number": "2"}
+      ],
+      "source": "LIVE_EDA",
+      "evidence": [
+        "scripts/p0/out/p0_library_details.json#items.R_8K2_1PCT"
+      ]
+    },
+    {
+      "key": "R_7K5",
+      "role": "resistor",
+      "device_uuid": "ac1254ba7950430fa3a6f3d82b6bde63",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f417ea71af024e6e9615e36859b7a15e",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RMC06037.5K1%N",
+      "footprint_name": "R0603",
+      "value": "7.5k",
+      "manufacturer_part": "RMC06037.5K1%N",
+      "supplier_part": "C325628",
+      "pins": [
+        {"number": "1", "name": "1"},
+        {"number": "2", "name": "2"}
+      ],
+      "pads": [
+        {"number": "1"},
+        {"number": "2"}
+      ],
+      "source": "LIVE_EDA",
+      "evidence": [
+        "scripts/p0/out/p0_library_details.json#items.R_7K5_1PCT"
+      ]
+    },
+    {
+      "key": "R_9K1",
+      "role": "resistor",
+      "device_uuid": "1860e10432854a74a11a300707372036",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "13f1e901e6474186b66af90ba2d36d79",
+      "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+      "symbol_name": "RMC06039.1K1%N",
+      "footprint_name": "R0603",
+      "value": "9.1k",
+      "manufacturer_part": "RMC06039.1K1%N",
+      "supplier_part": "C325633",
+      "pins": [
+        {"number": "1", "name": "1"},
+        {"number": "2", "name": "2"}
+      ],
+      "pads": [
+        {"number": "1"},
+        {"number": "2"}
+      ],
+      "source": "LIVE_EDA",
+      "evidence": [
+        "scripts/p0/out/p0_library_details.json#items.R_9K1_1PCT"
+      ]
+    },
+    {
+      "key": "C_22N",
+      "role": "capacitor",
+      "device_uuid": "261bed8a13214a23ab3007115c53bc27",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "53546e5eea0046d18766b18c45846c4a",
+      "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+      "symbol_name": "CGJ3E2X7R1E223K080AA",
+      "footprint_name": "C0603",
+      "value": "22nF",
+      "manufacturer_part": "CGJ3E2X7R1E223K080AA",
+      "supplier_part": "C3872500",
+      "pins": [
+        {"number": "1", "name": "1"},
+        {"number": "2", "name": "2"}
+      ],
+      "pads": [
+        {"number": "1"},
+        {"number": "2"}
+      ],
+      "source": "LIVE_EDA",
+      "evidence": [
+        "scripts/p0/out/p0_library_details.json#items.C_22N_0603_A"
+      ]
+    },
+    {
+      "key": "C_33N",
+      "role": "capacitor",
+      "device_uuid": "26ea72d1360948a88990a71c7ac38995",
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b9eb74bbdaeb470d94fb7aba2ecf807b",
+      "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+      "symbol_name": "C1608X8R2A333M080AB",
+      "footprint_name": "C0603",
+      "value": "33nF",
+      "manufacturer_part": "C1608X8R2A333M080AB",
+      "supplier_part": "C7093959",
+      "pins": [
+        {"number": "1", "name": "1"},
+        {"number": "2", "name": "2"}
+      ],
+      "pads": [
+        {"number": "1"},
+        {"number": "2"}
+      ],
+      "source": "LIVE_EDA",
+      "evidence": [
+        "scripts/p0/out/p0_library_details.json#items.C_33N_0603"
+      ]
+    }
+  ]
+}

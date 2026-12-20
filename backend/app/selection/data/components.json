@@ -1,0 +1,568 @@
+[
+  {
+    "record_id": "ti.ne555dr",
+    "kind": "timer",
+    "manufacturer": "Texas Instruments",
+    "mpn": "NE555DR",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOIC-8",
+    "pin_count": 8,
+    "pins": {"1": "GND", "2": "TRIG", "3": "OUT", "4": "RESET", "5": "CONT", "6": "THRES", "7": "DISCH", "8": "VCC"},
+    "ratings": {
+      "voltage_max": {"value": 16.0, "unit": "V", "source_ref": "TI NE555 datasheet (SLFS022) recommended operating conditions", "data_version": "SLFS022 rev.2023"},
+      "current_max": {"value": 0.2, "unit": "A", "source_ref": "TI NE555 datasheet output current", "data_version": "SLFS022 rev.2023"},
+      "power_max": {"value": 0.7, "unit": "W", "source_ref": "TI NE555 datasheet package dissipation (SOIC)", "data_version": "SLFS022 rev.2023"}
+    },
+    "electrical": {},
+    "operating_temp_c": {"min_c": -40.0, "max_c": 85.0},
+    "peripheral": {},
+    "datasheet_ref": "TI NE555 datasheet SLFS022",
+    "data_version": "SLFS022 rev.2023",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["本地未核验 LCSC 编号与嘉立创库 UUID；M4.4 必须重新绑定真实器件。"]
+  },
+  {
+    "record_id": "ti.lm358dr",
+    "kind": "opamp",
+    "manufacturer": "Texas Instruments",
+    "mpn": "LM358DR",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOIC-8",
+    "pin_count": 8,
+    "pins": {"1": "OUT1", "2": "IN1-", "3": "IN1+", "4": "GND", "5": "IN2+", "6": "IN2-", "7": "OUT2", "8": "VCC"},
+    "ratings": {
+      "voltage_max": {"value": 32.0, "unit": "V", "source_ref": "TI LM358 datasheet supply range", "data_version": "SLOS068 rev.2022"},
+      "current_max": {"value": 0.04, "unit": "A", "source_ref": "TI LM358 datasheet output current", "data_version": "SLOS068 rev.2022"},
+      "power_max": {"value": 0.5, "unit": "W", "source_ref": "TI LM358 datasheet package dissipation", "data_version": "SLOS068 rev.2022"}
+    },
+    "electrical": {
+      "gbw": {"value": 1100000.0, "unit": "Hz", "source_ref": "TI LM358 datasheet unity-gain bandwidth", "data_version": "SLOS068 rev.2022"},
+      "output_headroom": {"value": 1.5, "unit": "V", "source_ref": "TI LM358 datasheet output swing to Vcc-1.5V", "data_version": "SLOS068 rev.2022"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 85.0},
+    "peripheral": {},
+    "datasheet_ref": "TI LM358 datasheet SLOS068",
+    "data_version": "SLOS068 rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["非轨到轨输出，5V 单电源下输出上限约 3.5V。"]
+  },
+  {
+    "record_id": "ti.tlv9061dbvr",
+    "kind": "opamp",
+    "manufacturer": "Texas Instruments",
+    "mpn": "TLV9061DBVR",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOT-23-5",
+    "pin_count": 5,
+    "pins": {"1": "OUT", "2": "V-", "3": "IN+", "4": "IN-", "5": "V+"},
+    "ratings": {
+      "voltage_max": {"value": 5.5, "unit": "V", "source_ref": "TI TLV9061 datasheet supply range", "data_version": "SBOSA21 rev.2020"},
+      "current_max": {"value": 0.05, "unit": "A", "source_ref": "TI TLV9061 datasheet output current", "data_version": "SBOSA21 rev.2020"},
+      "power_max": {"value": 0.3, "unit": "W", "source_ref": "TI TLV9061 datasheet package dissipation", "data_version": "SBOSA21 rev.2020"}
+    },
+    "electrical": {
+      "gbw": {"value": 10000000.0, "unit": "Hz", "source_ref": "TI TLV9061 datasheet GBW", "data_version": "SBOSA21 rev.2020"},
+      "output_headroom": {"value": 0.05, "unit": "V", "source_ref": "TI TLV9061 rail-to-rail output", "data_version": "SBOSA21 rev.2020"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "TI TLV9061 datasheet SBOSA21",
+    "data_version": "SBOSA21 rev.2020",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["轨到轨输入输出，适合 5V 单电源。"]
+  },
+  {
+    "record_id": "ti.lm393dr",
+    "kind": "comparator",
+    "manufacturer": "Texas Instruments",
+    "mpn": "LM393DR",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOIC-8",
+    "pin_count": 8,
+    "pins": {"1": "OUT1", "2": "IN1-", "3": "IN1+", "4": "GND", "5": "IN2+", "6": "IN2-", "7": "OUT2", "8": "VCC"},
+    "ratings": {
+      "voltage_max": {"value": 36.0, "unit": "V", "source_ref": "TI LM393 datasheet supply range", "data_version": "SLCS005 rev.2023"},
+      "current_max": {"value": 0.016, "unit": "A", "source_ref": "TI LM393 datasheet output sink current", "data_version": "SLCS005 rev.2023"},
+      "power_max": {"value": 0.5, "unit": "W", "source_ref": "TI LM393 datasheet package dissipation", "data_version": "SLCS005 rev.2023"}
+    },
+    "electrical": {
+      "response_time": {"value": 1.3e-06, "unit": "s", "source_ref": "TI LM393 datasheet response time", "data_version": "SLCS005 rev.2023"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 85.0},
+    "peripheral": {"open_collector": true, "requires_pullup": true},
+    "datasheet_ref": "TI LM393 datasheet SLCS005",
+    "data_version": "SLCS005 rev.2023",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["开集输出，需要上拉电阻。"]
+  },
+  {
+    "record_id": "aos.ao3400a",
+    "kind": "mosfet_n",
+    "manufacturer": "Alpha & Omega Semiconductor",
+    "mpn": "AO3400A",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOT-23",
+    "pin_count": 3,
+    "pins": {"1": "G", "2": "S", "3": "D"},
+    "ratings": {
+      "voltage_max": {"value": 30.0, "unit": "V", "source_ref": "AOS AO3400A datasheet Vds", "data_version": "AO3400A rev.2022"},
+      "current_max": {"value": 5.7, "unit": "A", "source_ref": "AOS AO3400A datasheet Id", "data_version": "AO3400A rev.2022"},
+      "power_max": {"value": 1.4, "unit": "W", "source_ref": "AOS AO3400A datasheet Pd", "data_version": "AO3400A rev.2022"}
+    },
+    "electrical": {
+      "rds_on": {"value": 0.028, "unit": "ohm", "source_ref": "AOS AO3400A Rds(on) @ Vgs=4.5V", "data_version": "AO3400A rev.2022"},
+      "vgs_th": {"value": 1.45, "unit": "V", "source_ref": "AOS AO3400A Vgs(th) max", "data_version": "AO3400A rev.2022"},
+      "qg": {"value": 6.5e-09, "unit": "C", "source_ref": "AOS AO3400A total gate charge", "data_version": "AO3400A rev.2022"}
+    },
+    "operating_temp_c": {"min_c": -55.0, "max_c": 150.0},
+    "peripheral": {},
+    "datasheet_ref": "AOS AO3400A datasheet",
+    "data_version": "AO3400A rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["逻辑电平 N-MOS，Rds(on) 为 Vgs=4.5V 条件；3.3V 驱动时需回查曲线。"]
+  },
+  {
+    "record_id": "ams.ams1117_3v3",
+    "kind": "ldo",
+    "manufacturer": "AMS",
+    "mpn": "AMS1117-3.3",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOT-223",
+    "pin_count": 4,
+    "pins": {"1": "GND", "2": "VOUT", "3": "VIN", "4": "VOUT"},
+    "ratings": {
+      "voltage_max": {"value": 15.0, "unit": "V", "source_ref": "AMS1117 datasheet input voltage", "data_version": "AMS1117 rev.2020"},
+      "current_max": {"value": 1.0, "unit": "A", "source_ref": "AMS1117 datasheet output current", "data_version": "AMS1117 rev.2020"},
+      "power_max": {"value": 1.0, "unit": "W", "source_ref": "AMS1117 SOT-223 package dissipation (estimate)", "data_version": "AMS1117 rev.2020"}
+    },
+    "electrical": {
+      "vout": {"value": 3.3, "unit": "V", "source_ref": "AMS1117-3.3 fixed output", "data_version": "AMS1117 rev.2020"},
+      "dropout": {"value": 1.3, "unit": "V", "source_ref": "AMS1117 datasheet dropout max @1A", "data_version": "AMS1117 rev.2020"},
+      "rth_ja": {"value": 80.0, "unit": "°C/W", "source_ref": "AMS1117 SOT-223 thermal resistance (reference)", "data_version": "AMS1117 rev.2020"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 125.0},
+    "peripheral": {"fixed_output": true},
+    "datasheet_ref": "AMS1117 datasheet",
+    "data_version": "AMS1117 rev.2020",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["RthJA 为封装参考值，实际取决于 PCB 铜箔面积；必须按布局修正。"]
+  },
+  {
+    "record_id": "mps.mp1584en",
+    "kind": "buck_ic",
+    "manufacturer": "Monolithic Power Systems",
+    "mpn": "MP1584EN",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOIC-8E",
+    "pin_count": 8,
+    "pins": {"1": "SW", "2": "EN", "3": "COMP", "4": "FB", "5": "GND", "6": "FREQ", "7": "VIN", "8": "BST"},
+    "ratings": {
+      "voltage_max": {"value": 28.0, "unit": "V", "source_ref": "MPS MP1584 datasheet Vin", "data_version": "MP1584 rev.1.1"},
+      "current_max": {"value": 3.0, "unit": "A", "source_ref": "MPS MP1584 datasheet output current", "data_version": "MP1584 rev.1.1"},
+      "power_max": {"value": 1.5, "unit": "W", "source_ref": "MPS MP1584 package dissipation (estimate)", "data_version": "MP1584 rev.1.1"}
+    },
+    "electrical": {
+      "fsw": {"value": 1500000.0, "unit": "Hz", "source_ref": "MPS MP1584 default switching frequency", "data_version": "MP1584 rev.1.1"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 85.0},
+    "peripheral": {"fixed_output": false, "requires_fb_divider": true},
+    "datasheet_ref": "MPS MP1584 datasheet",
+    "data_version": "MP1584 rev.1.1",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["可调输出版本，需要 FB 分压网络；与固定输出 Buck 拓扑不直接兼容。"]
+  },
+  {
+    "record_id": "diodes.1n4148w",
+    "kind": "diode",
+    "manufacturer": "Diodes Incorporated",
+    "mpn": "1N4148W",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOD-123",
+    "pin_count": 2,
+    "pins": {"1": "K", "2": "A"},
+    "ratings": {
+      "voltage_max": {"value": 100.0, "unit": "V", "source_ref": "Diodes 1N4148W datasheet Vr", "data_version": "DS30086 rev.2021"},
+      "current_max": {"value": 0.3, "unit": "A", "source_ref": "Diodes 1N4148W datasheet If", "data_version": "DS30086 rev.2021"},
+      "power_max": {"value": 0.4, "unit": "W", "source_ref": "Diodes 1N4148W datasheet Pd", "data_version": "DS30086 rev.2021"}
+    },
+    "electrical": {
+      "vf": {"value": 1.25, "unit": "V", "source_ref": "Diodes 1N4148W Vf max @150mA", "data_version": "DS30086 rev.2021"},
+      "trr": {"value": 4e-09, "unit": "s", "source_ref": "Diodes 1N4148W reverse recovery", "data_version": "DS30086 rev.2021"}
+    },
+    "operating_temp_c": {"min_c": -55.0, "max_c": 150.0},
+    "peripheral": {},
+    "datasheet_ref": "Diodes 1N4148W datasheet DS30086",
+    "data_version": "DS30086 rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["小信号二极管，不适合 0.5A 以上续流。"]
+  },
+  {
+    "record_id": "diodes.1n5819w",
+    "kind": "diode",
+    "manufacturer": "Diodes Incorporated",
+    "mpn": "1N5819W",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "SOD-123",
+    "pin_count": 2,
+    "pins": {"1": "K", "2": "A"},
+    "ratings": {
+      "voltage_max": {"value": 40.0, "unit": "V", "source_ref": "Diodes 1N5819W datasheet Vr", "data_version": "DS23001 rev.2022"},
+      "current_max": {"value": 1.0, "unit": "A", "source_ref": "Diodes 1N5819W datasheet Io", "data_version": "DS23001 rev.2022"},
+      "power_max": {"value": 0.5, "unit": "W", "source_ref": "Diodes 1N5819W datasheet Pd", "data_version": "DS23001 rev.2022"}
+    },
+    "electrical": {
+      "vf": {"value": 0.6, "unit": "V", "source_ref": "Diodes 1N5819W Vf @1A", "data_version": "DS23001 rev.2022"}
+    },
+    "operating_temp_c": {"min_c": -55.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Diodes 1N5819W datasheet DS23001",
+    "data_version": "DS23001 rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["肖特基续流二极管，适合 1A 以内 Buck。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_071kl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-071KL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {
+      "value": {"value": 1000.0, "unit": "ohm", "source_ref": "Yageo RC0603 1k 1%", "data_version": "RC series rev.2021"}
+    },
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_074k7l",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-074K7L",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 4700.0, "unit": "ohm", "source_ref": "Yageo RC0603 4.7k 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_0710kl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-0710KL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 10000.0, "unit": "ohm", "source_ref": "Yageo RC0603 10k 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_0747kl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-0747KL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 47000.0, "unit": "ohm", "source_ref": "Yageo RC0603 47k 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_0768kl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-0768KL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 68000.0, "unit": "ohm", "source_ref": "Yageo RC0603 68k 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_07100kl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-07100KL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 100000.0, "unit": "ohm", "source_ref": "Yageo RC0603 100k 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_07270rl",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-07270RL",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 270.0, "unit": "ohm", "source_ref": "Yageo RC0603 270R 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "yageo.rc0603fr_071ml",
+    "kind": "resistor",
+    "manufacturer": "Yageo",
+    "mpn": "RC0603FR-071ML",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 75.0, "unit": "V", "source_ref": "Yageo RC series datasheet working voltage", "data_version": "RC series rev.2021"},
+      "current_max": {"value": 0.1, "unit": "A", "source_ref": "Yageo RC series rated power/voltage derived", "data_version": "RC series rev.2021"},
+      "power_max": {"value": 0.1, "unit": "W", "source_ref": "Yageo RC0603 rated power", "data_version": "RC series rev.2021"}
+    },
+    "electrical": {"value": {"value": 1000000.0, "unit": "ohm", "source_ref": "Yageo RC0603 1M 1%", "data_version": "RC series rev.2021"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 155.0},
+    "peripheral": {},
+    "datasheet_ref": "Yageo RC series datasheet",
+    "data_version": "RC series rev.2021",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["1% 厚膜电阻。"]
+  },
+  {
+    "record_id": "samsung.cl10b102kb8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10B102KB8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 50.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 1e-09, "unit": "F", "source_ref": "Samsung CL10 1nF X7R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X7R ±10%。"]
+  },
+  {
+    "record_id": "samsung.cl10b103kb8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10B103KB8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 50.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 1e-08, "unit": "F", "source_ref": "Samsung CL10 10nF X7R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X7R ±10%。"]
+  },
+  {
+    "record_id": "samsung.cl10b104kb8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10B104KB8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 50.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 1e-07, "unit": "F", "source_ref": "Samsung CL10 100nF X7R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X7R ±10%。"]
+  },
+  {
+    "record_id": "samsung.cl10b105ka8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10B105KA8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 25.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 1e-06, "unit": "F", "source_ref": "Samsung CL10 1uF X7R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X7R ±10%。"]
+  },
+  {
+    "record_id": "samsung.cl10a475ko8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10A475KO8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 16.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 4.7e-06, "unit": "F", "source_ref": "Samsung CL10 4.7uF X5R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 85.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X5R ±10%。"]
+  },
+  {
+    "record_id": "samsung.cl10a106kp8nnnc",
+    "kind": "capacitor",
+    "manufacturer": "Samsung Electro-Mechanics",
+    "mpn": "CL10A106KP8NNNC",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "0603",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "voltage_max": {"value": 10.0, "unit": "V", "source_ref": "Samsung CL10 series datasheet rated voltage", "data_version": "CL10 series rev.2022"}
+    },
+    "electrical": {"value": {"value": 1e-05, "unit": "F", "source_ref": "Samsung CL10 10uF X5R", "data_version": "CL10 series rev.2022"}},
+    "operating_temp_c": {"min_c": -55.0, "max_c": 85.0},
+    "peripheral": {},
+    "datasheet_ref": "Samsung CL10 series datasheet",
+    "data_version": "CL10 series rev.2022",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["X5R ±10%；直流偏压会显著降低有效容量。"]
+  },
+  {
+    "record_id": "bourns.srr1260_100m",
+    "kind": "inductor",
+    "manufacturer": "Bourns",
+    "mpn": "SRR1260-100M",
+    "lcsc": null,
+    "lcsc_status": "UNVERIFIED",
+    "package": "12.5x12.5mm",
+    "pin_count": 2,
+    "pins": {"1": "P1", "2": "P2"},
+    "ratings": {
+      "current_max": {"value": 5.0, "unit": "A", "source_ref": "Bourns SRR1260 datasheet Irms", "data_version": "SRR1260 rev.2020"}
+    },
+    "electrical": {
+      "value": {"value": 1e-05, "unit": "H", "source_ref": "Bourns SRR1260-100M 10uH", "data_version": "SRR1260 rev.2020"},
+      "dcr": {"value": 0.03, "unit": "ohm", "source_ref": "Bourns SRR1260 datasheet DCR", "data_version": "SRR1260 rev.2020"}
+    },
+    "operating_temp_c": {"min_c": -40.0, "max_c": 125.0},
+    "peripheral": {},
+    "datasheet_ref": "Bourns SRR1260 datasheet",
+    "data_version": "SRR1260 rev.2020",
+    "trust_state": "REFERENCE_ONLY",
+    "notes": ["10uH 功率电感；饱和电流需按具体批次回查。"]
+  }
+]

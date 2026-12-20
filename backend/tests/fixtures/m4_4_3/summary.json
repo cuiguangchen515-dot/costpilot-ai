@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "originalsUnchanged": true,
+  "negativeCases": {
+    "total": 9,
+    "passed": 9,
+    "failed": []
+  },
+  "baseChecks": {
+    "total": 3,
+    "passed": 3
+  },
+  "compareCases": {
+    "UNKNOWN_PIN": true,
+    "EXTRA_NET": true,
+    "MISSING_NET": true,
+    "NAME_MISMATCH": true
+  }
+}

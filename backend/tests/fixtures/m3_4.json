@@ -1,0 +1,128 @@
+{
+  "requirement": {
+    "schema_version": "1.0",
+    "title": "5V NE555 LED 闪烁器",
+    "summary": "5V 供电，NE555 无稳态多谐振荡器，红色 LED 约 1Hz 闪烁。",
+    "circuit_type": "ne555_astable",
+    "supply": {
+      "voltage_v": 5.0,
+      "tolerance_pct": 5.0,
+      "current_max_ma": 200.0
+    },
+    "functions": [
+      {
+        "id": "OSC",
+        "description": "产生约 1Hz 方波驱动 LED 闪烁",
+        "outputs": [
+          "LED1"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "LED1",
+        "type": "visual",
+        "behavior": "约 1Hz 闪烁",
+        "load_ma": 10.0
+      }
+    ],
+    "constraints": {
+      "real_parts_only": true,
+      "editable_schematic": true,
+      "temperature_c": [
+        -20.0,
+        70.0
+      ],
+      "acceptance": {
+        "frequency_min_hz": 0.5,
+        "frequency_max_hz": 2.0,
+        "duty_min_pct": 40.0,
+        "duty_max_pct": 60.0,
+        "led_current_min_ma": 4.0,
+        "led_current_max_ma": 10.0
+      }
+    },
+    "assumptions": [
+      "输入未给出电源容差，按 ±5% 验收。",
+      "输入为'约 1Hz'，按 0.5–2Hz 验收。",
+      "输入未指定占空比，按 555 无稳态典型 40–60% 验收。",
+      "输入未指定 LED 工作电流，按 4–10mA（0603 红色 LED 可见亮度）验收。",
+      "LED 采用共阴接法：LED1.1=A 经限流电阻接 555 OUT，LED1.2=K 接 GND（引脚名以真实库符号为准）。",
+      "555 输出高电平按 VOH=3.3–4.0V 估算（5V 供电、10mA 负载量级）。",
+      "温度范围按商业级 -20–70°C 规划。"
+    ],
+    "open_questions": [],
+    "status": "OK",
+    "extraction": [
+      {
+        "field": "circuit_type",
+        "value": "ne555_astable",
+        "rule": "keyword:ne555_astable",
+        "matched_text": "555无稳态"
+      },
+      {
+        "field": "supply.voltage_v",
+        "value": "5",
+        "rule": "regex:supply_voltage",
+        "matched_text": "5V"
+      },
+      {
+        "field": "supply.tolerance_pct",
+        "value": "5.0",
+        "rule": "default:supply_tolerance",
+        "matched_text": ""
+      },
+      {
+        "field": "acceptance.frequency",
+        "value": "1",
+        "rule": "regex:frequency",
+        "matched_text": "约 1Hz"
+      },
+      {
+        "field": "acceptance.duty",
+        "value": "40-60",
+        "rule": "default:duty_range",
+        "matched_text": ""
+      },
+      {
+        "field": "outputs.color",
+        "value": "red",
+        "rule": "keyword:led_red",
+        "matched_text": "红色"
+      },
+      {
+        "field": "outputs.quantity",
+        "value": "1",
+        "rule": "regex:led_quantity",
+        "matched_text": "一颗"
+      },
+      {
+        "field": "acceptance.led_current",
+        "value": "4-10",
+        "rule": "default:led_current_range",
+        "matched_text": ""
+      },
+      {
+        "field": "constraints.real_parts_only",
+        "value": "true",
+        "rule": "keyword:real_parts",
+        "matched_text": "真实可采购器件"
+      },
+      {
+        "field": "constraints.editable_schematic",
+        "value": "true",
+        "rule": "keyword:editable",
+        "matched_text": "编辑"
+      },
+      {
+        "field": "supply.current_max_ma",
+        "value": "200",
+        "rule": "default:supply_current_budget",
+        "matched_text": ""
+      }
+    ]
+  },
+  "input": {
+    "text": "设计一个 5V 供电的 555 无稳态多谐振荡器，驱动一颗红色 LED 以约 1Hz 闪烁。要求使用真实可采购器件，生成可在嘉立创EDA专业版中打开、编辑、保存的原理图，并给出验证报告。\n"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "precheck": {
+    "counts": {
+      "nets": 7,
+      "segments": 42,
+      "paths": 20,
+      "soft_crossings": 21
+    }
+  }
+}
