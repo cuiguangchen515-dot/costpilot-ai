@@ -1,0 +1,248 @@
+{
+  "RC": {
+    "reference": {
+      "review.kicad_pcb": "a250a0c9683ec091412e7efa584b486deb272e803e3fa02de1a12462441ec891",
+      "review.kicad_sch": "3532330bf23c4f6f9e226bfe2015ff1d3693dd7eb58dc053ea5f20f1ace1baf7",
+      "nets.xml": "6fcec0ab8a96ad5f4418f1c9a9de4e29d9907357066796c3eb565e294e300019",
+      "BOM.csv": "4448b9690c580fa8983fbc9a1e0a250fac85a3b818fd6534711d1524ae986a63",
+      "CPL.csv": "2edffc7a0579c72b8ad5878ec4d30897971814a563bc58770260e2afee337ad5",
+      "reopen.json": "8e4260961b183e3ef0d12c243b362f2290d20e924b3d94dd74737c09b225be01"
+    },
+    "input": "924a26a9558dd9dbec1c829a75ce50a7f9817d758ae5fe3d5806217afcfedeee",
+    "before": "01dec824627575446a74ff36f3d11c41855428d4d1f093a447afde575d9d2094",
+    "after": "d125db03af8566cc2b79abcabb7197806d3cd568c51d950393d9a2b68e3935f5",
+    "enet": "c3e75365d868f2e257b15787c83cae6c2c8559816af6c66f8699277557301303",
+    "fileCheck": "MATCH",
+    "parts": 4,
+    "pins": 8,
+    "nets": 3,
+    "traces": 13,
+    "vias": 4,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  },
+  "LDO": {
+    "reference": {
+      "review.kicad_pcb": "c900e46cf3216733c2756e06af38d4a078f78415a76ce3c12c266080274257f6",
+      "review.kicad_sch": "59e91035c000bed6ef80942daebb48895e633326c71d16686763356512753dc2",
+      "nets.xml": "4b70458f1f38e8139909f7bcef718738cc79f7b16960b6d3cb1ef2e1d300d384",
+      "BOM.csv": "bf71a183670cd293a94a6c645a198c6aecf4b96a2233f333b2d97b51833a03c7",
+      "CPL.csv": "330625f900b984c51a68a80f6458b59b1997188b162b2a689dc0b5a4651a2341",
+      "reopen.json": "b1cec5da097ba2c56f2116f1dc87bf13c9de214ef82b4270b176e25b2bc646fd"
+    },
+    "input": "5eff5300cf17a6d34744b9bffe6152b3a273ec6fe27e09c3bdc530eccac4dc6d",
+    "before": "01171a617f9cb099c16f8670bf46d69a355e7185b73175212a16ae5755bf39e8",
+    "after": "52103b9ce471945feceadb22e1f96ff4a87992b5febcf18ca95ac30a774bed50",
+    "enet": "36d1dcd4ac0b5d901d80bc252c35acd5f28e60a523ba5751ec6e6d0870520b46",
+    "fileCheck": "MATCH",
+    "parts": 5,
+    "pins": 12,
+    "nets": 3,
+    "traces": 24,
+    "vias": 6,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  },
+  "TIMER": {
+    "reference": {
+      "review.kicad_pcb": "6903d80599399d0e8aa0a0896ba5cef334054e3b3f8e69d7ff749869d07738d0",
+      "review.kicad_sch": "27a43f774c1b71bb78e69023007cfd17f80a8615e66a8b747b29fc3cc47615c0",
+      "nets.xml": "902f89d9eeb923f898a71426e899ea45a78e0acffcdd01c816ab1095cbe6949d",
+      "BOM.csv": "714f77ad4865bdf398419831912d89cfc9354b0b38617b9f7f5deecea22d2009",
+      "CPL.csv": "5739fb0542f5a11ec9beacce7f7e014c326539f849987eef97538762e5895c15",
+      "reopen.json": "99ca62c5811358a930693472cd736b6e5bc119b0c55917c4d5cd3f5b8cd41497"
+    },
+    "input": "a570791bf758cfd60fcc940969f243d3c2cd59b3b26dfd1a75fc95db142c2b4a",
+    "before": "77b7e344fe08a992750c4b3e61c20acd564925a921ca7843bcc12bfc3ba9624b",
+    "after": "68d3bb56875c3de5b7f086dd8d54f9a2834ad5f87559ccfff627b49f073fed9f",
+    "enet": "bff1f6f2745a796111f12ecfa177dd6d1acb90f1570100863037d22ec147745e",
+    "fileCheck": "MATCH",
+    "parts": 8,
+    "pins": 22,
+    "nets": 6,
+    "traces": 65,
+    "vias": 8,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  },
+  "AMP": {
+    "reference": {
+      "review.kicad_pcb": "efca76f4d3e75fa2bbc087d0c09c1329e148f8fc7715d9abf55def64834d9a5c",
+      "review.kicad_sch": "f7617ba03f0c82dd40640cffb32e6f322ac5a685f7aa86b6bb9ea5210de18f08",
+      "nets.xml": "109f8768b187164df7ed499d50ab62fc882e0d7d879bcfa5fe8bdbf07067ec05",
+      "BOM.csv": "ad678840154cb320f6e45be3ad119ee1ecfc0fdce7222c5bc7046c375856c56f",
+      "CPL.csv": "f1ad5ec94422517fbbba86e7bb4363aba9e5603aeaba1c2ddc2f87f87f5df725",
+      "reopen.json": "35a4b90f234f15a067e2ff0ba48a466dc9d9ddf16f4af3a9f804b532f135fba2"
+    },
+    "input": "3708e2b74791a9fb0362554fae3915c11ce78677f0c96c073cca2861e81e7109",
+    "before": "79405dbff2f6224c8cfe1ae2f6d0db559c2511bde1d3a53a1fd9fca647187074",
+    "after": "a779572b2d305621599222920016e75c0e5ef1f6066e3cecd9989a70d7545b05",
+    "enet": "57c59aaf5b9063f56a6db34e7150fa7890fdf20d078257cdfb575ea68a02a8ef",
+    "fileCheck": "MATCH",
+    "parts": 6,
+    "pins": 16,
+    "nets": 5,
+    "traces": 40,
+    "vias": 6,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  },
+  "LED": {
+    "reference": {
+      "review.kicad_pcb": "05e5cb0113f7aa620f7ca2bd3948a7bf956f35816c18fe6a19a15d1a878e0a94",
+      "review.kicad_sch": "cbb07377de393e01b2930d308cf2d2bfaffd20ce2d3036e1d747b1f501a4232f",
+      "nets.xml": "ecc3f805b90f0d151f8431e2409f7d4020c760b22eb7c1ab31c5591cc2a2293a",
+      "BOM.csv": "319050ff806cb8654d50a3f0cf95d463f70bb25d75ee5aa17348bc83204e204f",
+      "CPL.csv": "392752cec33db2a22778b9c8f7cdddd31e4a6c36cbfb72f1cb3dfcf361599cc3",
+      "reopen.json": "b2050f170567a4daf6e238f3b8dc9523c5946e201c884e3fdd760d106feada07"
+    },
+    "input": "76e8d50720b002ae205aac7aebad796cded8acdd60b3bfd2d77e9e9ec5d53cef",
+    "before": "7031e83e017292b673f89f7cbf586eb0465fe73234a3ab6fa5ccb21c10c12655",
+    "after": "77c2844845436b2fd801b4222a67d6ad4927abb9ae4b5fba031e4c3bd4faa213",
+    "enet": "3714d82400c110f943860ae11e6e1ffd65a8b71f724ec1ba259eb3cc399c9f09",
+    "fileCheck": "MATCH",
+    "parts": 3,
+    "pins": 6,
+    "nets": 3,
+    "traces": 6,
+    "vias": 4,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  },
+  "MCU": {
+    "reference": {
+      "review.kicad_pcb": "1dce3d86579f88427f9f61d01b2c5a0a4b113f1a5f4e4249f6acbed8880e0961",
+      "review.kicad_sch": "69c87b513ac7979caca186a8d3907bbea813fdefed83f5078fd7cc3d8b19fa0f",
+      "nets.xml": "5e61c46fd57c7f9386e8c521506248d12be8c2bbf48c74745e59d473a230d8d2",
+      "BOM.csv": "210f7fa59f7bf54f614c1d004dcd4b2f20c51d43219063fac13f19e6c7da9f08",
+      "CPL.csv": "59f1d86e0bd85de0ccca035e4044fa8d67a051421c39c7f4e430b7451a4b513a",
+      "reopen.json": "8ff894ad847dccc24d0521620bf7644a0bc0d77a5e1554795303dd2cd8a611df"
+    },
+    "input": "8d666a6c21f903b42875291216c771d7d53f9d45f5d523455bd7781dd4ca2eae",
+    "before": "682696129eb0d3719cd56f302e46b6249450c7eb36a5ec21fbacb5d05a16f631",
+    "after": "8f9519d588fd2a87aca0223eed9583003a61b519c1625e6628c670e043330071",
+    "enet": "d85156abefc00d9615748a8180cccdefa124b951228af47a709eae95918a4570",
+    "fileCheck": "MATCH",
+    "parts": 5,
+    "pins": 32,
+    "nets": 14,
+    "traces": 44,
+    "vias": 6,
+    "fills": [
+      0,
+      2
+    ],
+    "attributeDelta": [],
+    "nativeDRC": "UNKNOWN",
+    "reviewSHA": "24c87cb365525c5ef7c7e47bf7dda30d5715d3ea8d277edb455c48e0a3edaa2b",
+    "release": false,
+    "operatorReport": {
+      "date": "2026-12-17",
+      "editor": "V4.1.128",
+      "reportedDRC": [
+        0,
+        0
+      ],
+      "reportedUnrouted": [
+        0,
+        0
+      ],
+      "drcPanelCaptured": false
+    }
+  }
+}

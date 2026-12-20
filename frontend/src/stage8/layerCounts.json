@@ -1,0 +1,20 @@
+{
+  "CP8_RC_direct.zip": 2,
+  "CP8_RC_standard.zip": 2,
+  "CP8_RC_guard.zip": 2,
+  "CP8_LDO_direct.zip": 2,
+  "CP8_LDO_standard.zip": 2,
+  "CP8_LDO_guard.zip": 2,
+  "CP8_TIMER_direct.zip": 2,
+  "CP8_TIMER_standard.zip": 2,
+  "CP8_TIMER_guard.zip": 2,
+  "CP8_AMP_direct.zip": 2,
+  "CP8_AMP_standard.zip": 2,
+  "CP8_AMP_guard.zip": 2,
+  "CP8_LED_direct.zip": 2,
+  "CP8_LED_standard.zip": 2,
+  "CP8_LED_guard.zip": 2,
+  "CP8_MCU_direct.zip": 2,
+  "CP8_MCU_standard.zip": 2,
+  "CP8_MCU_guard.zip": 2
+}
