@@ -1,0 +1,128 @@
+"""Local S9 adapter. Keep authority over turns, revision and generation on the server."""
+import base64, hashlib, json, os, re, secrets, tempfile
+from pathlib import Path
+from threading import Lock
+from time import monotonic
+import core_tools as core
+from dispatcher import Dispatcher
+from providers import DeepSeek, Mock, Failure, settings, strict
+
+def fail(reason):
+    return core.result('BLOCKED',reason=reason)
+
+def enabled():
+    if os.getenv('COSTPILOT_ALLOW_LIVE')!='1' or (core.HERE/'OFFLINE_ONLY').exists():
+        return False
+    try:
+        return settings()[2]=='deepseek-flash'
+    except Failure:
+        return False
+
+def local(h):
+    host=h.get('Host','')
+    return (re.fullmatch(r'(localhost|127\.0\.0\.1)(:\d{1,5})?',host)
+            and h.get('Origin') in ('http://'+host,'http://localhost:5173','http://127.0.0.1:5173')
+            and h.get('X-CostPilot')=='s9'
+            and h.get('Content-Type','').split(';')[0]=='application/json')
+
+def geometry(path):
+    pc=core.bridge.pcb_of(core.docs(path))
+    def mm(x):return round(x*.0254,4)
+    return dict(lines=[[mm(a['startX']),-mm(a['startY']),mm(a['endX']),-mm(a['endY']),mm(a['width']),
+                        a['netName'],a['layerId']] for _,a in core.items(pc,'LINE')],
+                vias=[[mm(a['centerX']),-mm(a['centerY']),mm(a['viaDiameter']),a['netName']]
+                      for _,a in core.items(pc,'VIA')],
+                refs=[[ref,mm(c['x']),-mm(c['y'])] for ref,(c,_) in core.attrs(pc).items()])
+
+def prices():
+    raw=os.getenv('COSTPILOT_PRICE_BOOK')
+    if not raw:return None
+    p=Path(raw).resolve()
+    if p.is_relative_to(core.ROOT) or not p.is_file() or p.stat().st_size>262144:
+        raise ValueError('PRICE_BOOK')
+    return strict(p.read_bytes())
+
+class Studio:
+    def __init__(self,clock=monotonic):
+        self.sessions={}
+        self.lock=Lock()
+        self.clock=clock
+
+    def respond(self,data):
+        if not self.lock.acquire(False):return fail('BUSY')
+        try:
+            self.sessions={k:s for k,s in self.sessions.items() if self.clock()-s['at']<1800}
+            return self.run(data)
+        except Exception:
+            return fail('PROCESSING_ERROR')
+        finally:self.lock.release()
+
+    def run(self,d):
+        if type(d)!=dict:return fail('BAD_REQUEST')
+        if d=={'op':'catalog'}:
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.0')
+        op=d.get('op')
+        shapes={'ask':{'provider','text','confirmed'},'quote':{'count'},'generate':set(),'reset':set()}
+        if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
+            return fail('BAD_REQUEST')
+        token,rev=d['session'],d['revision']
+        if type(token)!=str or type(rev)!=int:return fail('BAD_REQUEST')
+        if not token and op=='ask' and rev==0:
+            if len(self.sessions)>=64:return fail('CAPACITY')
+            token=secrets.token_urlsafe(32)
+            s=dict(engine=Dispatcher(None),revision=0,provider=d['provider'],params=None,issued=False)
+        else:
+            s=self.sessions.get(token)
+            if not s:return fail('SESSION_EXPIRED')
+        if s['revision']!=rev:return fail('STALE_REVISION')
+        if op=='reset':
+            del self.sessions[token]
+            return core.result('RESET')
+        engine=s['engine']
+        if op=='ask':
+            mode=d['provider']
+            if mode not in ('mock','deepseek') or mode!=s['provider']:return fail('MODE_LOCKED')
+            if mode=='deepseek' and (not enabled() or d['confirmed'] is not True):return fail('LIVE_DISABLED')
+            if mode=='mock' and d['confirmed'] is not False:return fail('BAD_REQUEST')
+            text=d['text']
+            if rev>=12:return fail('TURN_LIMIT')
+            if type(text)!=str or not text.strip() or len(text)>2000 or re.search(
+                    r'(?i)sk-[\w-]{6,}|api[ _-]?key|bearer\s|authorization|github_pat_|gh[pousr]_|-----BEGIN|密码|密钥',text):
+                return fail('INPUT_REJECTED')
+            s.update(params=None,issued=False)
+            r=engine.ask(Mock() if mode=='mock' else DeepSeek(),text,'validate')
+            if r['status']=='VALID':s['params']=dict(r['parameters'])
+            s.update(at=self.clock(),revision=rev+1)
+            self.sessions[token]=s
+            return dict(r,session=token,revision=rev+1,provider=mode,
+                        model='deepseek-flash' if mode=='deepseek' else 'offline-rules')
+        q=s['params']
+        if not q:return fail('VALIDATION_REQUIRED')
+        if op=='quote':
+            n=d['count']
+            if type(n)!=int or not 1<=n<=9999:return fail('INVALID_COUNT')
+            try:book=prices()
+            except (ValueError,OSError):return fail('INVALID_PRICE_BOOK')
+            return dict(core.cost_tiers(dict(q,count=n),book),revision=rev,count=n,sourceOfCount='user')
+        if s['issued']:return fail('ALREADY_GENERATED')
+        s['issued']=True
+        with tempfile.TemporaryDirectory() as directory:
+            engine.out=Path(directory)
+            engine.trace=[]
+            if engine.validate(q)['status']!='VALID':return fail('VALIDATION_REQUIRED')
+            r=engine.generate(q)
+            if r['status']!='GENERATED':return fail('GENERATION_STOPPED')
+            project=engine.out/r['file']
+            content=project.read_bytes()
+            if hashlib.sha256(content).hexdigest()!=r['sha256']:return fail('HASH_MISMATCH')
+            return dict(r,revision=rev,trace=engine.trace,geometry=geometry(project),
+                        archive=base64.b64encode(content).decode('ascii'))
+
+service=Studio()
+def handle(raw):
+    if len(raw)>16384:return fail('TOO_LARGE')
+    try:
+        obj=strict(raw.decode('utf-8'))
+        json.dumps(obj,ensure_ascii=False).encode()
+    except (ValueError,UnicodeError,RecursionError):return fail('BAD_JSON')
+    return service.respond(obj)

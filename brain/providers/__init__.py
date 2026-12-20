@@ -44,6 +44,13 @@ def settings():
 def connect(host):
     if (Path(__file__).resolve().parents[1]/'OFFLINE_ONLY').exists():
         raise Failure('OFFLINE_ONLY')
+    # Optional local CONNECT proxy. End-to-end certificate checks remain enabled.
+    port=os.getenv('COSTPILOT_TUNNEL_PORT')
+    if port:
+        if not re.fullmatch('[0-9]{1,5}',port) or not 1<=int(port)<=65535:raise Failure('CONFIG_INVALID')
+        c=http.client.HTTPSConnection('127.0.0.1',int(port),timeout=45,context=ssl.create_default_context())
+        c.set_tunnel(host,443)
+        return c
     return http.client.HTTPSConnection(host,timeout=45,context=ssl.create_default_context())
 
 @dataclass(frozen=True)
