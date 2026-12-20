@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 import core_tools as core
+from editor import Editor, SHAPES
 from dispatcher import Dispatcher
 from providers import DeepSeek, Mock, Failure, settings, strict
 
@@ -60,9 +61,9 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.0')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.5')
         op=d.get('op')
-        shapes={'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
+        shapes={**SHAPES,'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
             return fail('BAD_REQUEST')
         token,rev=d['session'],d['revision']
@@ -89,7 +90,7 @@ class Studio:
             if type(text)!=str or not text.strip() or len(text)>2000 or re.search(
                     r'(?i)sk-[\w-]{6,}|api[ _-]?key|bearer\s|authorization|github_pat_|gh[pousr]_|-----BEGIN|密码|密钥',text):
                 return fail('INPUT_REJECTED')
-            s.update(params=None,issued=False)
+            s.update(params=None,issued=False,editor=None)
             r=engine.ask(Mock() if mode=='mock' else DeepSeek(),text,'validate')
             if r['status']=='VALID':s['params']=dict(r['parameters'])
             s.update(at=self.clock(),revision=rev+1)
@@ -98,7 +99,15 @@ class Studio:
                         model='deepseek-flash' if mode=='deepseek' else 'offline-rules')
         q=s['params']
         if not q:return fail('VALIDATION_REQUIRED')
+        editor=s.get('editor')
+        if op in SHAPES:
+            if not editor:return fail('GENERATION_REQUIRED')
+            result=editor.run(d)
+            s['at']=self.clock()
+            return result
         if op in ('quote','demo'):
+            if editor and editor.plans:
+                return core.result('QUOTE_INCOMPLETE',rows=[],reason='EDITED_BOM')
             n=d['count']
             if type(n)!=int or not 1<=n<=9999:return fail('INVALID_COUNT')
             if op=='demo':
@@ -121,6 +130,7 @@ class Studio:
             project=engine.out/r['file']
             content=project.read_bytes()
             if hashlib.sha256(content).hexdigest()!=r['sha256']:return fail('HASH_MISMATCH')
+            s['editor']=Editor(q['id'],project.name,content)
             return dict(r,revision=rev,trace=engine.trace,geometry=geometry(project),
                         archive=base64.b64encode(content).decode('ascii'))
 
