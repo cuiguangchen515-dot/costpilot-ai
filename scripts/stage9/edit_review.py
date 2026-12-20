@@ -118,8 +118,9 @@ def native(project,folder):
             check(not fills,'UNEXPECTED_CACHE')
         else:
             pours=e.items(board,'POUR')
-            check(len(pours)==len(fills)==2 and {(p['netName'],p['layerId']) for _,p in pours}
-                  =={('GND',1),('GND',2)},'GND_LAYERS')
+            layers={(v['netName'],v['layerId']) for _,v in e.items(pcb,'POUR')}
+            check(len(pours)==len(fills)==len(layers) and {('GND',1),('GND',2)}<=layers
+                  and {(v['netName'],v['layerId']) for _,v in pours}==layers,'POUR_LAYERS')
             check({tuple(json.loads(uid)) for uid,v in fills if any(x['fill'] and x['path'] for x in v['pourFill'])}
                   =={('POURED',uid) for uid,_ in pours},'FILL_PATHS')
     pins=e.core.pin_map(pcb)

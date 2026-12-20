@@ -115,3 +115,34 @@ class Geometry(unittest.TestCase):
         self.assertEqual(out['quality']['sha256'],out['sha256'])
         self.assertEqual(editor.stack,[orig])
         self.assertEqual(editor.version,0)
+
+
+class Evidence(unittest.TestCase):
+    def setUp(self):
+        self.identity=dict(sha256='a'*64,file='sample.epro2',family='LED')
+        self.g=q.assess(c.HERE/'templates/CP73_RC_NATIVE.epro2')
+        self.identity['sha256']=self.g['sha256']
+        self.facts=dict(self.identity,first=dict(items=126,errors=0,ratsnest=0),
+                        second=dict(items=126,errors=0,ratsnest=0),saved=True,closedBoth=True,
+                        reopened=True,noManualEdits=True,textClear=True,silkClear=True)
+
+    def test_positive_is_still_pending(self):
+        self.assertEqual(q.acceptance(self.g,self.facts,self.identity),'RECORDS_MATCH_PENDING_VISUAL_REVIEW')
+
+    def test_incomplete_or_changed(self):
+        for k in self.facts:
+            for v in (None,False,1):
+                bad=dict(self.facts,**{k:v})
+                self.assertTrue(q.acceptance(self.g,bad,self.identity).startswith('BLOCKED'),k)
+
+    def test_drc_values_and_types(self):
+        for k in ('first','second'):
+            for key,v in [('items',125),('items',126.0),('errors',1),('ratsnest',1),('errors',False)]:
+                f=deepcopy(self.facts)
+                f[k][key]=v
+                self.assertTrue(q.acceptance(self.g,f,self.identity).startswith('BLOCKED'))
+
+    def test_low_scores_and_missing_geometry(self):
+        for g in [dict(self.g,score=84.9),dict(self.g,decision='UNKNOWN'),dict(self.g,threshold=70),
+                  dict(self.g,issues=[dict(kind='SILK_BODY')]),dict(self.g,release=True)]:
+            self.assertEqual(q.acceptance(g,self.facts,self.identity),'BLOCKED_GEOMETRY')

@@ -260,3 +260,22 @@ def assess(path):
         data=dict(rules=RULESET,threshold=MIN_SCORE,decision='UNKNOWN',gate='BLOCKED',
                   score=None,issues=[],release=False)
     return dict(data,sha256=c.bridge.sha(path))
+
+
+def acceptance(report,facts,identity):
+    """Only called after native project and netlist checks. Facts are operator observations."""
+    if (report.get('decision')!='GEOMETRY_OK' or report.get('rules')!=RULESET or
+        report.get('threshold')!=MIN_SCORE or report.get('score',0)<MIN_SCORE or
+        report.get('release') is not False or any(x['kind']!='TRACE_ANGLE' for x in report['issues'])):
+        return 'BLOCKED_GEOMETRY'
+    if report.get('sha256')!=identity.get('sha256') or not isinstance(facts,dict) or any(facts.get(k)!=v for k,v in identity.items()):
+        return 'BLOCKED_IDENTITY'
+    for field in ('saved','closedBoth','reopened','textClear','silkClear','noManualEdits'):
+        if facts.get(field) is not True:
+            return 'BLOCKED_'+field
+    for field in ('first','second'):
+        row=facts.get(field)
+        expected={'items':126,'errors':0,'ratsnest':0}
+        if type(row)!=dict or row!=expected or any(type(x)!=int for x in row.values()):
+            return 'BLOCKED_'+field
+    return 'RECORDS_MATCH_PENDING_VISUAL_REVIEW'
