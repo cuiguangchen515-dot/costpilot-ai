@@ -1,0 +1,9 @@
+{
+  "messages": [
+    "LDO 输入3.3V 输出1.8V，30mA，32×20mm，3套"
+  ],
+  "action": "cost_tiers",
+  "expected": [
+    "QUOTE_INCOMPLETE"
+  ]
+}

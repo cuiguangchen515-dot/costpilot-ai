@@ -1,0 +1,9 @@
+{
+  "messages": [
+    "要一个 LDO，输入 12V，输出 5V，负载 300mA，尺寸 32×20mm。"
+  ],
+  "action": "generate",
+  "expected": [
+    "UNSUPPORTED"
+  ]
+}

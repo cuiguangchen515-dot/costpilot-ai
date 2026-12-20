@@ -1,0 +1,22 @@
+{
+  "messages": [
+    "做一块四层 I2C 扩展板，LM75B 温度传感器、24LC32A 存储和 PCA9536 扩展，供电 3.3 V，48×32 mm。"
+  ],
+  "action": "generate",
+  "expected": [
+    "GENERATED"
+  ],
+  "parameters": {
+    "id": "BUS",
+    "vin": 3.3,
+    "width": 48,
+    "height": 32,
+    "layers": 4
+  },
+  "counts": {
+    "parts": 12,
+    "pins": 49,
+    "nets": 9,
+    "channels": 12
+  }
+}

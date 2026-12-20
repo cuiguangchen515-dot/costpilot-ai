@@ -1,0 +1,21 @@
+{
+  "messages": [
+    "做一阶 RC 低通，截止频率 1.06 kHz，尺寸 27 x 16 mm。"
+  ],
+  "action": "generate",
+  "expected": [
+    "GENERATED"
+  ],
+  "parameters": {
+    "id": "RC",
+    "hz": 1060,
+    "width": 27,
+    "height": 16
+  },
+  "counts": {
+    "parts": 4,
+    "pins": 8,
+    "nets": 3,
+    "channels": 4
+  }
+}
