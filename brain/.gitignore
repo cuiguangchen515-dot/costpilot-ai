@@ -1,0 +1,9 @@
+*.local.*
+.env*
+outputs/
+runs/
+*key*
+Muse_return_AI01*
+projects/
+*.env
+__pycache__/

@@ -1,0 +1,12 @@
+[
+ {"case":"01","category":"simple","text":"画块 LDO 小板，输入 3.3 V，输出 1.8 V，负载 30 mA，板子 32×20 mm。","status":"GENERATED","parameters":{"id":"LDO","vin":3.3,"vout":1.8,"mA":30,"width":32,"height":20}},
+ {"case":"02","category":"simple","text":"做一阶 RC 低通，截止频率 1.06 kHz，尺寸 27 x 16 mm。","status":"GENERATED","parameters":{"id":"RC","hz":1060,"width":27,"height":16}},
+ {"case":"03","category":"simple","text":"想要红色 LED 指示灯板，供电 3.3V，正向压降 2V，目标电流 5 毫安，尺寸 23×16 毫米。","status":"GENERATED","parameters":{"id":"LED","vin":3.3,"vf":2,"mA":5,"width":23,"height":16}},
+ {"case":"04","category":"combo","text":"做一块四层 I2C 扩展板，LM75B 温度传感器、24LC32A 存储和 PCA9536 扩展，供电 3.3 V，48×32 mm。","status":"GENERATED","parameters":{"id":"BUS","vin":3.3,"width":48,"height":32,"layers":4}},
+ {"case":"05","category":"combo","text":"要六层采集节点，ATtiny84A + MCP3008 + LM75B + 24LC32A + PCA9536，3.3 V 供电，74×54 mm。","status":"GENERATED","parameters":{"id":"NODE","vin":3.3,"width":74,"height":54,"layers":6}},
+ {"case":"06","category":"missing","text":"LDO，3.3 V 转 1.8 V，板子 32×20 mm，电流还没定。","status":"NEEDS_INPUT","missing":["mA"]},
+ {"case":"07","category":"missing","text":"请画 NE555 振荡器，目标 1.45 Hz。","status":"NEEDS_INPUT","missing":["vin","width","height"]},
+ {"case":"08","category":"missing","text":"用 LM75B、24LC32A、PCA9536 做一块 3.3V 的扩展板，48×32 mm。","status":"NEEDS_INPUT","missing":["layers"]},
+ {"case":"09","category":"outside","text":"做一块 ESP32-S3 带 WiFi 和 USB 的四层板，尺寸 48×32 mm。","status":"UNSUPPORTED"},
+ {"case":"10","category":"outside","text":"要一个 LDO，输入 12V，输出 5V，负载 300mA，尺寸 32×20mm。","status":"UNSUPPORTED"}
+]
