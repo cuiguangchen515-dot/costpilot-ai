@@ -6,8 +6,9 @@
 
 | 目标 | 检验与通过条件 | 本轮结果 | 范围或缺口 |
 | --- | --- | --- | --- |
+| S9 对话设计 | 双端十题、两种宽度追问、参数回读、下载和价格边界 | 离线 PASS | [测试方法与结果](S9.md)，人工独立验收待补 |
 | 公开案例 | 根目录 python -X utf8 examples/run.py，五个目录均退出 0 | 5/5 PASS | 离线 Mock，3 份原生工程 |
-| AI 需求处理 | 进入 brain 运行 python -B -m unittest discover -s tests | 23/23 PASS | 原文证据、调用顺序、有限重试和报价 |
+| AI 需求处理 | 进入 brain 运行 python -B -m unittest discover -s tests | 32/32 PASS | 原文证据、调用顺序、有限重试和报价 |
 | 十题验收 | 按 brain/README.md 执行 acceptance | 10/10 PASS | 5 个生成、3 个追问、2 个拒绝，未实跑本轮模型 |
 | 后端回归 | 安装 backend/requirements.txt，另安装 gerbv 并加入 PATH，在 backend 运行 python -m pytest | 507 PASS | 含前期归档裁剪字段的复算，未执行旧版现场操作 |
 | 工作台 | 在 frontend 运行 npm run build，检查 1280 和 390 像素宽度、6 族三档、JSON 和 CSV | PASS | 使用已有依赖，离线 npm ci 缓存不全。打包有大文件提示 |
@@ -22,4 +23,4 @@
 
 本轮复核环境使用 Python 3.12、Node.js 24 和 Linux。成本页浏览器复验可在 frontend 构建后运行 `npm run preview -- --host 127.0.0.1 --port 4198`，另一个终端安装 Python Playwright 和 Chromium 后，在根目录运行 `python scripts/readiness/test_cost_ui.py`。可用 CHROME_PATH 指定已安装的 Chromium。
 
-固定设计不能证明任意组合可用。后续按真实开发顺序补 S9 工作台、S9.5 修改影响分析以及 S10 更大规模组合。不得将视觉评分、报价或模型建议作为绕过安全拦截的理由。
+固定设计不能证明任意组合可用。S9 已通过本地离线回归，真实 DeepSeek 页面调用和本轮 EDA 验收待补。后续推进 S9.5 修改影响分析以及 S10 更大规模组合。不得将视觉评分、报价或模型建议作为绕过安全拦截的理由。

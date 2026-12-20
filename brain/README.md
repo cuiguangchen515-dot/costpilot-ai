@@ -1,5 +1,7 @@
 # AI-01 命令行
 
+网页入口现已接入 [S9 对话设计](../docs/S9.md)。
+
 从仓库根目录运行，离线需要 Python 3.12 和 Node.js 版本 22 以上，推荐本次测试的 Node.js 24。报价引擎已由项目内 TypeScript 代码生成，离线命令无需安装前端依赖。执行 `node brain/compile_quote.cjs` 可在安装前端依赖后重新编译。
 
 ```sh

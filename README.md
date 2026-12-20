@@ -10,6 +10,12 @@ CostPilot 面向需要控制成本、看懂电路并继续编辑的设计者。�
 
 [目标验收表](docs/acceptance.md) · [本地历史与迁移](docs/provenance.md) · [CLI 与模型](brain/README.md) · [参赛说明](docs/competition.md) · [公开前检查](SECURITY.md)
 
+## S9 对话设计
+
+按下方工作台步骤启动前后端，打开 [对话设计](http://127.0.0.1:5173/studio)。选择 LDO 示例，点击发送，等追问后输入 30mA。核对原文依据，再点击生成并下载评审工程。也可以选择 3 套，先观察缺价，再主动勾选模拟单价查看方案差异。
+
+[工作台配置与验证](docs/S9.md) · [独立验收清单](scripts/stage9/muse.md)
+
 ## 五分钟离线体验
 
 安装 [Python 3.12](https://www.python.org/downloads/) 与 [Node.js 24](https://nodejs.org/)，确认两者在 PATH 中。在仓库根目录执行以下命令。无需部署网页、安装 Python 包、配置模型密钥或登录 EDA。Windows 可用 py -3.12 替代 python。
@@ -40,7 +46,7 @@ python -X utf8 examples/run.py
 | brain/core_tools.py | list_circuits、validate、generate、cost_tiers。先校验后生成，跨轮或修改参数后许可失效 |
 | scripts/stage4 至 stage89 | 受约束的电路、布局、布线、模板适配与工程回读。多层板使用固定参考组合 |
 | scripts/stage810 至 stage814 | 对照网表、铜线和原生通道，独立记录兼容性阻断 |
-| backend、frontend | FastAPI 服务与 React 工作台，提供原理图、PCB、三档核算及复查入口。AI 对话入口在命令行，S9 网页整合待完成 |
+| backend、frontend | FastAPI 服务与 React 工作台，提供原理图、PCB、三档核算及复查入口。S9 网页与命令行共享参数校验和生成器 |
 
 ## 已验证能力与限制
 
