@@ -1,54 +1,40 @@
-# Muse · CostPilot S9 对话设计验收
+# Muse · CostPilot S9.5 工程理解和修改验收
 
-从新目录解压，使用短路径，例如 S9。不要放到已有仓库。用 Python 3.12、Node.js 24 和桌面浏览器。从含 run.py 的目录操作。脚本只绑定 127.0.0.1，不需要 npm 安装。所有结果放入 results 子目录。工具不会自动上传。
+本次只使用离线工作台和嘉立创 EDA 专业版网页，release=false。不需要 Key、DeepSeek、GitHub、实物或下单。不要改历史工程。短路径全新解压，进入含 run.py 的目录。旧版 S9 结果不要拷入。
 
-先做 A、B。C 仅在用户已明确授权本轮付费测试且已从安全配置注入凭据时执行。D 只在 C 通过、嘉立创可用并确认使用隔离工程时执行。未执行项写 NOT_RUN。按首次实际结果记录，保留失败现场与下载文件，不手工修复、不改验收题、不以重试覆盖。不要使用真实客户资料、历史工程或个人账号截图。
+## A 本地测试
 
-## A · 完整性与离线
-
-执行以下命令，保留退出码与控制台摘要。verify 应为 MATCH，offline 应为 32 项通过。serve 持续运行，显示 live=False。运行时不要改动包内文件。
+建议 Python 3.12、Node.js 24、Python Playwright 和 Chromium。可通过 CHROME_PATH 指向已有可用的 Chromium 可执行文件。先核对这些环境，再开始。先建 results 目录放日志，勿预建 mock、edit、ready。按顺序执行并记录每条命令的退出码与完整输出。遇失败保留原件并停止相应步骤，不覆盖、补跑或手改结果。
 
 ```sh
 python -B run.py verify
 python -B run.py offline
-python -B run.py serve
+python -B run.py smoke
 ```
 
-## B · 工作台
+smoke 在同一进程环境自启临时回环服务，自动跑旧版 10 题与双屏宽回归、复算下载，以及本轮两组编辑与回滚测试。不要再单独运行 browser、edit-browser 或 edit-review。预期 38 项离线测试通过，OFFLINE_UI_MATCH 10+2、OFFLINE_DOWNLOADS_MATCH 7 个工程、EDIT_UI_MATCH 和 EDIT_DOWNLOADS_MATCH 8 份快照。核对 results/edit 的 8 个 JSON、8 个工程和两张截图。RC 连改两次后分别撤销，LED 改一次再撤销，恢复时要求原件字节完全相等。失败项附上环境和错误行，不能用手填数据代替下载。
 
-浏览器打开 http://127.0.0.1:8765/。检查能力清单共 9 族。保持 Mock 模式。可在第二个终端使用已装 Chromium 和 Python Playwright 的环境自动执行以下两条命令。可以用 CHROME_PATH 变量指定 Chromium 可执行文件。若无自动化环境，直接按下面的人工清单操作，二选一即可。
+## B 嘉立创网页
+
+仅在 A 全通过后，按 RC、LED 顺序，分别隔离导入 results/ready 里两个文件各一次。文件名随机，以 CP95_RC_ 和 CP95_LED_ 开头。勿导入 edit 里的 8 个快照。新建 results/eda/RC 和 results/eda/LED 存回传，以下操作两组相同。
+
+| 工程 | 现场核对 |
+|---|---|
+| RC | 4 件、8 焊盘、3 网、4 通道。R1 为 68k、0603WAF6802T5E、C23231。C1 为 10n、0603B103K500NT、C57112 |
+| LED | 3 件、6 焊盘、3 网、3 通道。R1 为 10k、RC0603FR-0710KP、C859094。电流估算已降为 0.13 mA，检查变更传播，不判定亮度 |
+
+1. 导入后立即导出 before.epro2。核对原理图和 PCB 位号、标称值、可见型号与料号，检查丝印和原理图文字有无遮挡。用系统截图或打印 PDF 保存属性页，避免在画布拖选。
+2. 重铺顶底 GND 后全项 DRC，须 126 项全 0、飞线 0。保留 drc1.pdf，飞线数未入镜时另存截图。
+3. 保存，实际关闭原理图与 PCB 两个标签，重开工程再全项 DRC，标准相同。保留 drc2.pdf。导出 after.epro2、原理图 schematic.enet、PCB pcb.enet。两份 PDF 需为原始页面证据。
+4. 每组 notes.md 记录网页版本、原始导入文件名、属性及文字检查结果、是否保存关双标签后重开、两轮时间及飞线数，记录所有异常。每组文件齐后分别运行对应命令，保存日志。
 
 ```sh
-python -B run.py browser
-python -B run.py review
+python -B run.py native RC
+python -B run.py native LED
 ```
 
-人工操作时把文件放入 results/mock。每题点新对话，用 brain/demands.json 中的 text 原文发送。01 至 05 预期 VALID，核对参数和原话后点击生成并实际下载 .epro2，保留原名。06 至 08 追问且不能生成，09 和 10 拒绝且不能生成。每题导出记录，按题号改名为 01.json 至 10.json。不要修改文件内容。
-
-再分别在宽度 1366 和 390 下执行以下流程，每次新对话。点 LDO 稳压板示例后发送，首次追问电流。只回复 30mA，确认参数原文是第二轮。填 3 套，不勾模拟，查看三档，应为 QUOTE_INCOMPLETE。导出记录命名 missing-1366.json 或 missing-390.json。勾选模拟单价后再次查看三档，预期 ESTIMATED 且仅为方案差异。确认生成工程、选择 VOUT 高亮、下载原名工程、导出记录命名 LDO-1366.json 或 LDO-390.json，截取页面保存 1366.png 或 390.png。发送“电流改为80mA”后应为 UNSUPPORTED，旧下载入口消失。人工清单完成后同样运行 review。
-
-review 应为 OFFLINE_DOWNLOADS_MATCH，14 份记录、7 份工程和 2 份截图。只有 JSON 内记录工程名而没有文件时不能通过。核验重算不修改原件。若浏览器测试停止，把已有输出和错误行保留，不另造补件。
-
-## C · 可选真实 DeepSeek
-
-没有本轮授权或凭据时直接记 NOT_RUN，先回传离线结果。已授权时关闭离线服务，用本机安全配置向服务进程提供 DEEPSEEK_API_KEY、DEEPSEEK_MODEL（deepseek-flash）和 COSTPILOT_ALLOW_LIVE（1）。若使用已获授权的本机 HTTP CONNECT 出口，可另设 COSTPILOT_TUNNEL_PORT 为本机端口。其他代理环境变量不会自动生效。TLS 验证必须开启。不要传递凭据给页面，不记录环境变量、请求头、原始响应或代理地址。
-
-```sh
-python -B run.py serve --allow-paid-deepseek
-```
-
-确认 live=True，重新打开本机地址，选择 DeepSeek 并勾选本次联网确认。仅做一条两轮 LDO 任务，最多 6 次计费调用。用 LDO 示例发送，等待追问，只回复 30mA。若调用或校验未达预期，停止该项，导出失败记录，不切回 Mock 充当真实结果。正常时确认参数，输入 3 套，勾模拟单价，查看三档，生成工程，下载原名 .epro2，导出 live.json，保存页面截图。全部放到 results/live。执行以下命令。
-
-```sh
-python -B run.py review-live
-```
-
-应为 LIVE_RECORDS_MATCH_PENDING_DRC。该命令仅能验证记录与生成物的一致性，不能认证模型调用身份。请在 notes 中记录实际模型、调用结果和是否经授权代理，不写密钥和代理详情。
-
-## D · 嘉立创网页端复核
-
-仅使用 C 本轮新生成的一份 LDO，隔离导入一次。同名或警告异常先停。检查 5 件、12 焊盘、3 网、5 个原生通道，重铺双面 GND，执行完整 DRC。保存并关闭原理图和 PCB 两个标签，重开后再 DRC。两轮须各 126 项全 0、飞线 0。不得导入变更、手工修改、调低规则或覆盖旧工程。把 before.epro2、after.epro2、原理图及 PCB 的两份 .enet、两轮 DRC 证据和操作记录放入 results/eda，和 C 的原始下载分开。遇阻保留现场，未验证部分标为 NOT_RUN。
+成功只表示 NATIVE_RECORDS_MATCH_PENDING_MANUAL_DRC。程序核对工程、填充、网表和 PDF 文件存在性，DRC 数字及操作过程另由人工复核。若出现同名、异常警告、值回退、任何 DRC 错误、飞线或比对失败，停止该组并保留现场，不同步、不手修、不调规则、不重导。遇相同机制可能影响另一组时也暂停，未做记 NOT_RUN。
 
 ## 回传
 
-将 results 目录单独压缩为 Muse_return_S9.zip，含各步日志摘要、notes.md、原始 JSON、工程、页面截图和已取得的 EDA 证据。逐项核对是否实际落盘，记录包大小与 SHA-256。不包含源码、用户目录、浏览器配置或密钥。只向项目负责人交付。所有分支 release=false，实物测试不在本轮范围内。
+仅压缩 results 为 Muse_return_S95.zip，包含全部日志、notes 和已有原件，列出文件数、字节数、SHA-256 与未完成项。无须传源码、账号、用户目录或任何密钥。只回传项目负责人。

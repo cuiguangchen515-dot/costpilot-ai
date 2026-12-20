@@ -48,7 +48,7 @@ export function Editor({view,disabled,request}:{view?:Revision,disabled:boolean,
       <small>本地解析 · 选择候选型号或输入单条修改指令</small>
       <div className="cp-swap">{Object.entries(g.options).map(([r,choices])=>choices.filter(x=>x.Nominal!==g.parts[r].nominal).map(x=>
         <button key={r} disabled={disabled} onClick={()=>{select(r);change(r+' 换成 '+x.Value)}}>{r} → {x.Nominal}{r[0]==='C'?'F':'Ω'} · {x.Value}</button>))}</div>
-      <input aria-label="修改指令" value={text} disabled={disabled} maxLength={96} onChange={e=>change(e.target.value)} placeholder="把 R1 改为 10 kΩ"/>
+      <input aria-label="修改指令" value={text} disabled={disabled} maxLength={96} onChange={e=>change(e.target.value)} placeholder={g.options.C1?'把 R1 改为 68 kΩ':'把 R1 改为 10 kΩ'}/>
       <div className="cp-rail"><button className="cp-outline" disabled={disabled||!text.trim()} onClick={()=>run('preview')}>预览影响</button>
         <button disabled={disabled||!history.length} onClick={()=>run('undo')}>撤销上一步</button></div>
       {msg&&<p role="status">{msg}</p>}

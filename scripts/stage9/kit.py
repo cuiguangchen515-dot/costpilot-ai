@@ -25,25 +25,39 @@ if __name__=='__main__':
     os.chdir(ROOT)
     verify()
     cmd=sys.argv[1:] or ['serve']
-    live=cmd==['serve','--allow-paid-deepseek']
-    if not live:
-        for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','COSTPILOT_ALLOW_LIVE','COSTPILOT_TUNNEL_PORT'):
-            os.environ.pop(k,None)
+    # This acceptance package uses only local edits.
+    for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','COSTPILOT_ALLOW_LIVE','COSTPILOT_TUNNEL_PORT'):
+        os.environ.pop(k,None)
     os.environ.pop('COSTPILOT_PRICE_BOOK',None)
     if cmd==['verify']:sys.exit(0)
     if cmd==['offline']:
         execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
         print('OFFLINE_TESTS_OK release=false')
-    elif cmd==['serve'] or live:
-        if live:
-            sys.path.insert(0,str(ROOT/'brain'))
-            from studio import enabled
-            if not enabled():raise SystemExit('BLOCKED live configuration incomplete')
+    elif cmd==['serve']:
         execute('brain/serve_studio.py')
     elif cmd==['browser']:
         execute('scripts/stage9/browser.py','--out','results/mock')
     elif cmd==['review']:
         execute('scripts/stage9/review.py','results/mock')
-    elif cmd==['review-live']:
-        execute('scripts/stage9/review.py','results/live','--live')
-    else:raise SystemExit('verify | offline | serve | browser | review | review-live')
+    elif cmd==['edit-browser']:
+        execute('scripts/stage9/edit_browser.py','--out','results/edit')
+    elif cmd==['edit-review']:
+        execute('scripts/stage9/edit_review.py','results/edit','--prepare','results/ready')
+    elif cmd in (['native','RC'],['native','LED']):
+        execute('scripts/stage9/edit_review.py','results/edit','--native',cmd[1])
+    elif cmd==['smoke']:
+        from http.server import ThreadingHTTPServer
+        from threading import Thread
+        sys.path.insert(0,str(ROOT/'brain'))
+        from serve_studio import Handler
+        with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
+            url='http://127.0.0.1:'+str(server.server_port)
+            Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                execute('scripts/stage9/browser.py','--url',url,'--out','results/mock')
+                execute('scripts/stage9/review.py','results/mock')
+                execute('scripts/stage9/edit_browser.py','--url',url,'--out','results/edit')
+                execute('scripts/stage9/edit_review.py','results/edit','--prepare','results/ready')
+            finally:
+                server.shutdown()
+    else:raise SystemExit('verify | offline | smoke | serve | browser | review | edit-browser | edit-review | native RC | native LED')
