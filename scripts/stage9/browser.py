@@ -40,6 +40,7 @@ def run(p,url,folder):
             need(r['project']['trace']==[dict(tool='validate',status='VALID'),dict(tool='generate',status='GENERATED')],'order')
         return r
     def fit():
+        need(p.locator('.cp-board').count()==1 and p.locator('.cp-grade').count()<=1,'stale board')
         need(p.evaluate('document.documentElement.scrollWidth<=innerWidth'),'overflow')
     def make():
         button('确认参数并生成工程').click()
@@ -58,6 +59,30 @@ def run(p,url,folder):
         need(('project' in r)==(state=='VALID'),'file presence')
         if state=='VALID':need(r['project']['parameters']==t['parameters'],'params')
         if state=='NEEDS_INPUT':need(sorted(r['turns'][0]['missing'])==sorted(t['missing']),'missing')
+        if t['case'] in ('02','03','04','05'):
+            tag={'02':'RC','03':'LED','04':'BUS4','05':'NODE6'}[t['case']]
+            proof=folder.parent/'quality'
+            proof.mkdir(exist_ok=True)
+            panel=p.locator('.cp-grade')
+            panel.wait_for()
+            if tag!='RC':
+                button('预览文字修正副本').click()
+                button('下载文字修正副本').wait_for(timeout=30000)
+                download('下载文字修正副本',proof/(tag+'.epro2'))
+            download('导出评分记录',proof/(tag+'.json'))
+            score=json.loads((proof/(tag+'.json')).read_bytes())
+            need(score['original']==r['project']['quality'],'score')
+            if tag!='RC':
+                after=score['candidate']
+                need(after['source']==score['original']['sha256'],'candidate source')
+                need(after['quality']['decision']==('BLOCKED' if tag=='BUS4' else 'GEOMETRY_OK'),'threshold')
+                need(hashlib.sha256((proof/(tag+'.epro2')).read_bytes()).hexdigest()==after['sha256'],'candidate')
+            for device in (1366,390):
+                p.set_viewport_size(dict(width=device,height=844))
+                fit()
+                panel.screenshot(path=proof/(tag+'-'+str(device)+'.png'))
+            p.set_viewport_size(dict(width=1366,height=844))
+            print(tag,'QUALITY_UI_MATCH',flush=True)
         fit()
         print(t['case'],state,flush=True)
     for width in (1366,390):

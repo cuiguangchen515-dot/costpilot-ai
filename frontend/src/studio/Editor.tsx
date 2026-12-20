@@ -1,10 +1,11 @@
+import type {Grade} from './Quality'
 import {useState} from 'react'
 
 type Part={Nominal:string,Value:string,Supplier:string}
 type Metric={label:string,value:number,unit:string}
 type Change={ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
-export type Revision={status:string,version:number,history:Change[],file:string,sha256:string,graph:{
+export type Revision={quality:Grade,status:string,version:number,history:Change[],file:string,sha256:string,graph:{
   parts:Record<string,{pins:Record<string,string>,nominal:string,channel:string}>,
   nets:Record<string,{tracks:string[],vias:string[],pins:string[]}>,
   metric?:Metric,options:Record<string,Part[]>}}
