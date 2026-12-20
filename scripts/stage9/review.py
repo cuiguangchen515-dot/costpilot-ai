@@ -55,6 +55,7 @@ def replay(folder,tag,texts,expect,provider,quote=None,make=False):
     check(contents(src)==contents(io.BytesIO(base64.b64decode(generated.pop('archive')))),'PROJECT_DATA')
     generated.pop('geometry')
     generated.pop('sha256')
+    generated['quality']['sha256']=p['sha256']
     check({k:v for k,v in p.items() if k!='sha256'}==generated,'PROJECT_META')
     return name
 

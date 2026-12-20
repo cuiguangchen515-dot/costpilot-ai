@@ -22,6 +22,7 @@ def compare(path,project):
     raw=path.read_bytes()
     check(contents(path)==contents(io.BytesIO(base64.b64decode(project.pop('archive')))),'ARCHIVE')
     project['sha256']=hashlib.sha256(raw).hexdigest()
+    project['quality']['sha256']=project['sha256']
     return raw
 
 
@@ -64,6 +65,7 @@ def replay(folder,family):
             expected=send('inspect')
             expected.pop('archive')
             expected['sha256']=editor.digest
+            expected['quality']['sha256']=editor.digest
             stack.append((file,raw))
         elif cmd:
             check(re.fullmatch('CP95_'+family+r'_[a-f0-9]{12}\.epro2',file) and file not in seen,'EDIT_NAME')

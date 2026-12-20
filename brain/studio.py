@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 import core_tools as core
+import quality
 from editor import Editor, SHAPES
 from dispatcher import Dispatcher
 from providers import DeepSeek, Mock, Failure, settings, strict
@@ -61,7 +62,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.5')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.6')
         op=d.get('op')
         shapes={**SHAPES,'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
@@ -131,7 +132,7 @@ class Studio:
             content=project.read_bytes()
             if hashlib.sha256(content).hexdigest()!=r['sha256']:return fail('HASH_MISMATCH')
             s['editor']=Editor(q['id'],project.name,content)
-            return dict(r,revision=rev,trace=engine.trace,geometry=geometry(project),
+            return dict(r,quality=quality.assess(project),revision=rev,trace=engine.trace,geometry=geometry(project),
                         archive=base64.b64encode(content).decode('ascii'))
 
 service=Studio()

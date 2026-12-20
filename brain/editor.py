@@ -4,9 +4,10 @@ import secrets
 import tempfile
 
 import core_tools as core
+import lettering, quality
 from engineering import Snapshot, build, inspect
 
-SHAPES = {'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
+SHAPES = {'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
 
 
 def stop(reason):
@@ -24,8 +25,10 @@ class Editor:
     def view(self, stack, plans, version, status):
         snapshot = stack[-1]
         with tempfile.TemporaryDirectory() as folder:
-            graph = inspect(core.docs(snapshot.write(folder)),self.family)
-        return core.result(status,version=version,history=list(plans),graph=graph,
+            path = snapshot.write(folder)
+            graph = inspect(core.docs(path),self.family)
+            report = quality.assess(path)
+        return core.result(status,quality=report,version=version,history=list(plans),graph=graph,
                            file=snapshot.file,sha256=snapshot.digest,nativeDRC='NOT_RUN',
                            quote='QUOTE_INCOMPLETE' if plans else 'BASE',
                            archive=base64.b64encode(snapshot.data).decode('ascii'))
@@ -36,6 +39,20 @@ class Editor:
             return self.view(self.stack,self.plans,self.version,'INSPECTED')
         if type(d['version'])!=int or d['version']!=self.version:
             return stop('STALE_EDIT')
+        if op=='lettering':
+            current=self.stack[-1]
+            if d['sha256']!=current.digest:
+                return stop('STALE_EDIT')
+            with tempfile.TemporaryDirectory() as folder:
+                src=current.write(folder)
+                title='CP96_'+self.family+'_'+secrets.token_hex(6)
+                try:
+                    path,changes=lettering.make(src,folder,title)
+                except (ValueError,KeyError,IndexError):
+                    return stop('NO_SAFE_PATCH')
+                return core.result('CANDIDATE',quality=quality.assess(path),source=current.digest,
+                                   sha256=core.bridge.sha(path),file=path.name,changes=changes,
+                                   nativeDRC='NOT_RUN',archive=base64.b64encode(path.read_bytes()).decode('ascii'))
         if op=='preview':
             self.pending = None
             if len(self.plans)>=10:
