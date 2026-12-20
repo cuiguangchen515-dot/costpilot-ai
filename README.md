@@ -1,6 +1,72 @@
-# CostPilot-AI
+# CostPilot-AI · 从需求到可复查的嘉立创工程
 
 #嘉立创EDA AI生态热身赛
 
-嘉立创 EDA 辅助设计与成本核算工具。公开迁移中，`release=false`。
-本地历史的来源和证据限制见 [迁移说明](docs/provenance.md)。原创程序采用 MIT，第三方资料保留各自条款。
+**开发预览 · release=false · 禁止直接用于下单或投产**
+
+输入“画一块 3.3 V 转 1.8 V 的 LDO 板，尺寸 32×20 mm”，工具会先追问负载电流。补充 30 mA 后，程序校验用户原话、规格与库绑定，生成一份嘉立创 EDA 专业版 .epro2 评审工程，并报告位号、焊盘、网络和通道。用户可在编辑器里继续检查和修改。
+
+CostPilot 面向需要控制成本、看懂电路并继续编辑的设计者。模型只能填受约束的参数表。程序负责检查、生成与核算。不支持的组合会被明确拒绝。
+
+[目标验收表](docs/acceptance.md) · [本地历史与迁移](docs/provenance.md) · [CLI 与模型](brain/README.md) · [参赛说明](docs/competition.md) · [公开前检查](SECURITY.md)
+
+## 五分钟离线体验
+
+安装 [Python 3.12](https://www.python.org/downloads/) 与 [Node.js 24](https://nodejs.org/)，确认两者在 PATH 中。在仓库根目录执行以下命令。无需部署网页、安装 Python 包、配置模型密钥或登录 EDA。Windows 可用 py -3.12 替代 python。
+
+```sh
+python --version
+node --version
+python -X utf8 examples/run.py
+```
+
+五项均符合预期时退出 0。每次运行在 outputs 下新建目录，正例保留工程和 result.json，拒绝及缺价案例只保留 JSON。案例可单独运行。
+
+| 案例 | 命令 | 预期 |
+| --- | --- | --- |
+| [追问负载再生成](examples/01-ldo/) | `python -X utf8 examples/01-ldo/run.py` | NEEDS_INPUT → GENERATED，5 个器件，12 个焊盘 |
+| [RC 截止频率换算](examples/02-rc/) | `python -X utf8 examples/02-rc/run.py` | GENERATED，1060 Hz，8 个焊盘 |
+| [四层 I2C 模块](examples/03-bus4/) | `python -X utf8 examples/03-bus4/run.py` | GENERATED，12 个器件，49 个焊盘 |
+| [缺少物料价格](examples/04-cost/) | `python -X utf8 examples/04-cost/run.py` | QUOTE_INCOMPLETE，三档总额为空 |
+| [超出参考规格](examples/05-unsupported/) | `python -X utf8 examples/05-unsupported/run.py` | UNSUPPORTED，零工程 |
+
+如需查看工程，在嘉立创 EDA 专业版中隔离导入本轮生成的文件。先确认工程名称唯一，检查原理图和 PCB，再重铺铜区、检查网络并执行完整 DRC。保存后关闭两个标签，重开并复查。保留异常记录，避免覆盖原件。文件检查成功时原生 DRC 仍为 NOT_RUN。
+
+## 架构
+
+| 层 | 职责 |
+| --- | --- |
+| brain/providers、source、dispatcher | 离线 Mock 与可选 DeepSeek，结构化需求、原文定位、追问、有限重试和单次调用许可 |
+| brain/core_tools.py | list_circuits、validate、generate、cost_tiers。先校验后生成，跨轮或修改参数后许可失效 |
+| scripts/stage4 至 stage89 | 受约束的电路、布局、布线、模板适配与工程回读。多层板使用固定参考组合 |
+| scripts/stage810 至 stage814 | 对照网表、铜线和原生通道，独立记录兼容性阻断 |
+| backend、frontend | FastAPI 服务与 React 工作台，提供原理图、PCB、三档核算及复查入口。AI 对话入口在命令行，S9 网页整合待完成 |
+
+## 已验证能力与限制
+
+- 当前命令行清单有 9 个电路族、12 种参考配置。运行 `python -X utf8 brain/main.py list_circuits` 可查看详细范围。只支持所列规格，四层和六层按样本验收。
+- 本地十题 Mock 通过，历史 DeepSeek 单模型十题第二轮符合预期。首次网络故障记录保留。本公开版未重新调用付费模型。模型接入与模拟、工程结构检查和编辑器实测各自记账。
+- RC、LDO、TIMER、AMP、LED、MCU 可核算三档物料估算。板框与装配存在差异，当前仅称“方案差异”。同功能、同板框、同层数、同保护底线及同交付口径均确认后才允许比较优化。缺价不按零元计。价格来源、日期和时效须复核，禁止据此下单。
+- [KiCad ZIP 直导](docs/compatibility.md) 仍有原生通道缺失。S9.5 局部修改、自动视觉评分、通用多模块组合及当前桌面端完整读回尚未验收。没有 Allegro 导入或实物电气性能结论。
+
+## 可选工作台
+
+在本机两个终端分别从仓库根目录启动。建议先为后端建立并激活独立 Python 3.12 虚拟环境，依赖安装需要联网。只在本机使用。
+
+```sh
+cd backend
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+访问 [工作台](http://127.0.0.1:5173/) 或 [成本页](http://127.0.0.1:5173/cost)。启动网页不会自动联网调用模型。历史阶段脚本依赖特定交付目录、专用工具或私有原件，勿直接对个人工程执行。
+
+## 许可与贡献
+
+原创程序采用 [MIT](LICENSE)。第三方库资料、裁剪的 KiCad 几何和示例数据见[来源与许可范围](docs/third-party.md)。请提交可复现的用例、预期结果和实际结果。请勿上传密钥、私人工程或账号截图。
