@@ -4,10 +4,10 @@ import secrets
 import tempfile
 
 import core_tools as core
-import lettering, quality
+import lettering, quality, bus_layout
 from engineering import Snapshot, build, inspect
 
-SHAPES = {'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
+SHAPES = {'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
 
 
 def stop(reason):
@@ -39,7 +39,7 @@ class Editor:
             return self.view(self.stack,self.plans,self.version,'INSPECTED')
         if type(d['version'])!=int or d['version']!=self.version:
             return stop('STALE_EDIT')
-        if op=='lettering':
+        if op in ('lettering','layout'):
             current=self.stack[-1]
             if d['sha256']!=current.digest:
                 return stop('STALE_EDIT')
@@ -47,11 +47,19 @@ class Editor:
                 src=current.write(folder)
                 title='CP96_'+self.family+'_'+secrets.token_hex(6)
                 try:
-                    path,changes=lettering.make(src,folder,title)
+                    extra={}
+                    if op=='layout':
+                        if self.family!='BUS':return stop('LAYOUT_UNSUPPORTED')
+                        key=current.file.split('_')[1]
+                        if key not in ('BUS4','BUS6'):return stop('LAYOUT_UNSUPPORTED')
+                        title='CP97_'+key+'_'+secrets.token_hex(6)
+                        path,changes,extra['layout']=bus_layout.make(src,folder,title,int(key[-1]))
+                    else:
+                        path,changes=lettering.make(src,folder,title)
                 except (ValueError,KeyError,IndexError):
                     return stop('NO_SAFE_PATCH')
                 return core.result('CANDIDATE',quality=quality.assess(path),source=current.digest,
-                                   sha256=core.bridge.sha(path),file=path.name,changes=changes,
+                                   sha256=core.bridge.sha(path),file=path.name,changes=changes,**extra,
                                    nativeDRC='NOT_RUN',archive=base64.b64encode(path.read_bytes()).decode('ascii'))
         if op=='preview':
             self.pending = None
