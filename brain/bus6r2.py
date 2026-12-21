@@ -27,12 +27,16 @@ def source_state(src, ref, live, sample):
     return details,(status,via)
 
 
-def diagnose(exe,request=cli):
+def diagnose(exe,request=cli,*,independent=False):
     r=dict(version='S9.9-R2',case='BUS6',release=False,folder='NOT_RUN',
            referenceSha256=REFS['BUS6'],status='BLOCKED',nativeDRC='NOT_RUN',
            stage='PREPARE',strict='NOT_RUN',source='NOT_RUN')
     try:
-        page=project(reference('BUS6'))
+        if independent:
+            from precision99 import source_precision, snapshot_key, folder_audit
+            r.update(version='S9.9-R3',precision=None)
+        design=reference('BUS6')
+        page=project(design)
         ref=fields(page)
         # Only the single measured R1 profile is eligible for a separate DRC.
         # It never replaces the original dimensions in the strict result.
@@ -44,7 +48,8 @@ def diagnose(exe,request=cli):
         doctor=request(binary,['doctor'])
         need(doctor.get('connected') is True and doctor.get('versionMatch') is True,'CONNECTION_OR_VERSION')
         r['stage']='SESSION'
-        sid=session(request(binary,['session','list']),'CP98_BUS6',None)
+        sessions=request(binary,['session','list'])
+        sid=session(sessions,'CP98_BUS6',None)
 
         def invoke(key=None):
             args={'name':'CP98_BUS6','key':key,'drc':key is not None}
@@ -66,7 +71,13 @@ def diagnose(exe,request=cli):
         r['profile']='EXACT' if before==ref else 'R1_OBSERVED' if before==r1 and all(
             row[3:]==[20.4,33.8] for row in v['before']['vias']) else 'OTHER'
         need(r['profile']!='OTHER','NEW_LIVE_DIFF')
-        if src[0]=='BOUND':
+        if independent:
+            # A design rule check describes the active document. Source equality is
+            # evaluated separately and never inferred from the DRC response.
+            initial=snapshot_key(v['before'],v.get('source'),src[0])
+            if src[0]=='BOUND':
+                r['precision']=source_precision(page,v['before'],v['source'])
+        elif src[0]=='BOUND':
             need(src[1] in (ref['vias'],before['vias']),'NEW_SOURCE_DIFF')
         r.update(stage='DRC',nativeDRC='UNCONFIRMED')
         again=invoke(v['key'])
@@ -77,12 +88,23 @@ def diagnose(exe,request=cli):
             need(fresh==before,'LIVE_CHANGED')
             _,check=source_state(again.get(source),ref,fresh,again[which])
             need(check==src,'SOURCE_CHANGED')
+            if independent:
+                need(initial==snapshot_key(again[which],again.get(source),check[0]),'RAW_VIA_CHANGED')
         passed,groups=again['drc']['passed'],again['drc']['groups']
         need(type(passed) is bool and type(groups) is int and groups>=0,'DRC_SHAPE')
         r.update(drcBoolean=passed,drcGroups=groups,stable=True,
                  nativeDRC='PASS' if passed and groups==0 else 'FAIL' if not passed else 'CONFLICT')
+        if independent:
+            r.update(folder_audit(sessions,sid,v['key'],design))
+            r['sourceExact']=bool(r['precision'] and r['precision']['classification']=='EXACT')
+            r['apiViaExact']=initial[0]==snapshot_key(page,None,None)[0]
         r['stage']='DONE'
         need(r['nativeDRC']=='PASS','DRC_NOT_CLEAN')
+        if independent:
+            need(src[0]=='BOUND','SOURCE_UNCONFIRMED')
+            need(r['precision']['classification']!='UNEXPLAINED','NEW_SOURCE_DIFF')
+            need(r['sourceExact'] and r['apiViaExact'],'STRICT_VIA_DIFF')
+            need(r['folder'] in ('NOT_RUN','FOLDER_FIELDS_MATCH'),'FOLDER_UNCONFIRMED')
         need(r['strict']=='MATCH','STRICT_VIA_DIFF')
         need(src[0]=='BOUND' and src[1]==ref['vias'],'SOURCE_UNCONFIRMED')
         r['status']='BUS6_FIELDS_AND_DRC_MATCH'

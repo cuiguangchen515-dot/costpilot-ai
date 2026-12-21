@@ -1,0 +1,24 @@
+{
+  "version": "S9.9-R2",
+  "referenceSha256": "4710844a9d6122f686cc7162ffbe7563c3a3b4d1ec119ca2a69abbc29082d601",
+  "status": "BLOCKED",
+  "reason": "NEW_SOURCE_DIFF",
+  "nativeDRC": "NOT_RUN",
+  "folder": "NOT_RUN",
+  "apiNetXYMatch": 38,
+  "sourceNetXYMatch": null,
+  "release": false,
+  "sourceBound": true,
+  "holeMil": {
+    "reference": 20.47244,
+    "source": 20.4724,
+    "api": 20.4,
+    "sourceMinusReferenceMicrometers": -0.001016
+  },
+  "outerMil": {
+    "reference": 33.85827,
+    "source": 33.8583,
+    "api": 33.8,
+    "sourceMinusReferenceMicrometers": 0.000762
+  }
+}
