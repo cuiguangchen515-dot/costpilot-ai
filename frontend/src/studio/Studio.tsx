@@ -148,7 +148,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.7 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.8 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>

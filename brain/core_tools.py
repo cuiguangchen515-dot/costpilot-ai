@@ -142,7 +142,23 @@ def audit(path,want):
     check(items(pc,'POUR') and not items(pc,'POURED'),'FILL_CACHE')
     return dict(parts=len(table),pins=len(want),nets=len(set(want.values())),tracks=len(items(pc,'LINE')),
                 vias=len(items(pc,'VIA')),pours=len(items(pc,'POUR')),channels=len(channels))
+OUTPUT_VERSION='S9.8'
+
 def _materialize(q,target):
+    # Stamp only the new output. The original templates and prior releases are unchanged.
+    with tempfile.TemporaryDirectory() as tmp:
+        source=Path(tmp)/target.name
+        counts=_template(q,source)
+        data=docs(source)
+        heading,=[v for _,v in items(page(data),'TEXT') if v.get('value','').startswith('COSTPILOT    /    ')]
+        prefix,old,label=heading['value'].split('    /    ')
+        check(old in {'S07','S8.6','S8.7'},'UNEXPECTED_TEMPLATE_HEADING')
+        heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
+        bridge.encode(source,data,target)
+        check(docs(target)==data,'VERSION_READBACK')
+        return counts
+
+def _template(q,target):
     n=q['id']
     if n in SIMPLE and n!='LDO':
         template=HERE/'templates'/('CP73_'+n+'_NATIVE.epro2')
