@@ -1,0 +1,8 @@
+[
+ {"id":"RC","hz":1060,"width":27,"height":16},
+ {"id":"LDO","vin":3.3,"vout":1.8,"mA":20,"width":32,"height":20},
+ {"id":"TIMER","hz":1.45,"vin":5,"width":36,"height":24},
+ {"id":"AMP","vin":3.3,"gain":2,"signal":0.4,"width":32,"height":22},
+ {"id":"LED","vin":3.3,"vf":2,"mA":5,"width":23,"height":16},
+ {"id":"MCU","vin":3.3,"clock":"internal","interface":"ISP","width":36,"height":26}
+]

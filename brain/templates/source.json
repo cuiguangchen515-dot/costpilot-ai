@@ -1,0 +1,54 @@
+{
+  "LED": {
+    "request": {
+      "id": "LED",
+      "vin": 3.3,
+      "vf": 2,
+      "mA": 5,
+      "width": 23,
+      "height": 16
+    },
+    "sha256": "76e8d50720b002ae205aac7aebad796cded8acdd60b3bfd2d77e9e9ec5d53cef"
+  },
+  "RC": {
+    "request": {
+      "id": "RC",
+      "hz": 1060,
+      "width": 27,
+      "height": 16
+    },
+    "sha256": "924a26a9558dd9dbec1c829a75ce50a7f9817d758ae5fe3d5806217afcfedeee"
+  },
+  "AMP": {
+    "request": {
+      "id": "AMP",
+      "vin": 3.3,
+      "gain": 2,
+      "signal": 0.4,
+      "width": 32,
+      "height": 22
+    },
+    "sha256": "3708e2b74791a9fb0362554fae3915c11ce78677f0c96c073cca2861e81e7109"
+  },
+  "MCU": {
+    "request": {
+      "id": "MCU",
+      "vin": 3.3,
+      "clock": "internal",
+      "interface": "ISP",
+      "width": 36,
+      "height": 26
+    },
+    "sha256": "8d666a6c21f903b42875291216c771d7d53f9d45f5d523455bd7781dd4ca2eae"
+  },
+  "TIMER": {
+    "request": {
+      "id": "TIMER",
+      "hz": 1.45,
+      "vin": 5,
+      "width": 36,
+      "height": 24
+    },
+    "sha256": "a570791bf758cfd60fcc940969f243d3c2cd59b3b26dfd1a75fc95db142c2b4a"
+  }
+}

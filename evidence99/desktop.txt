@@ -1,0 +1,4 @@
+RC SYNTHETIC_FOLDER_MATCH {'pages': 1, 'schematicParts': 4, 'wires': 8, 'schematicLines': 8, 'pcbParts': 4, 'pads': 8, 'nets': 3, 'channels': 4, 'tracks': 13, 'vias': 4, 'zones': 2}
+BUS4 SYNTHETIC_FOLDER_MATCH {'pages': 1, 'schematicParts': 12, 'wires': 49, 'schematicLines': 49, 'pcbParts': 12, 'pads': 49, 'nets': 9, 'channels': 12, 'tracks': 113, 'vias': 33, 'zones': 4}
+BUS6 SYNTHETIC_FOLDER_MATCH {'pages': 1, 'schematicParts': 12, 'wires': 49, 'schematicLines': 49, 'pcbParts': 12, 'pads': 49, 'nets': 9, 'channels': 12, 'tracks': 107, 'vias': 38, 'zones': 5}
+DESKTOP_FIXTURES_MATCH 3 live=NOT_RUN nativeDRC=NOT_RUN release=false

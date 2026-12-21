@@ -1,0 +1,69 @@
+"""Copied to the portable package root as run.py. No remote output or uploads."""
+import hashlib,os,subprocess,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+
+def verify():
+    lines=(ROOT/'SHA256SUMS.txt').read_text('utf-8').splitlines()
+    names=set()
+    for row in lines:
+        hexdigest,n=row.split('  ',1)
+        p=ROOT/n
+        if not p.is_file() or p.is_symlink() or hashlib.sha256(p.read_bytes()).hexdigest()!=hexdigest:
+            raise SystemExit('BLOCKED digest '+n)
+        names.add(n)
+    actual={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and
+            p.relative_to(ROOT).parts[0] not in ('results','.git') and not p.name.startswith('Return_S99_BUS6_') and p.name!='SHA256SUMS.txt' and '__pycache__' not in p.parts}
+    if actual!=names:raise SystemExit('BLOCKED unexpected package file. Keep all outputs in results/.')
+    print('MATCH',len(lines),'release=false',flush=True)
+
+def execute(*args,cwd=ROOT):
+    rc=subprocess.call([sys.executable,'-X','utf8','-B',*args],cwd=cwd)
+    if rc:raise SystemExit(rc)
+
+if __name__=='__main__':
+    os.chdir(ROOT)
+    verify()
+    cmd=sys.argv[1:] or ['serve']
+    # This acceptance package uses only local edits.
+    for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','COSTPILOT_ALLOW_LIVE','COSTPILOT_TUNNEL_PORT'):
+        os.environ.pop(k,None)
+    os.environ.pop('COSTPILOT_PRICE_BOOK',None)
+    if cmd==['verify']:sys.exit(0)
+    if cmd[0]=='audit99':
+        execute('brain/native99.py',*cmd[1:])
+    elif cmd==['offline']:
+        execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
+        print('OFFLINE_TESTS_OK release=false')
+    elif cmd==['desktop']:
+        execute('brain/desktop_cases.py','results/desktop')
+    elif cmd==['serve']:
+        execute('brain/serve_studio.py')
+    elif cmd==['browser']:
+        execute('scripts/stage9/browser.py','--out','results/mock')
+    elif cmd==['review']:
+        execute('scripts/stage9/review.py','results/mock')
+    elif cmd==['edit-browser']:
+        execute('scripts/stage9/edit_browser.py','--out','results/edit')
+    elif cmd==['edit-review']:
+        execute('scripts/stage9/edit_review.py','results/edit')
+    elif cmd in (['native','BUS4'],['native','BUS6']):
+        execute('scripts/stage9/layout_review.py','results',cmd[1])
+    elif cmd==['catalog']:
+        execute('scripts/stage9/layout_review.py','results','catalog')
+    elif cmd==['smoke']:
+        from http.server import ThreadingHTTPServer
+        from threading import Thread
+        sys.path.insert(0,str(ROOT/'brain'))
+        from serve_studio import Handler
+        with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
+            url='http://127.0.0.1:'+str(server.server_port)
+            Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                execute('scripts/stage9/browser.py','--url',url,'--out','results/mock')
+                execute('scripts/stage9/layout_review.py','results','prepare')
+                execute('scripts/stage9/edit_browser.py','--url',url,'--out','results/edit')
+                execute('scripts/stage9/edit_review.py','results/edit')
+            finally:
+                server.shutdown()
+    else:raise SystemExit('verify | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

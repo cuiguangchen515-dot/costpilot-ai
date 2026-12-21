@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CostPilot qualified native requests",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "hz",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "RC"
+        },
+        "hz": {
+          "type": "number",
+          "const": 1060
+        },
+        "width": {
+          "type": "number",
+          "const": 27
+        },
+        "height": {
+          "type": "number",
+          "const": 16
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "vout",
+        "mA",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "LDO"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "vout": {
+          "type": "number",
+          "const": 1.8
+        },
+        "mA": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 50
+        },
+        "width": {
+          "type": "number",
+          "const": 32
+        },
+        "height": {
+          "type": "number",
+          "const": 20
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "hz",
+        "vin",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "TIMER"
+        },
+        "hz": {
+          "type": "number",
+          "const": 1.45
+        },
+        "vin": {
+          "type": "number",
+          "const": 5
+        },
+        "width": {
+          "type": "number",
+          "const": 36
+        },
+        "height": {
+          "type": "number",
+          "const": 24
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "gain",
+        "signal",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "AMP"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "gain": {
+          "type": "number",
+          "const": 2
+        },
+        "signal": {
+          "type": "number",
+          "const": 0.4
+        },
+        "width": {
+          "type": "number",
+          "const": 32
+        },
+        "height": {
+          "type": "number",
+          "const": 22
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "vf",
+        "mA",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "LED"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "vf": {
+          "type": "number",
+          "const": 2
+        },
+        "mA": {
+          "type": "number",
+          "const": 5
+        },
+        "width": {
+          "type": "number",
+          "const": 23
+        },
+        "height": {
+          "type": "number",
+          "const": 16
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "clock",
+        "interface",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "MCU"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "clock": {
+          "type": "string",
+          "const": "internal"
+        },
+        "interface": {
+          "type": "string",
+          "const": "ISP"
+        },
+        "width": {
+          "type": "number",
+          "const": 36
+        },
+        "height": {
+          "type": "number",
+          "const": 26
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "BUS"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 48
+        },
+        "height": {
+          "type": "number",
+          "const": 32
+        },
+        "layers": {
+          "type": "integer",
+          "const": 4
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "BUS"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 48
+        },
+        "height": {
+          "type": "number",
+          "const": 32
+        },
+        "layers": {
+          "type": "integer",
+          "const": 6
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "ADC"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 48
+        },
+        "height": {
+          "type": "number",
+          "const": 38
+        },
+        "layers": {
+          "type": "integer",
+          "const": 4
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "ADC"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 48
+        },
+        "height": {
+          "type": "number",
+          "const": 38
+        },
+        "layers": {
+          "type": "integer",
+          "const": 6
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "NODE"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 74
+        },
+        "height": {
+          "type": "number",
+          "const": 54
+        },
+        "layers": {
+          "type": "integer",
+          "const": 4
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "id",
+        "vin",
+        "width",
+        "height",
+        "layers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "NODE"
+        },
+        "vin": {
+          "type": "number",
+          "const": 3.3
+        },
+        "width": {
+          "type": "number",
+          "const": 74
+        },
+        "height": {
+          "type": "number",
+          "const": 54
+        },
+        "layers": {
+          "type": "integer",
+          "const": 6
+        }
+      }
+    }
+  ]
+}

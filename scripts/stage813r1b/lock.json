@@ -1,0 +1,18 @@
+{
+  "records": "e9395e6b0b75a3791c781cd1a91bacd1169068b521035cfd480c800ba1cf22af",
+  "channels": {
+    "C1": "$1ie16",
+    "J1": "$1ie14",
+    "J2": "$1ie18",
+    "U1": "$1ie15",
+    "C2": "$1ie17"
+  },
+  "projectHash": "564d85bc6d9b59e1f9b32bc94e24f21d67b82e4dc879bee44218ef7c1ecf2d88",
+  "partsHash": "8a9ece13704ed4b27c3b2401dbe58faabdc5be948803a51adf0b72e78bdb28b2",
+  "fills": {
+    "ie70": "f836b6896481c096c0ae9b6df3a0d9d819c540e7a827b71831c8111c8066c168",
+    "ie71": "e8866209575239c4224fb04354b7796333d0756edc13bcc5ce1b6743c1fedb66"
+  },
+  "approvedExport": "a5156015000e2aca020c10bead2f46118c5d322adc1da43a270c8a82548d417f",
+  "release": false
+}

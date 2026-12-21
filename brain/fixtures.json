@@ -1,0 +1,12 @@
+[
+ ["generate",{"width":32,"height":20,"mA":30,"vout":1.8,"vin":3.3,"id":"LDO"}],
+ ["generate",{"hz":1060,"width":27,"height":16,"id":"RC"}],
+ ["generate",{"vf":2,"mA":5,"vin":3.3,"width":23,"height":16,"id":"LED"}],
+ ["generate",{"vin":3.3,"width":48,"height":32,"layers":4,"id":"BUS"}],
+ ["generate",{"vin":3.3,"width":74,"height":54,"layers":6,"id":"NODE"}],
+ ["validate",{"vin":3.3,"vout":1.8,"width":32,"height":20,"id":"LDO"}],
+ ["validate",{"hz":1.45,"id":"TIMER"}],
+ ["validate",{"vin":3.3,"width":48,"height":32,"id":"BUS"}],
+ ["UNSUPPORTED",{}],
+ ["generate",{"width":32,"height":20,"mA":300,"vout":5,"vin":12,"id":"LDO"}]
+]
