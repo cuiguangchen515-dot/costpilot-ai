@@ -18,7 +18,7 @@
 
 ## 本轮复核
 
-现场回传摘要和来源包指纹见 evidence99/bus6_r41_summary.json。R4.1 测试中器件位置、焊盘网络、网络名、走线和过孔读数稳定，重铺结果只适用于该副本和当次会话。查看 [BUS6_R42.md](BUS6_R42.md) 并运行 Start_R42.cmd 可只读复核保存重开。R4.2 的实际重开、同工程文件夹联查和 Muse 综合复测待验。请勿用旧版 Start.cmd 或 Start_R4.cmd 代替本轮入口。
+现场回传摘要和来源包指纹见 evidence99/bus6_r41_summary.json。R4.1 测试中器件位置、焊盘网络、网络名、走线和过孔读数稳定，重铺结果只适用于该副本和当次会话。查看 [BUS6_R42.md](BUS6_R42.md) 并运行 Start_R42.cmd 可只读复核保存重开。R4.2 初测通过，5 个区域仍有填充。关页检查返回 PCB_STILL_OPEN，无法区分旧标签仍在或仍有二维 PCB 标签。重开后两轮未执行，详见 evidence99/bus6_r42_summary.json。同工程文件夹联查和 Muse 综合复测待验。请勿用旧版 Start.cmd 或 Start_R4.cmd 代替本轮入口。
 
 ## 快速复验
 

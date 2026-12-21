@@ -1,0 +1,57 @@
+{
+  "before": {
+    "fills": {
+      "1": 1,
+      "15": 1,
+      "17": 1,
+      "18": 1,
+      "2": 1
+    },
+    "groups": 0,
+    "hintGroups": {},
+    "passed": true,
+    "stable": true,
+    "verdict": "PASS"
+  },
+  "case": "CP99_R4_BUS6",
+  "copySha256": "3ed310bbda8f70853b7741fb1d8f25496ef47be12440da57768eebeea7c4ef4f",
+  "folder": "NOT_RUN",
+  "openObserved": true,
+  "originalSha256": "4710844a9d6122f686cc7162ffbe7563c3a3b4d1ec119ca2a69abbc29082d601",
+  "precision": {
+    "apiEqualsRefTruncated": false,
+    "apiSizesEqualSourceTruncated": true,
+    "classification": "GRID_COMPATIBLE",
+    "fullGridPairs": 38,
+    "maxAbsDeltaMil": {
+      "hole": 4e-05,
+      "outer": 3e-05,
+      "x": 5e-05,
+      "y": 5e-05
+    },
+    "netExact": 38,
+    "netXYExact": 0,
+    "sourceCount": 38,
+    "sourceProfiles": {
+      "all4HalfEven": 36,
+      "all4HalfUp": 35,
+      "dimensions4": 0,
+      "exact": 0
+    },
+    "uniqueNetXYGrid": 38
+  },
+  "reason": "PCB_STILL_OPEN",
+  "release": false,
+  "repour": "NOT_RUN",
+  "returnSha256": "0f9d3a9894fd21e2216e4017aadc2516c25ea56175ba3e744fe69c8beaf143df",
+  "selection": "NAMED_COPY",
+  "stage": "closedObserved",
+  "status": "BLOCKED",
+  "strict": "DIFF",
+  "utc": "2026-12-21T15:05:08.415530+00:00",
+  "version": "S9.9-R4.2",
+  "windows": {
+    "matched": 1,
+    "visible": 1
+  }
+}
