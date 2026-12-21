@@ -1,4 +1,4 @@
-"""Build the S9.7 test kit from a clean source checkout with frontend dependencies installed."""
+"""Build the S9.8 test kit from a clean source checkout with frontend dependencies installed."""
 from pathlib import Path
 import hashlib,subprocess,sys,zipfile
 
@@ -21,7 +21,7 @@ def make(dest):
     files['COMMIT.txt']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT)
     files['SHA256SUMS.txt']=''.join(hashlib.sha256(b).hexdigest()+'  '+k+'\n' for k,b in sorted(files.items())).encode()
     with zipfile.ZipFile(dest,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        for k,b in sorted(files.items()):z.writestr('Muse_S97/'+k,b)
+        for k,b in sorted(files.items()):z.writestr('Muse_S98/'+k,b)
     print(len(files)-1,'checked files')
 
 if __name__=='__main__':make(Path(sys.argv[1]))

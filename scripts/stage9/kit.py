@@ -33,6 +33,8 @@ if __name__=='__main__':
     if cmd==['offline']:
         execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
         print('OFFLINE_TESTS_OK release=false')
+    elif cmd==['desktop']:
+        execute('brain/desktop_cases.py','results/desktop')
     elif cmd==['serve']:
         execute('brain/serve_studio.py')
     elif cmd==['browser']:
@@ -62,4 +64,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | offline | catalog | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
