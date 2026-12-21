@@ -1,0 +1,82 @@
+{
+  "version": "S9.9-R3",
+  "case": "BUS6",
+  "release": false,
+  "nativeDRC": "FAIL",
+  "drcGroups": 1,
+  "drcBoolean": false,
+  "strict": "DIFF",
+  "precision": {
+    "apiEqualsRefTruncated": false,
+    "apiSizesEqualSourceTruncated": true,
+    "classification": "GRID_COMPATIBLE",
+    "fullGridPairs": 38,
+    "maxAbsDeltaMil": {
+      "hole": 4e-05,
+      "outer": 3e-05,
+      "x": 5e-05,
+      "y": 5e-05
+    },
+    "netExact": 38,
+    "netXYExact": 0,
+    "sourceCount": 38,
+    "sourceProfiles": {
+      "all4HalfEven": 36,
+      "all4HalfUp": 35,
+      "dimensions4": 0,
+      "exact": 0
+    },
+    "uniqueNetXYGrid": 38
+  },
+  "status": "BLOCKED",
+  "reason": "DRC_NOT_CLEAN",
+  "folder": "NOT_RUN",
+  "folderReason": "NO_INDEX_PATH",
+  "referenceSha256": "4710844a9d6122f686cc7162ffbe7563c3a3b4d1ec119ca2a69abbc29082d601",
+  "stable": true,
+  "panel": {
+    "client": "4.1.128",
+    "mode": "online",
+    "project": "CP98_BUS6",
+    "kind": "connectivity",
+    "total": 42,
+    "net": {
+      "GND": {
+        "pads": [
+          "U3_4",
+          "U3_3",
+          "U2_5",
+          "U2_6",
+          "U3_2",
+          "U3_1",
+          "U3_7",
+          "U2_7",
+          "C2_2",
+          "C3_2",
+          "U2_4",
+          "U4_4",
+          "C1_2",
+          "C4_2"
+        ],
+        "vias": 10
+      },
+      "VCC": {
+        "pads": [
+          "R1_1",
+          "R2_1",
+          "C2_1",
+          "U2_8",
+          "C4_1",
+          "U4_8",
+          "J2_1",
+          "C3_1",
+          "C1_1",
+          "R3_1",
+          "J1_1",
+          "U3_8"
+        ],
+        "vias": 6
+      }
+    }
+  }
+}
