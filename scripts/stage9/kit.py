@@ -43,10 +43,10 @@ if __name__=='__main__':
         execute('scripts/stage9/edit_browser.py','--out','results/edit')
     elif cmd==['edit-review']:
         execute('scripts/stage9/edit_review.py','results/edit')
-    elif cmd in (['native','LED'],['native','NODE6']):
-        execute('scripts/stage9/grade_review.py','results',cmd[1])
+    elif cmd in (['native','BUS4'],['native','BUS6']):
+        execute('scripts/stage9/layout_review.py','results',cmd[1])
     elif cmd==['catalog']:
-        execute('scripts/stage9/grade_review.py','results','catalog')
+        execute('scripts/stage9/layout_review.py','results','catalog')
     elif cmd==['smoke']:
         from http.server import ThreadingHTTPServer
         from threading import Thread
@@ -57,9 +57,9 @@ if __name__=='__main__':
             Thread(target=server.serve_forever,daemon=True).start()
             try:
                 execute('scripts/stage9/browser.py','--url',url,'--out','results/mock')
-                execute('scripts/stage9/grade_review.py','results','prepare')
+                execute('scripts/stage9/layout_review.py','results','prepare')
                 execute('scripts/stage9/edit_browser.py','--url',url,'--out','results/edit')
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | offline | catalog | smoke | serve | browser | review | edit-browser | edit-review | native LED | native NODE6')
+    else:raise SystemExit('verify | offline | catalog | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

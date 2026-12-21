@@ -18,7 +18,7 @@ export function BusPreview({plan,before,after}:{plan:Layout,before:Grade,after:G
       {v.power.map(([[x,y],[u,t]],i)=><line key={i} x1={x} y1={32-y} x2={u} y2={32-t} stroke="#98f5ce" strokeWidth=".25"/>)}
       {v.vias.map(([x,y],i)=><circle key={i} cx={x} cy={32-y} r={.43} fill="#11332f" stroke="#ffce73" strokeWidth=".2"/>)}
       {Object.entries(v.labels).map(([ref,[x,y]])=><text key={ref} x={x} y={32-y} textAnchor="middle" dominantBaseline="central"
-        fontSize="1.18" fill={focus.includes(ref)?'#ffda8a':'#e0f2ed'}>{ref}</text>)}
+        fontSize="1.42" fill={focus.includes(ref)?'#ffda8a':'#e0f2ed'}>{ref}</text>)}
     </svg>
     <small>仅显示 VCC 走线、过孔和器件中心。金色位号标出调整区域。</small>
     <div className="cp-bus-stats">{[['对齐率','alignedPercent','%'],['过孔','vias',' 个'],['总线长','lengthMm',' mm']].map(([title,k,unit])=>

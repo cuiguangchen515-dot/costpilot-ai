@@ -20,7 +20,7 @@ export function Quality({grade:g,disabled,make,save,bus}:{bus:boolean,grade:Grad
     (i.kind==='SHEET_EDGE'&&i.target.startsWith('C17/Nominal')))
   const candidate=copy?.quality
   return <section className="cp-grade" aria-label="工程可读性">
-    <div className="cp-rail"><h3>可读性评分</h3><span className={ok?'cp-ok':'cp-hold'}>{ok?'几何达标 · 待 DRC':'验收拦截'}</span></div>
+    <div className="cp-rail"><h3>{copy?.layout?'原版可读性评分':'可读性评分'}</h3><span className={ok?'cp-ok':'cp-hold'}>{ok?'几何达标 · 待 DRC':'验收拦截'}</span></div>
     <div className="cp-summary">
       <div><strong>{g.score}</strong><small> / 100</small><div className="cp-small">门槛 {g.threshold} 分</div></div>
       <div>{categories.map(([key,name,max])=><div className="cp-factor" key={key}>
@@ -47,7 +47,7 @@ export function Quality({grade:g,disabled,make,save,bus}:{bus:boolean,grade:Grad
     }}>预览布局优化副本</button>}
     {candidate&&copy&&<div className="cp-revision" role="status">
       <b>{copy.layout?'布局优化副本':'文字修正副本'} · {g.score} → {candidate.score} 分</b>
-      {copy.layout?<BusPreview plan={copy.layout} before={g} after={candidate}/>:<p>{copy.changes.length} 处标注字段变化，PCB 几何未变。{candidate.decision==='GEOMETRY_OK'?'等待原生 DRC。':'仍低于门槛，仅供排查。'}</p>}
+      {copy.layout?<><small>副本几何达标 · 待原生 DRC</small><BusPreview plan={copy.layout} before={g} after={candidate}/></>:<p>{copy.changes.length} 处标注字段变化，PCB 几何未变。{candidate.decision==='GEOMETRY_OK'?'等待原生 DRC。':'仍低于门槛，仅供排查。'}</p>}
       <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>{copy.layout?'下载布局优化副本':'下载文字修正副本'}</button>
       <small>当前工作版本未替换。继续改件后请重新评分。</small>
     </div>}

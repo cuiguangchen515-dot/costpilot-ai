@@ -1,10 +1,10 @@
-# Muse · S9.6 可读性与文字修正验收
+# Muse · S9.7 四层和六层 I²C 扩展板复核
 
-本轮只用离线工作台及嘉立创 EDA 专业版网页，release=false。无需 DeepSeek、GitHub、实物或下单。保留既有项目。所有输入仅来自本包。不要传递账号、密钥、代理信息或机器路径。
+只验本包，release=false。使用 Mock 本地模式和嘉立创 EDA 专业版网页，不调用 DeepSeek，不登录 GitHub，不测试实物、不下单，不打开或改动历史工程。先完成 A 才能做 B。
 
-## A 离线与浏览器
+## A 离线
 
-在新的短路径目录解压，进入含 run.py 的 Muse_S96 目录。建议 Python 3.12、Node.js 24、Python Playwright 和 Chromium。先确认浏览器可启动。若需指定可执行文件，CHROME_PATH 用有效的绝对路径。可先建 results 放日志，不要预建子目录。逐条执行并保留完整输出和退出码。
+解压到新的短路径，进入含 run.py 的 Muse_S97 目录。建议 Python 3.12、Node.js 24、Python Playwright 与 Chromium。若需指定浏览器，请将 CHROME_PATH 设为可运行的绝对路径。先建 results 文件夹存日志，不预建其子目录。逐条执行，保存完整输出及实际退出码。任一命令非零先停，保留失败日志，不覆盖重跑；仅环境问题可换全新目录重跑离线部分。
 
 ```sh
 python -B run.py verify
@@ -13,31 +13,29 @@ python -B run.py catalog
 python -B run.py smoke
 ```
 
-- 完整性 MATCH，56 项离线测试通过。catalog 应输出 12 份规格的评分到 results/scores.json。原始 3 份达标，9 份有文字风险。使用独立修正副本后共 10 份达标。BUS4 84.2、BUS6 83.0 仍 BLOCKED，属于预期拦截。门槛 85 分。不得调低。
-- smoke 自行启动回环服务。应有 OFFLINE_UI_MATCH 10+2、OFFLINE_DOWNLOADS_MATCH 7、QUALITY_EXPORTS_MATCH、EDIT_UI_MATCH、EDIT_DOWNLOADS_MATCH 8。检查 results/quality 的 RC、LED、BUS4、NODE6 双宽度截图、JSON 和 3 份副本，确认低分未误放行。暂不接受模型账单或旧版工程作替代。
-- 未按预期时，记录对应环节并停止，保留已有原件。环境问题保留首轮日志，修好运行环境后仅在另一全新解压目录复测。不能修改程序、阈值或验收题。
+- verify 清单 MATCH。offline 共 65 项 OK。catalog 先显示仅改文字的 BUS4、BUS6 仍 BLOCKED，再显示布局副本 88.6、87.1，最终 CATALOG_MATCH，12 个规格仅几何达标。
+- smoke 自动启动本机回环服务。期望 OFFLINE_UI_MATCH 10+2、OFFLINE_DOWNLOADS_MATCH 7、两项 LAYOUT_UI_MATCH、QUALITY_EXPORTS_MATCH、LAYOUT_EXPORTS_MATCH、EDIT_UI_MATCH、EDIT_DOWNLOADS_MATCH 8。需核对 results/layout 的两组 1366 和 390 截图、评分 JSON 和布局副本，原件仍拦截，副本几何达标。results/quality 的 BUS4 文字副本为预期低分反例。
+- 本轮只允许导入 **results/import97** 内的两个 CP97 文件。不要导入 layout、mock、quality、edit 中的工程。每次独立运行文件名带随机后缀，以本次 review.json 为准。
 
-## B 原生网页验证
+## B 嘉立创 EDA 专业版网页
 
-仅当 A 全部符合预期时，导入 results/import96 下的两个文件，先 CP96_LED_，后 CP96_NODE_。不要导入其他目录的工程。各组各一次，隔离操作，禁止覆盖、同步变更、手调或重导。results/eda/LED 和 results/eda/NODE6 已由程序创建，分别放以下证据。不得改动 review.json 已填好的工程标识。
+先 BUS4，再 BUS6，各隔离导入一次。两板均为 48 × 32 mm、12 件、49 焊盘、9 网、12 个通道。板框、接口和所有器件型号不变。C1 与 J1 同行、与 U2 同列。标题移开 J1。地孔均为 16 个，含随 C1 移动的一个地孔。两板均保留 U2、C2 各自的 VCC 孔。
 
-| 工程 | 预期与重点 |
-|---|---|
-| LED | 本轮用 S9 第 03 题原始 270 Ω 电阻，未套用 S9.5 的换阻值样本。3 件、6 焊盘、3 网。78.8 → 94.8。检查左右两个 ANODE 均未出框，同时查看 VIN、GND，文字不挡线。重铺两层 GND。 |
-| NODE6 | 42 件、142 焊盘、35 网、六铜层。82.2 → 90.2。检查 C17 的 10n 已离开图纸右下标题栏，未压上方型号。按工程原始设置重铺全部铜区，顶底 GND、内层 15 与 18 的 GND 及 17 的 VCC 均须保留，不调整层或网络。 |
+| 组别 | 导入文件前缀 | 线段 / 过孔 | 共享 VCC 孔 | 重铺铜区 |
+|---|---|---|---|---|
+| BUS4 | CP97_BUS4_ | 113 / 33 | U3 与 C3、U4 与 C4 各共用一孔 | 1、2、15 GND，16 VCC |
+| BUS6 | CP97_BUS6_ | 107 / 38 | 只允许 U3 与 C3 共用一孔，U4 与 C4 保留独立孔 | 1、2、15、18 GND，17 VCC |
 
-1. 导入后、重铺前导出 before.epro2。检查原理图目标文字以及实际 PCB 位号、焊盘、器件外形与板边。分别存系统截图 schematic.png、pcb.png，必须看清目标。若一张放不下，可追加局部图。用系统截图，避免在画布拖框移动走线。
-2. 重铺后执行完整原生 DRC，保留 drc1.pdf。保存并实际关闭原理图和 PCB 两标签，重开后再运行完整 DRC，保留 drc2.pdf。两轮都需 126 项、错误 0、飞线 0。PDF 未显示飞线数时，各另存 rats1.png 和 rats2.png。导出重开后的 after.epro2、原理图 schematic.enet、PCB pcb.enet。
-3. 如实填写各组 review.json 中的 null。saved、closedBoth、reopened、noManualEdits、textClear、silkClear 依次为保存、关闭双标签、重开、未手改、原理图文字清晰、PCB 丝印清晰。用 JSON 布尔值 true/false，未知留 null。first、second 分别是两轮实际检查项数 items、错误数 errors、飞线数 ratsnest，填整数。notes.md 写网页版本、文件名、两轮时间、目检结果和任何异常，不写账号。
-4. 每组证据齐全后在包根目录运行对应命令并保留日志。
+每组文件放入已建好的 results/eda/BUS4 或 results/eda/BUS6。禁止手修、同步变更、改规则或改层、覆盖同名工程、重复导入。遇到同名、导入警告、漂移、目检失败、飞线、DRC 异常就停该组，保留现场并说明原因。共同异常暂停下一组。未执行写 NOT_RUN，未知留 null。不得为了补图重复操作工程。
+
+1. 导入后、重铺前导出 before.epro2。保存系统截图 schematic.png 和 pcb.png，检查 J1、标题、C1 对齐、丝印、焊盘和板边。用系统截图留一张独立的 vcc.png，放大 U3、U4 和对应电容区域，能辨认 VCC 孔及两段连接。可加局部图。避免在画布拖框或移动对象。
+2. 按上表重铺全部原有铜区，不改网络和参数。做完整 DRC，留 drc1.pdf。保存并实际关闭原理图、PCB 两个标签，重开后再次完整 DRC，留 drc2.pdf。两轮均须 126 项、错误 0、飞线 0。若报告不显示飞线数，另存 rats1.png 和 rats2.png。保留重开后的 after.epro2、schematic.enet、pcb.enet。
+3. 如实填写对应 review.json 中的 null，不改工程标识。saved、closedBoth、reopened、noManualEdits、textClear、silkClear、c1Aligned、vccChecked、allZonesRepoured 分别为已保存、已关双标签、已重开、没有手改、文字清晰、丝印清晰、C1 对齐、VCC 连接符合表格、已重铺全部铜区。使用布尔值。first 和 second 中 items、errors、ratsnest 用实际整数。notes.md 记录版本、文件名、两轮时间和关开过程、视觉与异常，勿写账号和私人路径。
+4. 每组证据齐全后执行该组命令，留输出及退出码。
 
 ```sh
-python -B run.py native LED
-python -B run.py native NODE6
+python -B run.py native BUS4
+python -B run.py native BUS6
 ```
 
-以最后一行和退出码为准。RECORDS_MATCH_PENDING_VISUAL_REVIEW 仍需 GPT 人工核对。不得凭程序输出跳过画面检查。异常警告、同名、DRC 错误、飞线、重开回退或视觉不符时停该组，不修图、不补造、不调规则，保留现场。若存在共同风险则暂停下一组。未做记 NOT_RUN。没有真实目检证据不能报通过。
-
-## 回传
-
-把整个 results 压成 Muse_return_S96.zip。含日志、评分、下载工程、截图、两组 EDA 原件、复核单和操作记录。检查确实落盘，报告字节数、文件数、SHA-256、通过项和阻断项。仅发项目负责人。
+成功为 RECORDS_MATCH_PENDING_VISUAL_REVIEW，仍须独立人工复核。即使本轮阻断也要回传实际已生成的文件，保留失败日志，不补造。把整个 results 目录打成 Muse_return_S97.zip 并核实落盘，报告字节、文件数、SHA-256 及缺项，仅交项目负责人。无需另传账号、密钥、代理信息或操作环境。
