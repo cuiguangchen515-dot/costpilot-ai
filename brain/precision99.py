@@ -73,8 +73,8 @@ def snapshot_key(sample, source, state):
     return (records(sample['vias']),state,records(source['vias']) if state in ('BOUND','UNBOUND') else None)
 
 
-def folder_audit(sessions, sid, key, design):
-    """Inspect only an explicitly named local CP98_BUS6 index from the same session."""
+def folder_audit(sessions, sid, key, design,*,expected='CP98_BUS6'):
+    """Inspect only an explicitly named local index from the same session."""
     from pathlib import Path
     from native99 import check_folder, parse
     from folder99 import scan99
@@ -82,7 +82,7 @@ def folder_audit(sessions, sid, key, design):
     if len(paths)!=1 or not isinstance(paths[0],str) or not paths[0]:
         return dict(folder='NOT_RUN',folderReason='NO_INDEX_PATH')
     idx=Path(paths[0])
-    if not idx.is_absolute() or idx.name!='CP98_BUS6.eprj3' or idx.drive.startswith('\\'):
+    if not idx.is_absolute() or idx.name!=expected+'.eprj3' or idx.drive.startswith('\\'):
         return dict(folder='NOT_RUN',folderReason='NO_LOCAL_INDEX')
     try:
         data=scan99(idx)

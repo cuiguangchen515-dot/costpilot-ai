@@ -13,7 +13,7 @@ sys.path.insert(0,str(ROOT/'brain'))
 
 
 def check():
-    required={'brain/'+x for x in ['r4.py','read99r4.js','repour99.js','precision99.py','bus6r2.py','bus6r2.js','via99.py','native99.js','native99.py','folder99.py','folder98.py','desktop98.py']}
+    required={'brain/'+x for x in ['read_copy.py','r4.py','read99r4.js','repour99.js','precision99.py','bus6r2.py','bus6r2.js','via99.py','native99.js','native99.py','folder99.py','folder98.py','desktop98.py']}
     required.update(['refs99/CP98_BUS6.epro2','refs99/CP99_R4_BUS6.epro2'])
     for line in (ROOT/'SHA256SUMS.txt').read_text('utf8').splitlines():
         sha, name = line.split('  ',1)
