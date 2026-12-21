@@ -1,0 +1,17 @@
+{
+  "case": "CP99_R4_BUS6",
+  "version": "S9.9-R4",
+  "stage": "DOCTOR",
+  "status": "BLOCKED",
+  "reason": "SESSION_NOT_UNIQUE",
+  "release": false,
+  "repour": "NOT_RUN",
+  "strict": "NOT_RUN",
+  "copySha256": "3ed310bbda8f70853b7741fb1d8f25496ef47be12440da57768eebeea7c4ef4f",
+  "nativeDRC": "NOT_RUN",
+  "laterUiObservation": {
+    "activeOriginal": true,
+    "copyInPersonalFilter": false
+  },
+  "matchCountAtRun": null
+}

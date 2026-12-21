@@ -66,16 +66,28 @@ async function viaSource(activeKey) {
     return hints;
   }
   const args = __CLI__.args;
+  let identity = 'WRONG_DOCUMENT';
   const focus = async () => {
     const d = await eda.dmt_SelectControl.getCurrentDocumentInfo();
     const p = await eda.dmt_Project.getCurrentProjectInfo();
-    if (!d || d.documentType !== 3 || !p || !p.uuid || !d.uuid || !d.tabId ||
-        d.parentProjectUuid !== p.uuid || (p.friendlyName || p.name) !== args.name ||
-        (args.uid && args.uid !== d.uuid)) return null;
+    if (!p || !p.uuid) { identity='NO_PROJECT'; return null; }
+    const name = p.friendlyName || p.name;
+    if (name !== 'CP99_R4_BUS6' || args.name !== 'CP99_R4_BUS6') {
+      identity = name === 'CP98_BUS6' ? 'ORIGINAL_ACTIVE' : 'WRONG_PROJECT';
+      return null;
+    }
+    if (!d || d.documentType !== 3) { identity='PCB_TAB_REQUIRED'; return null; }
+    if (d.uuid !== '5f37feba27a2288f' || args.uid !== d.uuid) {
+      identity='COPY_UUID_MISMATCH'; return null;
+    }
+    if (!d.tabId || d.parentProjectUuid !== p.uuid) {
+      identity='PARENT_OR_TAB_MISMATCH'; return null;
+    }
     return JSON.stringify([p.uuid, d.uuid, d.tabId]);
   };
   const first = await focus();
-  if (!first || (args.key && args.key !== first)) return {state:'WRONG_DOCUMENT'};
+  if (!first) return {state:identity};
+  if (args.key && args.key !== first) return {state:'FOCUS_CHANGED'};
   const stable = async () => {
     step = 'FOCUS';
     if (await focus() !== first) throw Error();

@@ -42,7 +42,7 @@ def running():
 
 def save(report):
     now=datetime.datetime.now(datetime.timezone.utc)
-    name=now.strftime('Return_S99_R4_BUS6_%Y%m%d_%H%M%S_%f.zip')
+    name=now.strftime('Return_S99_R41_BUS6_%Y%m%d_%H%M%S_%f.zip')
     raw=(json.dumps(dict(report,utc=now.isoformat()),indent=2,sort_keys=True)+'\n').encode()
     digest=hashlib.sha256(raw).hexdigest()+'  report.json\n'
     with zipfile.ZipFile(ROOT/name,'x',zipfile.ZIP_DEFLATED) as z:
@@ -67,9 +67,19 @@ def main(args):
     if exe:
         result=run(exe)
     else:
-        result=dict(version='S9.9-R4',status='BLOCKED',reason='NO_UNIQUE_RUNNING_EDITOR',
+        result=dict(version='S9.9-R4.1',status='BLOCKED',reason='NO_UNIQUE_RUNNING_EDITOR',
                     live='NOT_RUN',folder='NOT_RUN',nativeDRC='NOT_RUN',release=False)
     print(result['status'],result.get('reason',''),'release=false')
+    tips={'ORIGINAL_ACTIVE':'当前是原板 CP98_BUS6。请打开 CP99_R4_BUS6 副本的二维 PCB。',
+          'WRONG_PROJECT':'当前工程不匹配，请打开 CP99_R4_BUS6 副本。',
+          'NO_PROJECT':'尚未打开测试副本。',
+          'PCB_TAB_REQUIRED':'请切换到 CP99_R4_BUS6 的二维 PCB 标签。',
+          'MULTIPLE_COPY_WINDOWS':'有多个同名副本窗口，未选择任何一个。',
+          'NO_COPY_WINDOW':'未识别副本窗口，请核对工程名和当前 PCB 标签。',
+          'COPY_UUID_MISMATCH':'PCB 身份与测试副本不同，未执行重铺。请保留回传。',
+          'NO_VISIBLE_EDITOR':'未找到可见的嘉立创编辑窗口。'}
+    if result.get('reason') in tips:
+        print(tips[result['reason']])
     print('重铺',result.get('repour'),'严格比对',result.get('strict'))
     for k in ['before','after','confirm']:
         if k in result:

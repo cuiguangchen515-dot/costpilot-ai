@@ -26,7 +26,7 @@ class Repour(unittest.TestCase):
         if args[0]=='doctor':
             return dict(connected=True,versionMatch=True)
         if args[0]=='session':
-            return [dict(title=r4.NAME,sessionId='session',status='alive',headless=False)]
+            return getattr(self,'sessions',[dict(title=r4.NAME,sessionId='session',status='alive',headless=False)])
         rebuild=Path(args[args.index('--code-file')+1]).name=='repour99.js'
         opts=json.loads(args[args.index('--args')+1])
         mode='pass'
@@ -100,4 +100,49 @@ class Repour(unittest.TestCase):
     def test_before_change(self):
         self.sample['pads'][0][2]='GND'
         self.assertEqual(self.run_case()['status'],'BLOCKED')
+        self.assertEqual(self.writes,0)
+
+    def test_original_only(self):
+        self.sessions=[dict(title='CP98_BUS6 | EDA',sessionId='privateID',status='alive',headless=False)]
+        r=self.run_case('original')
+        self.assertEqual(r['reason'],'ORIGINAL_ACTIVE')
+        self.assertEqual(r['repour'],'NOT_RUN')
+        self.assertNotIn('privateID',json.dumps(r))
+        self.assertNotIn('CP98_BUS6',json.dumps(r))
+        self.assertEqual(self.writes,0)
+
+    def test_missing_window(self):
+        self.sessions=[]
+        r=self.run_case()
+        self.assertEqual((r['stage'],r['reason']),('SESSION','NO_VISIBLE_EDITOR'))
+        self.assertEqual(self.reads+self.writes,0)
+
+    def test_no_copy_multiple(self):
+        self.sessions=[dict(title='other',sessionId=str(i),status='alive',headless=False) for i in range(2)]
+        r=self.run_case()
+        self.assertEqual(r['reason'],'NO_COPY_WINDOW')
+        self.assertEqual(self.reads+self.writes,0)
+
+    def test_two_targets(self):
+        self.sessions=[dict(title=r4.NAME,sessionId=str(i),status='alive',headless=False) for i in range(2)]
+        r=self.run_case()
+        self.assertEqual(r['reason'],'MULTIPLE_COPY_WINDOWS')
+        self.assertEqual(self.reads+self.writes,0)
+
+    def test_unknown_title_copy(self):
+        self.sessions=[dict(title='EDA',sessionId='active',status='alive',headless=False)]
+        r=self.run_case()
+        self.assertEqual(r['selection'],'SINGLE_PATHLESS_IDENTITY_CHECK')
+        self.assertEqual(r['status'],'REPOUR_DRC_RECOVERED')
+        self.assertEqual(self.writes,1)
+
+    def test_wrong_index(self):
+        self.sessions=[dict(title=r4.NAME,path='other.eprj3',sessionId='active',status='alive',headless=False)]
+        r=self.run_case()
+        self.assertEqual(r['reason'],'NO_COPY_WINDOW')
+        self.assertEqual(self.reads+self.writes,0)
+
+    def test_copy_uid_changed(self):
+        r=self.run_case('old')
+        self.assertEqual(r['reason'],'COPY_UUID_MISMATCH')
         self.assertEqual(self.writes,0)
