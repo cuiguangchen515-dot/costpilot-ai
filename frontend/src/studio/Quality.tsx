@@ -1,16 +1,17 @@
+import {BusPreview,type Layout} from './BusPreview'
 import {useState} from 'react'
 
 type Issue={kind:string,side:string,target:string,other:string,unit:string,bounds:number[]}
 export type Grade={decision:string,score:number|null,threshold:number,issues:Issue[],metrics:Record<string,number>,
   points:Record<string,number>,rules:string,sha256:string}
-type Candidate={quality:Grade,file:string,sha256:string,archive:string,source:string,changes:object[]}
+type Candidate={layout?:Layout,quality:Grade,file:string,sha256:string,archive:string,source:string,changes:object[]}
 const categories:[string,string,number][]=[['silk','丝印',35],['sheet','原理图',25],['alignment','对齐',15],['routing','走线',15],['vias','过孔',10]]
 const names:Record<string,string>={SILK_HIDDEN:'位号隐藏或图层不符',SILK_OVERLAP:'位号重叠',SILK_VIA:'位号压过孔',
   SILK_PAD:'位号压焊盘',SILK_BODY:'位号与器件外形相交',BOARD_EDGE:'位号越过板框',SCH_HIDDEN:'标注缺失',
   SHEET_EDGE:'文字越过图框或进入标题栏',TEXT_OVERLAP:'文字重叠',FLAG_OVERFLOW:'网络名超出标记框',TRACE_ANGLE:'非常规走线角度'}
 
-export function Quality({grade:g,disabled,make,save}:{grade:Grade,disabled:boolean,
-    make:()=>Promise<Candidate|undefined>,save:(name:string,blob:Blob)=>void}){
+export function Quality({grade:g,disabled,make,save,bus}:{bus:boolean,grade:Grade,disabled:boolean,
+    make:(op:'lettering'|'layout')=>Promise<Candidate|undefined>,save:(name:string,blob:Blob)=>void}){
   const [copy,setCopy]=useState<Candidate>()
   const m=g.metrics
   if(g.score==null)return <div className="cp-warn">几何待核实 · 当前工程无法完整解析，验收已拦截。</div>
@@ -39,11 +40,15 @@ export function Quality({grade:g,disabled,make,save}:{grade:Grade,disabled:boole
       <p>非地线长 {m.nonGroundMm} mm，约为焊盘包围盒半周长之和的 {m.lengthRatio} 倍。非常规线段 {m.offAxis} 段。非地过孔 {m.signalVias} 个。</p>
       <small>{g.rules} · {g.sha256.slice(0,12)}</small>
     </details>
-    {canFix&&!copy&&<button className="cp-outline cp-wide" disabled={disabled} onClick={async()=>setCopy(await make())}>预览文字修正副本</button>}
+    {canFix&&!copy&&<button className="cp-outline cp-wide" disabled={disabled} onClick={async()=>setCopy(await make('lettering'))}>预览文字修正副本</button>}
+    {bus&&!copy?.layout&&<button className="cp-outline cp-wide" disabled={disabled} onClick={async()=>{
+      const result=await make('layout')
+      if(result)setCopy(result)
+    }}>预览布局优化副本</button>}
     {candidate&&copy&&<div className="cp-revision" role="status">
-      <b>修正副本 · {g.score} → {candidate.score} 分</b>
-      <p>{copy.changes.length} 处标注字段变化，PCB 几何未变。{candidate.decision==='GEOMETRY_OK'?'等待原生 DRC。':'仍低于门槛，仅供排查。'}</p>
-      <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>下载文字修正副本</button>
+      <b>{copy.layout?'布局优化副本':'文字修正副本'} · {g.score} → {candidate.score} 分</b>
+      {copy.layout?<BusPreview plan={copy.layout} before={g} after={candidate}/>:<p>{copy.changes.length} 处标注字段变化，PCB 几何未变。{candidate.decision==='GEOMETRY_OK'?'等待原生 DRC。':'仍低于门槛，仅供排查。'}</p>}
+      <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>{copy.layout?'下载布局优化副本':'下载文字修正副本'}</button>
       <small>当前工作版本未替换。继续改件后请重新评分。</small>
     </div>}
     <button disabled={disabled} onClick={()=>save('Quality_'+g.sha256.slice(0,12)+'.json',new Blob([JSON.stringify({

@@ -112,6 +112,38 @@ def run(p,url,folder):
         send('电流改为80mA','UNSUPPORTED')
         need(button('下载评审工程 .epro2').count()==0 and button('确认参数并生成工程').is_disabled(),'invalidate')
         print(width,'follow-up, quotes, download, highlight, invalidate OK',flush=True)
+    for layers in (4,6):
+        reset()
+        root=folder.parent/'layout'
+        root.mkdir(exist_ok=True)
+        tag='BUS'+str(layers)
+        send(cases[3]['text'].replace('四层','六层' if layers==6 else '四层'),'VALID')
+        make()
+        download('导出记录',root/(tag+'.json'))
+        source=json.loads((root/(tag+'.json')).read_bytes())['project']
+        need(source['parameters']['layers']==layers,'BUS_LAYERS')
+        download('下载评审工程 .epro2',root/source['file'])
+        button('预览文字修正副本').click()
+        button('下载文字修正副本').wait_for()
+        need('低于门槛' in p.locator('.cp-revision').inner_text(),'low grade')
+        button('预览布局优化副本').click()
+        button('下载布局优化副本').wait_for(timeout=30000)
+        button('查看原版').click()
+        button('查看副本').click()
+        download('导出评分记录',root/(tag+'-score.json'))
+        report=json.loads((root/(tag+'-score.json')).read_bytes())
+        plan=report['candidate']
+        need(plan['source']==source['sha256'] and plan['quality']['gate']=='PENDING_NATIVE_DRC'
+             and plan['layout']['profile']==tag and plan['nativeDRC']=='NOT_RUN','layout')
+        download('下载布局优化副本',root/plan['file'])
+        need(hashlib.sha256((root/plan['file']).read_bytes()).hexdigest()==plan['sha256'],'layout bytes')
+        with p.expect_download() as dl:button('下载评审工程 .epro2').click()
+        need(dl.value.path().read_bytes()==(root/source['file']).read_bytes(),'original changed')
+        for width in (1366,390):
+            p.set_viewport_size(dict(width=width,height=844))
+            fit()
+            p.locator('.cp-grade').screenshot(path=root/(tag+'-'+str(width)+'.png'))
+        print(tag,'LAYOUT_UI_MATCH',flush=True)
     need(not marks,'browser error')
     print('OFFLINE_UI_MATCH 10+2 release=false')
 

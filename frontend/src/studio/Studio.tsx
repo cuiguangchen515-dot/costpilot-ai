@@ -121,15 +121,15 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       warn('修改未确认。请重新查看工程，核实当前版本。')
     }finally{setBusy('')}
   }
-  async function lettering(){
+  async function candidate(op:'lettering'|'layout'){
     if(!project||busy||dirty)return
     const current=view||project
-    setBusy('lettering');warn('')
+    setBusy(op);warn('')
     try{
-      const r=await api({op:'lettering',session,revision:turns.length,version:view?.version||0,sha256:current.sha256})
+      const r=await api({op,session,revision:turns.length,version:view?.version||0,sha256:current.sha256})
       const data=Uint8Array.from(atob(r.archive),c=>c.charCodeAt(0))
       const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('')
-      if(sha!==r.sha256||r.quality.sha256!==sha||r.source!==current.sha256||r.status!=='CANDIDATE')throw Error()
+      if((op==='layout')!==!!r.layout||sha!==r.sha256||r.quality.sha256!==sha||r.source!==current.sha256||r.status!=='CANDIDATE'||r.nativeDRC!=='NOT_RUN')throw Error()
       return r
     }catch{warn('无法验证修正副本，已保留原件。')}
     finally{setBusy('')}
@@ -148,7 +148,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.6 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.7 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -184,7 +184,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         </section>
         <aside className="cp-card cp-inspect">
           <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
-          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} make={lettering} save={save}/>}
+          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} make={candidate} save={save}/>}
           <div className="cp-panel"><div className="cp-rail"><h3>{edited?'原始需求与依据':'参数与依据'}</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>
           {!Object.keys(data).length&&<div className="cp-empty">发送需求后，在这里核对参数、单位和原文出处。</div>}
           {Object.entries(data).map(([k,v])=><div key={k} className="cp-field"><span>{catalog?.units[k]||k}</span><b>{v}</b><small>{last?.evidence?.[k]?.map(e=>'第'+e.turn+'轮 · '+e.quote).join('，')}</small></div>)}

@@ -119,3 +119,6 @@ body:has(.cp){margin:0;background:#f3f6f4}
 .cp-finding,.cp-revision{border-left:3px solid #de9745;padding:7px 10px;background:white;margin:7px 0;border-radius:4px;font-size:12px}
 .cp-revision{border-color:#148262}.cp-revision small{display:block;margin-top:6px}
 @media(max-width:480px){.cp-grade{padding:14px 15px}.cp-summary{gap:7px}}
+.cp-bus{display:block;width:100%;max-height:250px;margin:7px auto}
+.cp-bus-stats{font-variant-numeric:tabular-nums;margin:10px 0;background:#f1f7f4;padding:6px 10px;border-radius:6px}
+.cp-bus-stats>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:2px 0}
