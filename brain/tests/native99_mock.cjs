@@ -1,7 +1,7 @@
 // Runs the exact fixed CLI payload against an isolated API double, without EDA.
 const fs = require('node:fs');
 const path = require('node:path');
-const {sample,mode} = JSON.parse(fs.readFileSync(0,'utf8'));
+const {sample,mode,source,r2args} = JSON.parse(fs.readFileSync(0,'utf8'));
 const wrap = (names, row) => Object.fromEntries(names.split(' ').map((k,i)=>['getState_'+k,()=>row[i]]));
 const all = items => ({getAll:async()=>items});
 const comps = sample.parts.map((r,i)=>{
@@ -12,6 +12,7 @@ const comps = sample.parts.map((r,i)=>{
 });
 let calls=0, checks=0;
 const eda = {
+  sys_FileManager:{getDocumentSource:async()=>source},
   dmt_SelectControl:{getCurrentDocumentInfo:async()=>({
     uuid:'pcb',tabId:(++calls>1 && mode==='focus')?'changed':'tab',parentProjectUuid:'p',documentType:3})},
   dmt_Project:{getCurrentProjectInfo:async()=>({uuid:'p',name:mode==='wrong'?'other':'CP98_BUS6'})},
@@ -26,7 +27,7 @@ const eda = {
     return verbose ? (mode==='groups'?[{private:true}]:[]) : mode!=='fail';
   }}
 };
-const body=fs.readFileSync(path.join(__dirname,'../native99.js'),'utf8');
+const body=fs.readFileSync(path.join(__dirname,r2args?'../bus6r2.js':'../native99.js'),'utf8');
 const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
-new AsyncFunction('eda','__CLI__',body)(eda,{args:{name:'CP98_BUS6',uid:'pcb',drc:mode!=='read'}})
+new AsyncFunction('eda','__CLI__',body)(eda,{args:r2args||{name:'CP98_BUS6',uid:'pcb',drc:mode!=='read'}})
   .then(result=>console.log(JSON.stringify({result,checks})));
