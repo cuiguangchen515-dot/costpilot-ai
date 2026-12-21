@@ -14,6 +14,7 @@ import zipfile
 from folder98 import Stop, need, single, docs, rows, signature, read, parse
 from folder99 import scan99
 from desktop98 import discover
+from via99 import via_report
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS = {
@@ -168,7 +169,13 @@ def audit(case=None, index=None, pcb=None, exe=None, drc=False, request=cli):
                         r['apiStep'] = v['step']
                     raise Stop(v['state'] if v.get('state') in (
                         'PAD_OWNER','FOCUS_CHANGED','WRONG_DOCUMENT','DRC_SHAPE','API_ERROR') else 'LIVE_REPLY')
-                r['liveDiff'] = delta(expected, fields(v['before']))
+                actual = fields(v['before'])
+                r['liveDiff'] = delta(expected, actual)
+                r['observed'] = {k:sum(v.values()) for k,v in actual.items()}
+                r['matchedFields'] = sorted(set(expected)-set(r['liveDiff']))
+                if case == 'BUS6':
+                    r['diagnostic'] = 'S9.9-R1'
+                    r['viaAudit'] = via_report(expected['vias'], actual['vias'], v['before']['vias'])
                 need(not r['liveDiff'], 'LIVE_DIFF')
                 return v
             r['stage'] = 'LIVE'

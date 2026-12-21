@@ -168,3 +168,51 @@ class Native99(unittest.TestCase):
         file.write_text(file.read_text('utf8').replace('"b2"','""'),encoding='utf8')
         self.assertEqual(n.audit('BUS6',idx,'A.epcb2')['status'],'FOLDER_FIELDS_MATCH')
         self.assertEqual(n.audit('BUS6',idx,'B.epcb2')['reason'],'UNLINKED_PCB')
+
+    def test_full_via_size_shift(self):
+        for row in self.rows['vias']:
+            row[3]=20.0
+            row[4]=34.0
+        r=self.live(drc=True)
+        self.assertEqual(r['liveDiff'],{'vias':dict(missing=38,extra=38)})
+        self.assertEqual(r['matchedFields'],['nets','pads','parts','tracks'])
+        self.assertEqual(r['nativeDRC'],'NOT_RUN')
+        self.assertEqual(self.commands.count('invoke'),1)
+        v=r['viaAudit']
+        self.assertEqual(v['strict'],0)
+        self.assertEqual(v['overlap']['netXY'],38)
+        self.assertEqual(v['overlap']['size'],0)
+        self.assertEqual(v['pairing']['unique'],38)
+        self.assertEqual(v['pairing']['delta']['hole']['changed'],38)
+        self.assertNotIn('VCC',json.dumps(v))
+
+    def test_via_coordinate_shift(self):
+        for row in self.rows['vias']:
+            row[1]+=0.00001
+        r=self.live()
+        self.assertEqual(r['status'],'BLOCKED')
+        v=r['viaAudit']
+        self.assertEqual(v['overlap']['size'],38)
+        self.assertEqual(v['overlap']['xy'],0)
+        self.assertEqual(v['pairing']['delta']['x']['maxAbsMil'],0.00001)
+        self.assertEqual(v['pairing']['delta']['outer']['changed'],0)
+
+    def test_via_net_swap(self):
+        a,b=self.rows['vias'][:2]
+        a[0],b[0]=b[0],a[0]
+        v=self.live()['viaAudit']
+        self.assertEqual(v['overlap']['net'],38)
+        self.assertEqual(v['pairing']['netChanged'],2)
+        self.assertEqual(v['strict'],36)
+
+    def test_via_duplicate(self):
+        self.rows['vias'][0]=self.rows['vias'][1]
+        v=self.live()['viaAudit']
+        self.assertEqual(v['strict'],37)
+        self.assertEqual(v['pairing']['unique'],36)
+
+    def test_via_order(self):
+        self.rows['vias'].reverse()
+        r=self.live()
+        self.assertEqual(r['status'],'LIVE_FIELDS_MATCH')
+        self.assertEqual(r['viaAudit']['strict'],38)

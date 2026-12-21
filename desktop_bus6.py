@@ -13,7 +13,7 @@ sys.path.insert(0,str(ROOT/'brain'))
 
 
 def check():
-    required={'brain/'+x for x in ['native99.js','native99.py','folder99.py','folder98.py','desktop98.py']}
+    required={'brain/'+x for x in ['via99.py','native99.js','native99.py','folder99.py','folder98.py','desktop98.py']}
     required.add('refs99/CP98_BUS6.epro2')
     for line in (ROOT/'SHA256SUMS.txt').read_text('utf8').splitlines():
         sha, name = line.split('  ',1)
@@ -70,6 +70,10 @@ def main(args):
         result=dict(version='S9.9',status='BLOCKED',reason='NO_UNIQUE_RUNNING_EDITOR',
                     live='NOT_RUN',folder='NOT_RUN',nativeDRC='NOT_RUN',release=False)
     print(result['status'],result.get('reason',''),'DRC',result['nativeDRC'])
+    if 'viaAudit' in result:
+        v=result['viaAudit']
+        print('过孔总数', v['observed'], '严格匹配', v['strict'], '同网络同坐标', v['overlap']['netXY'])
+        print('现场孔径与外径 (mil)', v['observedSizes']['common'])
     print('回传文件',save(result))
     return 0 if result['status']=='LIVE_FIELDS_MATCH' else 2
 
