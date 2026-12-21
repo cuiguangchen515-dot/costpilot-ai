@@ -1,11 +1,20 @@
 """Build the disposable BUS6 repour case with separate board and document IDs."""
 import hashlib
+import zipfile
 from pathlib import Path
 import core_tools as core
 from native99 import ROOT, need, reference, signature, rows, project
 
 NAME = 'CP99_R4_BUS6'
 KINDS = ('BOARD','SCH','SCH_PAGE','PCB')
+
+
+def members(path):
+    """For trusted locally generated test copies. Keep the live archive pin separate."""
+    with zipfile.ZipFile(path) as archive:
+        names=archive.namelist()
+        need(len(set(names))==len(names),'DUPLICATE_MEMBER')
+        return sorted((info.filename,archive.read(info)) for info in archive.infolist())
 
 
 def uid(kind):

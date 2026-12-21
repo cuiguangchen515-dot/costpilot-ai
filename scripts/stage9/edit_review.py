@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import base64
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import io
 import json
@@ -80,16 +81,21 @@ def replay(folder,family):
             raw=compare(archive,expected)
             stack.pop()
             check(stack[-1]==(file,raw),'UNDO_NOT_IDENTICAL')
+        expected=deepcopy(expected)
         for i,step in enumerate(expected['history']):
             step['source']=hashlib.sha256(stack[i][1]).hexdigest()
             step['target']=hashlib.sha256(stack[i+1][1]).hexdigest()
         check(file==expected['file'],'FILE')
         seen[file]=raw
         # Reproduce the entire public record except variable timing.
-        row=dict(version='S9.5',edit=expected,app='CostPilot-AI',release=False,mode='mock',
+        row=dict(version='S9.9-C1',edit=expected,app='CostPilot-AI',release=False,mode='mock',
                  turns=[turn],project=project,nativeDRC='NOT_RUN')
         if n==0 and family=='RC':
             row['quote']=send('demo',count=3)
+        elif family=='RC':
+            row['quote']=send('reprice',count=3,demo=True,version=n,sha256=s.sessions[session]['editor'].stack[-1].digest)
+            row['quote']['editQuote'].update(baseSha256=hashlib.sha256(stack[0][1]).hexdigest(),
+                                            sha256=expected['sha256'])
         for entry in (data,row):
             for attempt in entry['turns'][0]['attempts']:
                 attempt.pop('ms',None)

@@ -4,17 +4,26 @@ export type Geometry = {
   vias:[number,number,number,string][]
   refs:[string,number,number][]
 }
-export function Board({geometry:g,width:w,height:h}:{geometry?:Geometry,width:number,height:number}){
+export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:Geometry,width:number,height:number,staticView?:boolean}){
   const [focus,select]=useState('')
   const nets=g ? Array.from(new Set([...g.lines.map(l=>l[5]),...g.vias.map(v=>v[3])])).sort() : []
+  const spread=g && g.refs.length<=5 && g.refs.every(([,x,y])=>x>0&&x<w&&y>h*.30&&y<h*.74)
+  const sorted=spread?[...g.refs].sort((a,b)=>a[1]-b[1]):[]
   return <section className="cp-board">
     <div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>
-      {g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
-    {g ? <svg viewBox={[-1,-1,w+2,h+2].join(' ')} className="cp-diagram" aria-label="工程线段和过孔坐标">
+      {g&&staticView?<code>{nets.join(" · ")}</code>:g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
+    {g ? <svg viewBox={[-1,-1,w+2,h+2].join(' ')} className={spread?"cp-diagram cp-spread":"cp-diagram"} aria-label="工程线段和过孔坐标">
       <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
       {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
       {g.vias.map(([x,y,r,n],i)=><circle key={i} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
-      {g.refs.map(([k,x,y])=><text key={k} x={x} y={y} textAnchor="middle" fontSize={w/33} fill="#fff" stroke="#102929" strokeWidth={w/115} paintOrder="stroke">{k}</text>)}
+      {spread?sorted.map(([k,x,y],i)=>{
+        const lx=(i+0.5)*w/sorted.length
+        return <g key={k}>
+          <path d={`M${lx},${h*.23} L${x},${y-.32}`} fill="none" stroke="#a3c6c0" strokeWidth={w/440}/>
+          <circle cx={x} cy={y} r={w/100} fill="#f7feff" stroke="#173b3a" strokeWidth=".1"/>
+          <text x={lx} y={h*.19} textAnchor="middle" fontWeight="600" fontSize={w/21} fill="white">{k}</text>
+        </g>
+      }):g.refs.map(([k,x,y])=><text key={k} x={x} y={y} textAnchor="middle" fontSize={w/33} fill="#fff" stroke="#102929" strokeWidth={w/115} paintOrder="stroke">{k}</text>)}
       </svg> : <svg viewBox="0 0 410 174" className="cp-diagram" aria-label="示意电路板，等待生成">
       <g transform="translate(35 12)" fill="none" stroke="#6fc8a8" strokeWidth="1.4" strokeLinejoin="round">
         <rect x="37" y="8" width="266" height="137" rx="10" fill="#153f39" stroke="#72b79d"/>

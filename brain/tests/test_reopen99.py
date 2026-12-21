@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+from unittest.mock import patch
 import test_repour99
 import reopen99
 
@@ -13,6 +14,9 @@ class Reopen(unittest.TestCase):
         self.addCleanup(self.fixture.doCleanups)
         self.fixture.mode='clean'
         self.phase=0
+        timer=patch('reopen99.sleep')
+        timer.start()
+        self.addCleanup(timer.stop)
         self.mode=''
         self.scripts=[]
 
@@ -26,7 +30,7 @@ class Reopen(unittest.TestCase):
         self.scripts.append(script.name)
         if script.name=='tabs99.js':
             items=[dict(documentType=1,tabId='schematic',title='hidden')]
-            if self.phase!=1 or self.mode=='open':
+            if self.phase!=1 or self.mode=='open' or (self.mode=='late' and self.scripts.count('tabs99.js')==2):
                 items.append(dict(documentType=3,tabId='tab'))
             if self.phase==1 and self.mode=='second':
                 items.append(dict(documentType=3,tabId='other'))
@@ -60,7 +64,7 @@ class Reopen(unittest.TestCase):
         self.assertNotIn('hidden',json.dumps(result))
         self.assertNotIn('repour99.js',self.scripts)
         self.assertNotIn(test_repour99.r4.UID,json.dumps(result))
-        if mode or fixture!='clean':
+        if mode not in ('','late') or fixture!='clean':
             self.assertEqual(result['status'],'BLOCKED')
         return result
 
@@ -73,10 +77,18 @@ class Reopen(unittest.TestCase):
         self.assertEqual(self.fixture.reads,3)
 
     def test_still_open(self):
-        self.assertEqual(self.case('open')['reason'],'PCB_STILL_OPEN')
+        r=self.case('open')
+        self.assertEqual(r['reason'],'PCB_STILL_OPEN')
+        self.assertEqual(r['closureDetail'],'PREVIOUS_TAB_PRESENT')
+        self.assertEqual(len(r['tabSamples']['closedObserved']),5)
+
+    def test_delayed_tab_refresh(self):
+        r=self.case('late')
+        self.assertEqual(r['status'],'REOPEN_DRC_CLEAN')
+        self.assertEqual([x['pcbTabs'] for x in r['tabSamples']['closedObserved']],[1,0])
 
     def test_other_tab_open(self):
-        self.assertEqual(self.case('second')['reason'],'PCB_STILL_OPEN')
+        self.assertEqual(self.case('second')['closureDetail'],'OTHER_PCB_PRESENT')
 
     def test_tree_unavailable(self):
         self.assertEqual(self.case('bad')['reason'],'TAB_API_UNAVAILABLE')

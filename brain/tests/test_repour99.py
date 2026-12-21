@@ -1,4 +1,6 @@
 import hashlib
+import zipfile
+from native99 import ROOT
 import json
 from pathlib import Path
 import subprocess
@@ -63,9 +65,25 @@ class Repour(unittest.TestCase):
         return report
 
     def test_copy(self):
-        p=copy99.make(self.exe.parent)
-        self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),r4.COPY)
+        frozen=ROOT/'refs99'/(r4.NAME+'.epro2')
+        self.assertEqual(hashlib.sha256(frozen.read_bytes()).hexdigest(),r4.COPY)
+        actual=copy99.make(self.exe.parent)
         self.assertEqual(copy99.uid('PCB'),r4.UID)
+        # Compression output can vary between zlib versions. Require every member
+        # name, its multiplicity and its entire uncompressed payload to match.
+        self.assertEqual(copy99.members(actual),copy99.members(frozen))
+
+    def test_zip_compatibility(self):
+        ref=ROOT/'refs99'/(r4.NAME+'.epro2')
+        path=self.exe.parent/'variant.zip'
+        expected=copy99.members(ref)
+        for kind in ('stored','change','extra','missing'):
+            with zipfile.ZipFile(path,'w',zipfile.ZIP_STORED) as z:
+                for i,(name,data) in enumerate(expected):
+                    if not i and kind=='missing':continue
+                    z.writestr(name,data+(b'!' if not i and kind=='change' else b''))
+                if kind=='extra':z.writestr('unexpected',b'')
+            self.assertEqual(copy99.members(path)==expected,kind=='stored')
 
     def test_recovery(self):
         report=self.run_case()

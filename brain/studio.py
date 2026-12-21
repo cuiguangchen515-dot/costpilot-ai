@@ -5,6 +5,7 @@ from threading import Lock
 from time import monotonic
 import core_tools as core
 import quality
+from reprice import estimate
 from editor import Editor, SHAPES
 from dispatcher import Dispatcher
 from providers import DeepSeek, Mock, Failure, settings, strict
@@ -62,9 +63,9 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.8')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C1')
         op=d.get('op')
-        shapes={**SHAPES,'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
+        shapes={**SHAPES,'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
             return fail('BAD_REQUEST')
         token,rev=d['session'],d['revision']
@@ -106,6 +107,19 @@ class Studio:
             result=editor.run(d)
             s['at']=self.clock()
             return result
+        if op=='reprice':
+            if not editor:return fail('GENERATION_REQUIRED')
+            if type(d['version'])!=int or d['version']!=editor.version or d['sha256']!=editor.stack[-1].digest:
+                return fail('STALE_EDIT')
+            if type(d['count'])!=int or not 1<=d['count']<=9999:return fail('INVALID_COUNT')
+            if type(d['demo'])!=bool:return fail('BAD_REQUEST')
+            if editor.family not in ('RC','LED'):return fail('NO_EDIT_PROFILE')
+            try:
+                book=None if d['demo'] else prices()
+            except (ValueError,OSError):return fail('INVALID_PRICE_BOOK')
+            result=estimate(q, editor, d['count'], d['demo'], book)
+            s['at']=self.clock()
+            return dict(result,revision=rev)
         if op in ('quote','demo'):
             if editor and editor.plans:
                 return core.result('QUOTE_INCOMPLETE',rows=[],reason='EDITED_BOM')

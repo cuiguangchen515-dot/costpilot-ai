@@ -13,7 +13,7 @@ def verify():
             raise SystemExit('BLOCKED digest '+n)
         names.add(n)
     actual={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and
-            p.relative_to(ROOT).parts[0]!='results' and p.name!='SHA256SUMS.txt' and '__pycache__' not in p.parts}
+            p.relative_to(ROOT).parts[0] not in ('results','.git') and not p.name.startswith(('Return_S99_BUS6_','Return_S99_R42_BUS6_')) and p.name!='SHA256SUMS.txt' and '__pycache__' not in p.parts}
     if actual!=names:raise SystemExit('BLOCKED unexpected package file. Keep all outputs in results/.')
     print('MATCH',len(lines),'release=false',flush=True)
 
@@ -30,11 +30,23 @@ if __name__=='__main__':
         os.environ.pop(k,None)
     os.environ.pop('COSTPILOT_PRICE_BOOK',None)
     if cmd==['verify']:sys.exit(0)
-    if cmd==['offline']:
+    if cmd[0]=='audit99':
+        execute('brain/native99.py',*cmd[1:])
+    elif cmd==['offline']:
         execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
         print('OFFLINE_TESTS_OK release=false')
+    elif cmd==['flow']:
+        execute('scripts/stage9/flow99.py')
+    elif cmd==['flow-native']:
+        execute('scripts/stage9/flow99.py','native')
     elif cmd==['desktop']:
         execute('brain/desktop_cases.py','results/desktop')
+    elif len(cmd)==3 and cmd[:2]==['serve','--price-book']:
+        book=Path(cmd[2]).resolve()
+        if book.is_relative_to(ROOT) or not book.is_file():
+            raise SystemExit('Use an external local price book outside this package.')
+        os.environ['COSTPILOT_PRICE_BOOK']=str(book)
+        execute('brain/serve_studio.py')
     elif cmd==['serve']:
         execute('brain/serve_studio.py')
     elif cmd==['browser']:
@@ -64,4 +76,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

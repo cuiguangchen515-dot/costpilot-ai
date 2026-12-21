@@ -1,3 +1,5 @@
+import {Reprice,type Repriced} from './Reprice'
+import './reprice.css'
 import {useEffect,useRef,useState} from 'react'
 import {Board, type Geometry} from './Board'
 import {Editor, type Revision} from './Editor'
@@ -9,7 +11,7 @@ type Span={quote:string,turn:number,start:number,end:number}
 type Turn={status:string,reason?:string,question?:string,parameters?:Fields,observed?:Fields,missing?:string[],
   evidence?:Record<string,Span[]>,attempts?:{code:string}[],provider:string,model:string,revision:number}
 type Project={quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
-type Quote={demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
+type Quote=Repriced|{demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
   rows?:{tier:string,width:number,height:number,missing:number,totalCNY:string|null,block:string[],items:{mpn:string,quantity:number,refs:string[]}[]}[]}
 type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
 const samples=[
@@ -45,6 +47,7 @@ async function api(payload:object){
   return r
 }
 function Estimate({q}:{q:Quote}){
+  if("editQuote" in q)return <Reprice value={q}/>
   return <div className="cp-quote"><strong>{q.demo?"模拟单价 · ":""}方案差异 · {q.count} 套</strong>
     <div className="cp-small">{q.status} · {q.status==='ESTIMATED'?'物料估算':q.rows?.length?'价格未齐，全额留空':q.reason==='NO_COST_TIERS'?'该电路族尚无三档估算':'无法核算，请检查 Node.js 与价格表'}</div>
     {q.rows?.map(x=><details key={x.tier}><summary>{({direct:'精简',standard:'均衡',guard:'增强'} as Record<string,string>)[x.tier]} · {x.width}×{x.height} mm <b>{x.totalCNY==null?'缺 '+x.missing+' 项':'¥ '+x.totalCNY}</b></summary>
@@ -65,7 +68,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   const last=turns[turns.length-1]?.r
   const data=last?.parameters||last?.observed||{}
   const valid=last?.status==='VALID'
-  const ready=valid&&!edited&&!busy&&!draft.trim()
+  const ready=valid&&!busy&&!draft.trim()
   const dirty=!!draft.trim()
   const frozen=!!busy||!catalog
   const downloadable=useRef<Blob>()
@@ -75,10 +78,23 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   function connect(){warn('');api({op:'catalog'}).then(setCatalog).catch(()=>warn('未连接本地服务，请启动后重试。'))}
   useEffect(connect,[])
   useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight},[turns,busy])
+  async function reprice(current:Revision){
+    estimate(undefined)
+    const r=await api({op:'reprice',session,revision:turns.length,count:Number(count),demo,
+      version:current.version,sha256:current.sha256})
+    if(!r.editQuote||r.editQuote.version!==current.version||r.editQuote.sha256!==current.sha256||
+      r.editQuote.baseSha256!==project?.sha256||r.count!==Number(count)||r.demo!==demo)
+      throw Error('本次核价未通过版本或价格校验。请检查价格表后重试。')
+    estimate(r)
+  }
   async function act(op:string){
     if(busy)return
     setBusy(op);warn('')
     try{
+      if((op==='demo'||op==='quote')&&view&&view.version>0){
+        await reprice(view)
+        return
+      }
       if(op==='reset'){
         if(session)await api({op,session,revision:turns.length}).catch(()=>{})
         setTurns([]);setSession('');write('');attach(undefined);estimate(undefined);quantity('');setLive(false);agree(false);demoMode(false)
@@ -112,7 +128,12 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         if(sha!==r.sha256||r.quality.sha256!==sha||r.nativeDRC!=='NOT_RUN')throw Error('工程回读失败，请重新读取版本。')
         downloadable.current=new Blob([bytes],{type:'application/octet-stream'})
         setView(rev)
-        if(op!=='inspect'){estimate(undefined);quantity('');demoMode(false)}
+        if(op!=='inspect'||(view===undefined&&rev.version>0)){
+          estimate(undefined)
+          if(quote && /^[1-9][0-9]{0,3}$/.test(count)){
+            try{await reprice(rev)}catch{warn('工程已更新，核价未完成。请检查价格表后重新核价。')}
+          }
+        }
       }
       return r
     }catch{
@@ -135,7 +156,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:view?'S9.5':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:view?'S9.9-C1':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
     save('CostPilot_S9_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
@@ -148,7 +169,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.8 · 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.9 · C1 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -196,9 +217,9 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
             <p className="cp-warn">原生 DRC 未运行。导入后请重铺、全检，再保存并关闭双标签，重开复检。</p>
           </div>:<button disabled={!ready} className="cp-primary cp-wide" onClick={()=>act('generate')}>确认参数并生成工程 <Icon path="M4 12h16m-6-6 6 6-6 6"/></button>}
           <h3 className="cp-price">物料估算</h3>
-          {edited&&<p className="cp-warn">QUOTE_INCOMPLETE · 修改后的物料未纳入三档报价。</p>}
+          {edited&&!quote&&<p className="cp-warn">旧报价已失效。请按当前版本重新核价。</p>}
           <div className="cp-count"><input aria-label="套数" inputMode="numeric" value={count} disabled={!ready} onChange={e=>{quantity(e.target.value);estimate(undefined)}} placeholder="输入套数"/>套
-            <button className="cp-outline" disabled={!ready||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={()=>act(demo?'demo':'quote')}>查看三档</button></div>
+            <button className="cp-outline" disabled={!ready||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={()=>act(demo?'demo':'quote')}>{view?.version?'重新核价':'查看三档'}</button></div>
           {valid&&<label className="cp-check"><input type="checkbox" checked={demo} disabled={!ready} onChange={e=>{demoMode(e.target.checked);estimate(undefined)}}/>使用模拟单价演示（非真实报价）</label>}
           {quote?<Estimate q={quote}/>:<div className="cp-small">板框或装配不同，仅展示方案差异。</div>}
           </div>

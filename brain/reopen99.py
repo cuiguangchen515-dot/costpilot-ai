@@ -1,11 +1,12 @@
 """Read-only observation of a save/close/reopen cycle on the R4 copy."""
+from time import sleep
 from read_copy import cli, measure, need, NAME, reference
 from precision99 import folder_audit
 
 
 def run(exe, request=cli, pause=input):
     def observe(r,check,invoke,key,sessions,sid):
-        def tabs(label,expected):
+        def sample(label):
             r['stage']=label
             d=invoke('tabs99.js')
             need(d.get('state')!='PROJECT_CHANGED','PROJECT_CHANGED')
@@ -13,9 +14,24 @@ def run(exe, request=cli, pause=input):
                  type(d.get('pcbs')) is int and type(d.get('total')) is int and
                  0<=d['pcbs']<=d['total'],'TAB_API_UNAVAILABLE')
             need(d['total']>0,'KEEP_SCHEMATIC_OPEN')
-            need(d['present']==expected and d['pcbs']==int(expected),
-                 'ONE_PCB_REQUIRED' if expected else 'PCB_STILL_OPEN')
-            r[label]=True
+            return dict(trackedTabPresent=d['present'],pcbTabs=d['pcbs'])
+
+        def tabs(label,expected):
+            observations=r.setdefault('tabSamples',{}).setdefault(label,[])
+            for attempt in range(1 if expected else 5):
+                if attempt:
+                    sleep(0.65)
+                d=sample(label)
+                observations.append(d)
+                if expected:
+                    # The key now identifies the active (possibly new) tab.
+                    need(d['trackedTabPresent'] and d['pcbTabs']==1,'ONE_PCB_REQUIRED')
+                elif d['trackedTabPresent'] or d['pcbTabs']:
+                    continue
+                r[label]=True
+                return
+            r['closureDetail']='PREVIOUS_TAB_PRESENT' if d['trackedTabPresent'] else 'OTHER_PCB_PRESENT'
+            need(False,'PCB_STILL_OPEN')
 
         before=check('before')
         need(before['verdict']=='PASS','INITIAL_DRC_NOT_CLEAN')

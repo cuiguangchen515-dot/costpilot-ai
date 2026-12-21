@@ -59,7 +59,7 @@ export function Editor({view,disabled,request}:{view?:Revision,disabled:boolean,
         <p>{plan.before.label} · {plan.before.value} → {plan.after.value} {plan.after.unit}</p>
         <p>涉及 {plan.impact.nets.join('、')}，相邻器件 {plan.impact.neighbors.join('、')}</p>
         <p>核对 {plan.impact.tracks.length} 段走线、{plan.impact.vias.length} 个过孔，几何保持不变。</p>
-        <p className="cp-warn">原始目标可能不再满足。仅核对模板与焊盘匹配，未验证电气等效。应用后清除旧估算。</p>
+        <p className="cp-warn">原始目标可能不再满足。仅核对模板与焊盘匹配，未验证电气等效。已有报价将在应用后按当前物料重算。</p>
         <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>run('apply')}>确认应用修改</button>
       </div>}
       {history.length>0&&<ol>{history.map((x,i)=><li key={i}>{x.command}</li>)}</ol>}

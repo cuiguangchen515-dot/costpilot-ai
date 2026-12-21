@@ -1,0 +1,101 @@
+"""Exercise the workbench API locally and freeze a single RC edit for native inspection."""
+import base64
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+from http.server import ThreadingHTTPServer
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'brain'))
+for name in ('COSTPILOT_PRICE_BOOK','DEEPSEEK_API_KEY','COSTPILOT_ALLOW_LIVE'):
+    os.environ.pop(name,None)
+from serve_studio import Handler
+from studio import geometry
+from engineering import slot,core,triple
+from folder98 import need
+
+
+def run(out,port):
+    client=http.client.HTTPConnection('127.0.0.1',port,timeout=60)
+    for target in ['/','/studio.js','/studio.css']:
+        client.request('GET',target)
+        response=client.getresponse()
+        need(response.status==200 and response.read(),'STATIC')
+    context=dict(session='',revision=0)
+    def send(op,**kw):
+        client.request('POST','/api/studio',json.dumps(dict(context,op=op,**kw)),
+            {'Origin':f'http://127.0.0.1:{port}','X-CostPilot':'s9','Content-Type':'application/json'})
+        res=client.getresponse()
+        payload=json.loads(res.read())
+        need(res.status==200 and payload.get('release') is False,op)
+        if 'session' in payload:
+            for k in context:context[k]=payload[k]
+        return payload
+
+    def unpack(record):
+        blob=base64.b64decode(record['archive'],validate=True)
+        need(hashlib.sha256(blob).hexdigest()==record['sha256'] and record['nativeDRC']=='NOT_RUN','ARCHIVE')
+        return blob
+
+    text=json.loads((ROOT/'brain/demands.json').read_bytes())[1]['text']
+    request=send('ask',text=text,provider='mock',confirmed=False)
+    need(request['status']=='VALID','VALIDATE')
+    project=send('generate')
+    original=unpack(project)
+    price=send('demo',count=3)
+    need(price['status']=='ESTIMATED','BASE_COST')
+    baseline=send('inspect')
+    need(unpack(baseline)==original,'INITIAL_READBACK')
+    command='把 R1 改为 68 kΩ'
+    plan=send('preview',text=command,version=0)
+    need(plan['status']=='PREVIEW' and plan['plan']['impact']['nets']==['IN','OUT'],'PREVIEW')
+    changed=send('apply',version=0,ticket=plan['ticket'])
+    edited=unpack(changed)
+    need(changed['status']=='APPLIED' and changed['sha256']==plan['plan']['target'],'APPLY')
+    def reprice(record,demo):
+        return send('reprice',count=3,version=record['version'],sha256=record['sha256'],demo=demo)
+    costs=reprice(changed,True)
+    missing=reprice(changed,False)
+    need(costs['editQuote']['sha256']==changed['sha256'] and
+         [r['deltaCNY'] for r in costs['rows']]==['0.75']*3,'DELTA')
+    need(missing['status']=='QUOTE_INCOMPLETE' and
+         all(r['totalCNY'] is None and r['deltaCNY'] is None for r in missing['rows']),'NO_PRICE')
+    undone=send('undo',version=1)
+    need(unpack(undone)==original and all(r['deltaCNY']=='0.00' for r in reprice(undone,True)['rows']),'UNDO')
+    out.mkdir(parents=True,exist_ok=False)
+    for sub,record,blob in [('original',project,original),('native-input',changed,edited)]:
+        path=out/sub/record['file']
+        path.parent.mkdir()
+        path.write_bytes(blob)
+        doc=core.docs(path)
+        part=triple(slot(doc,'R1')[0])
+        need(part==plan['plan']['old' if sub=='original' else 'new'],'SCHEMATIC_PCB_BOM')
+    report=dict(mode='OFFLINE_HTTP_MOCK',release=False,request=text,command=command,
+                original=project['file'],edited=changed['file'],impact=plan['plan'],geometry=geometry(path),
+                baseline=price,editedQuote=costs,missingQuote=missing,
+                archiveUndo='MATCH',quoteUndo='MATCH',nativeDRC='NOT_RUN',
+                browser='NOT_RUN',optimizationEligible=False)
+    (out/'flow.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+    print('FLOW_MATCH RC R1 10k -> 68k, undo MATCH, nativeDRC=NOT_RUN release=false')
+
+
+if __name__=='__main__':
+    out=ROOT/'results'/'flow99'
+    if sys.argv[1:]==['native']:
+        from edit_review import native
+        data=json.loads((out/'flow.json').read_bytes())
+        path=out/'native-input'/data['edited']
+        need(path.resolve().parent==(out/'native-input').resolve() and
+             path.suffix=='.epro2' and not path.is_symlink() and
+             hashlib.sha256(path.read_bytes()).hexdigest()==data['impact']['target'],'TARGET')
+        native(path,out/'native-return')
+    elif not sys.argv[1:]:
+        with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            try:run(out,server.server_port)
+            finally:server.shutdown()
+    else:raise SystemExit('flow99.py [native]')

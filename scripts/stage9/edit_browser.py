@@ -36,7 +36,14 @@ def run(page,out,url):
         need(hashlib.sha256(path.read_bytes()).hexdigest()==active['sha256'],'file')
         need(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),'overflow')
         if depth:
-            need(button('查看三档').is_disabled() and 'quote' not in r,'quote invalidation')
+            if name=='RC':
+                quote=r['quote']
+                need(quote['editQuote']['sha256']==active['sha256'],'reprice binding')
+                need(quote['rows'][1]['deltaCNY']==('0.75' if depth==1 else '0.30'),'reprice amount')
+                need(quote['demo'] and not quote['comparison']['optimizationEligible'],'no ranking')
+                page.get_by_label('改件核价').screenshot(path=out/(tag+'-quote.png'))
+            else:
+                need('quote' not in r,'no stale prices')
         print(tag,active['file'],active['sha256'][:12],flush=True)
         return path.read_bytes()
     def preview(text):

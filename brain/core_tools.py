@@ -80,7 +80,7 @@ def validate(q):
         metrics=board['metrics']
     else:metrics={'layers':q['layers'],'modules':LABEL[n]}
     return result('VALID',parameters=q,metrics=metrics)
-def cost_tiers(q,prices=None):
+def cost_tiers(q,prices=None,*,_edits=None):
     if type(q)!=dict:return result('INVALID_SCHEMA',reason='OBJECT_REQUIRED')
     if type(q.get('id'))==str and q['id'] not in SIMPLE:
         return result('QUOTE_INCOMPLETE',reason='NO_COST_TIERS',rows=[])
@@ -105,7 +105,7 @@ def cost_tiers(q,prices=None):
         when=p.get('asOf')
         if when is not None and (not isinstance(when,str) or date.fromisoformat(when).isoformat()!=when):
             return result('INVALID_PRICE_BOOK')
-        payload=json.dumps(dict(id=q['id'],count=count,prices=p.get('prices',{}),rules=p.get('rules',{}),wire=p.get('wire',False)))
+        payload=json.dumps(dict(id=q['id'],count=count,prices=p.get('prices',{}),rules=p.get('rules',{}),wire=p.get('wire',False),edits=_edits))
         run=subprocess.run(['node',str(HERE/'quote.cjs')],input=payload.encode(),capture_output=True,timeout=15,env={k:v for k,v in os.environ.items() if k.upper() in ("PATH","SYSTEMROOT","TEMP","TMP","HOME")})
         if run.returncode:return result('INVALID_PRICE_BOOK')
         output=json.loads(run.stdout)
