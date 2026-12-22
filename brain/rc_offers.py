@@ -1,4 +1,4 @@
-"""S9.9 C2: inspect the two frozen RC designs and compare two documented offers.
+"""S9.9 C4: inspect frozen RC designs and compare two documented offers.
 Only local data. Never changes an EDA project or asserts functional equivalence.
 """
 import argparse
@@ -7,12 +7,17 @@ import hashlib
 import io
 import json
 import re
+import tempfile
+import shutil
+import zipfile
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 import engineering as eng
 
+C3A = 'cbe85b06026e87a52ad7e05b753837fd6d55d1858895cadad7b25d19a97e127c'
 DESIGNS = {
+    C3A:'c3a',
     'd32c81687cada6d7e9090372c9ec6d1da9b7696b964fb5345a5e91e7eacf8199':'original',
     '20d6209532dbbb8c59eb26c447241cb2cd43751e6fe90e37a8b09f947b7d9d30':'edited'
 }
@@ -32,6 +37,9 @@ def inspect(path):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     require(digest in DESIGNS, 'UNREVIEWED_ARCHIVE')
     doc = eng.core.docs(path)
+    if digest == C3A:
+        import rc_sheet
+        rc_sheet.audit(doc)
     board = eng.core.bridge.pcb_of(doc)
     require(set(eng.core.attrs(board)) == {'J1','J2','R1','C1'}, 'BOM_REFS')
     j1, j2, r, c = [eng.slot(doc, ref)[0] for ref in ('J1','J2','R1','C1')]
@@ -48,6 +56,8 @@ def inspect(path):
                 required_qty=str(3 * len(refs.split())), nominal=part['Nominal'], model=part['Value'],
                 design_supplier_id=part['Supplier'], channel=channel))
     return dict(sha256=digest, design=DESIGNS[digest], rows=items, connectorPadsMm=pads,
+        nativeChannels={ref:pair[0]['attrs']['Channel ID'] for ref,pair in eng.core.attrs(board).items()},
+        verifiedSavingsCNY=None, scope='MATERIALS_ONLY_EXCLUDES_SHIPPING_PCB_ASSEMBLY',
         unboundRefs=[ref for a in items if a['channel']=='A' and a['design_supplier_id']=='UNBOUND'
                      for ref in a['refs'].split()], idealHz=eng.metric(doc,'RC')['value'],
         targetHz=1060, nativeBinding='UNRESOLVED', priceValidity='UNVERIFIED',
@@ -144,18 +154,78 @@ def compare(report, blob, today, folder):
         bMinusACNY=format(totals['B']-totals['A'],'.4f'), verifiedSavingsCNY=None)
 
 
+def collect(report, ledger, today, output):
+    """Convert local filenames to digest-addressed evidence and run the strict comparison."""
+    require(report['sha256']==C3A, 'C3A_ONLY')
+    require(not ledger.is_symlink() and ledger.is_file() and ledger.stat().st_size<=65536,'CSV_SIZE')
+    raw=ledger.read_bytes()
+    source=ledger.parent/'proof'
+    reader=csv.DictReader(io.StringIO(raw.decode('utf-8-sig'),newline=''),strict=True)
+    require(reader.fieldnames==FIELDS,'CSV_HEADER')
+    rows=list(reader)
+    require(len(rows)==len(report['rows']),'ROW_COUNT')
+    missing=[]
+    for i,row in enumerate(rows,2):
+        require(set(row)==set(FIELDS),'CSV_SHAPE')
+        for key in INPUT:
+            if not (row[key] or '').strip():
+                missing.append([i,key])
+    if missing:
+        return dict(status='BLOCKED', reason='MISSING_FIELDS', missing=missing,
+                    release=False, verifiedSavingsCNY=None, optimizationEligible=False,allowPurchase=False)
+    require(source.is_dir() and not source.is_symlink() and
+            source.resolve().parent==ledger.parent.resolve(),'PROOF_FOLDER')
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        seen={}
+        for row in rows:
+            for field in ('mapping_evidence','evidence'):
+                name=row[field]
+                require(re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,75}\.(pdf|png|jpg|jpeg|webp)',name,re.I)
+                        and not Path(name).is_reserved(),'PROOF_NAME')
+                if name not in seen:
+                    path=source/name
+                    require(not path.is_symlink() and path.is_file() and path.resolve().parent==source.resolve()
+                            and 0<path.stat().st_size<=25_000_000,'PROOF_FILE')
+                    with path.open('rb') as handle:
+                        digest=hashlib.file_digest(handle,'sha256').hexdigest()
+                    if not (folder/digest).exists():
+                        shutil.copyfile(path,folder/digest)
+                    seen[name]=digest
+                row[field]=seen[name]
+        buf=io.StringIO(newline='')
+        writer=csv.DictWriter(buf,fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+        blob=buf.getvalue().encode('utf-8-sig')
+        result=compare(report,blob,today,folder)
+        result.update(inputSha256=hashlib.sha256(raw).hexdigest(),proofIndex=seen)
+        with zipfile.ZipFile(output,'x',compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('offers.csv',blob)
+            archive.writestr('review.json',json.dumps(result,ensure_ascii=False,indent=2))
+            for digest in sorted(set(seen.values())):
+                archive.write(folder/digest,'evidence/'+digest)
+        return result
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument('project',type=Path)
     opts = cli.add_mutually_exclusive_group()
     opts.add_argument('--template',type=Path)
     opts.add_argument('--compare',type=Path)
+    opts.add_argument('--collect',type=Path,help='C3A ledger using local proof filenames')
     args = cli.parse_args()
     try:
         result = inspect(args.project)
         if args.template:
             with args.template.open('xb') as out:
                 out.write(template(result))
+        if args.collect:
+            result=collect(result,args.collect,date.today(),args.collect.with_suffix('.review.zip'))
+            if result['status']=='BLOCKED':
+                print(json.dumps(result,ensure_ascii=False))
+                return 2
         if args.compare:
             with args.compare.open('rb') as f:
                 result = compare(result,f.read(65537),date.today(),args.compare.parent/'evidence')
