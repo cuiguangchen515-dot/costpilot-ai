@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-22",
+  "seller": "LCSC",
+  "channel": "A",
+  "currency": "CNY",
+  "tax": "UNKNOWN",
+  "review": "manual_readback",
+  "source": "Muse_return_C4.zip",
+  "sha256": "b34641a83e1b54006159d65b8969dcb88830d6e204662cc55a052acea6376d47",
+  "project": "cbe85b06026e87a52ad7e05b753837fd6d55d1858895cadad7b25d19a97e127c",
+  "proof": {
+    "A_R1.pdf": "b128f7bc8b6f9909ee6e3a9fe278e0371731db229d7b773046740d0fe6755bf1",
+    "A_C1.pdf": "befa18fe7ba23d63161f6741eded4e83485b2abcde8adb70ad6d6086c82e8136",
+    "A_J.pdf": "a016df81959696c1778e9c021bf6218a1f1b4fe48ecdfa2534783f994b85966b",
+    "mapJ.pdf": "31f625c225bdb4b28a114ac665d68c69b45dc9169bdf4dcaeb397dd17d7119b0"
+  },
+  "observations": [
+    {
+      "refs": "R1",
+      "mpn": "RC0603FR-0710KP",
+      "code": "C859094",
+      "stock": 1400,
+      "minimum": 100,
+      "multiple": 100,
+      "priceKind": "DISPLAY",
+      "tiers": [
+        [
+          100,
+          "0.0574"
+        ],
+        [
+          1000,
+          "0.0457"
+        ],
+        [
+          5000,
+          "0.0387"
+        ],
+        [
+          10000,
+          "0.0346"
+        ],
+        [
+          50000,
+          "0.0311"
+        ],
+        [
+          100000,
+          "0.0291"
+        ]
+      ],
+      "pdf": "A_R1.pdf",
+      "page": 3
+    },
+    {
+      "refs": "C1",
+      "mpn": "GRM188R72A153MAC4D",
+      "code": "C6261804",
+      "stock": 0,
+      "minimum": 1,
+      "multiple": 1,
+      "priceKind": "REFERENCE_ONLY",
+      "tiers": [
+        [
+          1,
+          "0.2536"
+        ],
+        [
+          200,
+          "0.1016"
+        ],
+        [
+          500,
+          "0.0982"
+        ],
+        [
+          1000,
+          "0.0961"
+        ]
+      ],
+      "pdf": "A_C1.pdf",
+      "page": 2
+    },
+    {
+      "refs": "J1 J2",
+      "mpn": "X6512WVS-02H-C60D48-E100R1",
+      "code": "C5242275",
+      "stock": 270,
+      "minimum": 10,
+      "multiple": 10,
+      "priceKind": "DISPLAY",
+      "tiers": [
+        [
+          10,
+          "0.3635"
+        ],
+        [
+          100,
+          "0.2910"
+        ],
+        [
+          300,
+          "0.2543"
+        ],
+        [
+          1000,
+          "0.2184"
+        ],
+        [
+          5000,
+          "0.1963"
+        ],
+        [
+          10000,
+          "0.1852"
+        ]
+      ],
+      "pdf": "A_J.pdf",
+      "page": 3
+    }
+  ],
+  "drawing": {
+    "pdf": "mapJ.pdf",
+    "page": 1,
+    "revision": "A1",
+    "type": "R1",
+    "pitchMm": 2.54,
+    "padLongMm": 3.17,
+    "padShortMm": 1.02,
+    "spanMm": 6.34
+  }
+}

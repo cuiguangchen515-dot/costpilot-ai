@@ -23,6 +23,25 @@ from engineering import slot,core,triple
 from folder98 import need
 
 
+def verify_baseline(path, generated):
+    """Permit only the native project name fields to change from the C3A reference."""
+    import rc_sheet
+    import rc_offers
+    frozen=ROOT/'refs99'/'CP99_C3A_RC.epro2'
+    need(hashlib.sha256(frozen.read_bytes()).hexdigest()==rc_offers.C3A,'RC_REFERENCE')
+    reference=core.docs(frozen)
+    rc_sheet.audit(reference)
+    for (kind,_),rows in reference.items():
+        if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
+            for _,meta in core.items(rows,'META'):
+                need(meta['title']==frozen.stem,'RC_TITLE')
+                meta['title']=path.stem
+    rc_sheet.stamp(reference,path.stem)
+    need(reference==generated,'RC_BASELINE_DRIFT')
+    return dict(referenceSha256=rc_offers.C3A, status='MATCH_AFTER_TITLE',
+                records=sum(map(len,reference.values())),nativeDRCInherited=False)
+
+
 def run(out,port,live=False):
     if out.exists():raise FileExistsError('Use a new output directory')
     if live:
@@ -83,13 +102,15 @@ def run(out,port,live=False):
         path.parent.mkdir()
         path.write_bytes(blob)
         doc=core.docs(path)
+        if sub=='original':
+            match=verify_baseline(path,doc)
         part=triple(slot(doc,'R1')[0])
         need(part==plan['plan']['old' if sub=='original' else 'new'],'SCHEMATIC_PCB_BOM')
     report=dict(mode='DEEPSEEK_HTTP' if live else 'OFFLINE_HTTP_MOCK',release=False,
                 provider=provider,model=request['model'],attempts=[a['code'] for a in request['attempts']],
                 parameters=request['parameters'],evidence=request.get('evidence',{}),request=text,command=command,
                 original=project['file'],edited=changed['file'],impact=plan['plan'],geometry=geometry(path),
-                originalSheet=project['geometry']['schematic'],
+                originalSheet=project['geometry']['schematic'],baselineReference=match,
                 baseline=price,editedQuote=costs,missingQuote=missing,
                 archiveUndo='MATCH',quoteUndo='MATCH',nativeDRC='NOT_RUN',
                 browser='NOT_RUN',optimizationEligible=False)

@@ -111,6 +111,10 @@ def compare(report, blob, today, folder):
     sellers, parts, totals, lines = {}, {}, {'A':Decimal(0),'B':Decimal(0)}, []
     evidence = {'A':set(), 'B':set()}
     mappings = set()
+    reviewed=None
+    if report.get('sha256')==C3A:
+        import rc_market
+        reviewed=rc_market.snapshot()
     for row in reader:
         require(set(row) == set(FIELDS) and all(v and v.strip()==v and v.isprintable()
                 for v in row.values()), 'MISSING_OR_INVALID_FIELDS')
@@ -131,6 +135,8 @@ def compare(report, blob, today, folder):
         require(sellers.setdefault(ch,row['seller'].casefold())==row['seller'].casefold(), 'MIXED_SELLERS')
         for field in ('evidence','mapping_evidence'):
             require(re.fullmatch(r'[0-9a-f]{64}',row[field]) and len(set(row[field]))>1,'EVIDENCE_HASH')
+        if reviewed:
+            rc_market.check_prior_evidence(row,reviewed)
         mappings.add(row['mapping_evidence'])
         evidence[ch].add(row['evidence'])
         unit, fee = money(row['unit_CNY']),money(row['extra_CNY'])
@@ -215,9 +221,17 @@ def main():
     opts.add_argument('--template',type=Path)
     opts.add_argument('--compare',type=Path)
     opts.add_argument('--collect',type=Path,help='C3A ledger using local proof filenames')
+    opts.add_argument('--screen',type=Path,help='proof folder of the archived C4 observation')
+    cli.add_argument('--boards',type=int,help='quantity for the observation only')
     args = cli.parse_args()
     try:
         result = inspect(args.project)
+        if args.screen:
+            import rc_market
+            result=rc_market.screen(result,args.screen,3 if args.boards is None else args.boards)
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            return 2
+        require(args.boards is None,'BOARDS_ONLY_FOR_SCREEN')
         if args.template:
             with args.template.open('xb') as out:
                 out.write(template(result))
