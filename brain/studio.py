@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C3')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-RC1')
         op=d.get('op')
         shapes={**SHAPES,'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:

@@ -1,17 +1,18 @@
 import type {Grade} from './Quality'
 import {useState} from 'react'
+import {Materials, type Readback} from './Materials'
 
 type Part={Nominal:string,Value:string,Supplier:string}
 type Metric={label:string,value:number,unit:string}
 type Change={ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
 export type Revision={quality:Grade,status:string,version:number,history:Change[],file:string,sha256:string,graph:{
-  schematic?:import('./RcSheet').Sheet
+  materials?:Readback,schematic?:import('./RcSheet').Sheet
   parts:Record<string,{supplier?:string,pins:Record<string,string>,nominal:string,channel:string}>,
   nets:Record<string,{tracks:string[],vias:string[],pins:string[]}>,
   metric?:Metric,options:Record<string,Part[]>}}
 type Preview={plan:Change,ticket:string}
-export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:Revision,disabled:boolean,
+export function Editor({view,disabled,request,targetHz,count}:{count?:string,targetHz?:number,view?:Revision,disabled:boolean,
   request:(op:string,data:object)=>Promise<any>}){
   const [ref,select]=useState('')
   const [text,write]=useState('')
@@ -47,6 +48,7 @@ export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:
       return <details key={num}><summary>{active}.{num} → {n||'未连接'} · {net.tracks.length} 段走线 · {net.vias.length} 个过孔</summary>
         <small>{net.pins.join(' / ')}<br/>走线 ID {net.tracks.join('、')||'无'}<br/>过孔 ID {net.vias.join('、')||'无'}</small></details>})}
     {g.metric&&<p>{g.metric.label} <strong>{g.metric.value} {g.metric.unit}</strong></p>}
+    {g.materials&&<Materials data={g.materials} count={count||''} file={view.file} digest={view.sha256}/>}
     {Object.keys(g.options).length?<div>
       <h3>修改参数</h3>
       <small>本地解析 · 选择候选型号或输入单条修改指令</small>

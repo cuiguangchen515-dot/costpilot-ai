@@ -88,7 +88,7 @@ def replay(folder,family):
         check(file==expected['file'],'FILE')
         seen[file]=raw
         # Reproduce the entire public record except variable timing.
-        row=dict(version='S9.9-C3',edit=expected,app='CostPilot-AI',release=False,mode='mock',
+        row=dict(version='S9.9-RC1',edit=expected,app='CostPilot-AI',release=False,mode='mock',
                  turns=[turn],project=project,nativeDRC='NOT_RUN')
         if n==0 and family=='RC':
             row['quote']=send('demo',count=3)

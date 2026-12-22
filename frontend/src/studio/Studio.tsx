@@ -158,7 +158,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:view?'S9.9-C3':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:view?'S9.9-RC1':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
     save('CostPilot_S9_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
@@ -171,7 +171,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.9 · C3 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.9 · RC1 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -215,7 +215,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           {last?.missing?.map(k=><div key={k} className="cp-warn">请确认 {catalog?.units[k]||k}</div>)}
           {project?<div className="cp-got">
             <p>{project.counts.parts} 器件 · {project.counts.pins} 焊盘 · {project.counts.nets} 网络 · {project.counts.vias} 过孔</p>
-            <Editor targetHz={data.id==='RC'?Number(data.hz):undefined} key={project.sha256} view={view} disabled={!!busy||dirty} request={edit}/>
+            <Editor count={count} targetHz={data.id==='RC'?Number(data.hz):undefined} key={project.sha256} view={view} disabled={!!busy||dirty} request={edit}/>
             <button className="cp-primary cp-wide" disabled={!!busy||dirty||!downloadable.current} onClick={()=>downloadable.current&&save(view?.file||project.file,downloadable.current)}>{edited?'下载修改工程 .epro2':'下载评审工程 .epro2'}</button>
             <p className="cp-warn">原生 DRC 未运行。导入后请重铺、全检，再保存并关闭双标签，重开复检。</p>
           </div>:<button disabled={!ready} className="cp-primary cp-wide" onClick={()=>act('generate')}>确认参数并生成工程 <Icon path="M4 12h16m-6-6 6 6-6 6"/></button>}

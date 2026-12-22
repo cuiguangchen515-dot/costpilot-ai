@@ -26,7 +26,10 @@ class Editor:
         snapshot = stack[-1]
         with tempfile.TemporaryDirectory() as folder:
             path = snapshot.write(folder)
-            graph = inspect(core.docs(path),self.family)
+            import materials99
+            doc=core.docs(path)
+            graph=inspect(doc,self.family)
+            graph['materials']=materials99.inspect(doc,self.family)
             report = quality.assess(path)
         return core.result(status,quality=report,version=version,history=list(plans),graph=graph,
                            file=snapshot.file,sha256=snapshot.digest,nativeDRC='NOT_RUN',

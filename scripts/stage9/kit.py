@@ -30,7 +30,9 @@ if __name__=='__main__':
         os.environ.pop(k,None)
     os.environ.pop('COSTPILOT_PRICE_BOOK',None)
     if cmd==['verify']:sys.exit(0)
-    if cmd[0]=='audit99':
+    if cmd==['closeout']:
+        execute('scripts/stage9/closeout.py')
+    elif cmd[0]=='audit99':
         execute('brain/native99.py',*cmd[1:])
     elif cmd[0]=='offers':
         execute('brain/rc_offers.py',*cmd[1:])
@@ -82,4 +84,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | closeout | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
