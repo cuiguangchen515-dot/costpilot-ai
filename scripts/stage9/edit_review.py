@@ -108,8 +108,41 @@ def replay(folder,family):
     return strict((folder/(final+'.json')).read_bytes())['edit']['file'],folder/(final+'.epro2')
 
 
-def native(project,folder):
-    # Compare actual records, including rules, IDs, symbols and traces. No whitelist for unexpected drift.
+def _active_layer_delta(src, doc, old, new):
+    """Explain a single PCB layer-selection difference. Never change either document."""
+    boards = [key for key in src if key[0] == 'PCB']
+    if len(boards) != 1 or src.keys() != doc.keys():
+        return None
+    key = boards[0]
+    def layer(rows):
+        selected = [(i, v) for t, i, v in rows if t == 'ACTIVE_LAYER']
+        if len(selected) != 1 or selected[0][0] != 'ACTIVE_LAYER':
+            return None
+        body = selected[0][1]
+        if type(body) is not dict or set(body) != {'layerId'}:
+            return None
+        n = body['layerId']
+        if type(n) is not int or n not in (1, 2):
+            return None
+        kind = {1:'TOP', 2:'BOTTOM'}[n]
+        expected = '["LAYER",%d]' % n
+        matches = [v for t, i, v in rows if t == 'LAYER' and i == expected]
+        if len(matches) != 1 or matches[0].get('layerType') != kind:
+            return None
+        return n
+    a, b = layer(src[key]), layer(doc[key])
+    if not a or not b or a == b:
+        return None
+    def selection(n):
+        return Counter([(*key, 'ACTIVE_LAYER', 'ACTIVE_LAYER', json.dumps({'layerId':n}))])
+    if old - new == selection(a) and new - old == selection(b):
+        return a, b
+    return None
+
+
+def native(project,folder,*,diagnose_view=False):
+    # Strict by default. Diagnostics still require an exact import and all native checks.
+    selection = None
     src=e.core.docs(project)
     pcb=e.core.bridge.pcb_of(src)
     def norm(d):
@@ -117,7 +150,11 @@ def native(project,folder):
                        for t,i,v in rows if t!='POURED')
     for name in ['before','after']:
         doc=e.core.docs(folder/(name+'.epro2'))
-        check(doc.keys()==src.keys() and norm(doc)==norm(src),'DESIGN_DRIFT_'+name)
+        old, new = norm(src), norm(doc)
+        if doc.keys()!=src.keys() or old!=new:
+            if diagnose_view and name=='after':
+                selection = _active_layer_delta(src,doc,old,new)
+            check(selection is not None,'DESIGN_DRIFT_'+name)
         board=e.core.bridge.pcb_of(doc)
         fills=e.items(board,'POURED')
         if name=='before':
@@ -159,7 +196,12 @@ def native(project,folder):
         path=folder/name
         with path.open('rb') as f:
             check(path.stat().st_size>1024 and f.read(5)==b'%PDF-','DRC_EVIDENCE')
-    print('NATIVE_RECORDS_MATCH_PENDING_MANUAL_DRC',len(refs),'components',len(pins),'pads release=false')
+    if selection:
+        print('VIEW_LAYER_CHANGED_ONLY_PENDING_MANUAL_DRC',
+              'ACTIVE_LAYER %d -> %d' % selection, len(refs), 'components', len(pins),
+              'pads strict=DESIGN_DRIFT_after release=false')
+    else:
+        print('NATIVE_RECORDS_MATCH_PENDING_MANUAL_DRC',len(refs),'components',len(pins),'pads release=false')
 
 
 if __name__=='__main__':

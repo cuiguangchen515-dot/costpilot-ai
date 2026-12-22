@@ -97,8 +97,9 @@ def run(out,port,live=False):
 
 
 if __name__=='__main__':
-    out=ROOT/'results'/('flow99-live' if LIVE or sys.argv[1:]==['native-live'] else 'flow99')
-    if sys.argv[1:] in (['native'],['native-live']):
+    diagnostic = sys.argv[1:]==['native-live-audit']
+    out=ROOT/'results'/('flow99-live' if LIVE or diagnostic or sys.argv[1:]==['native-live'] else 'flow99')
+    if diagnostic or sys.argv[1:] in (['native'],['native-live']):
         from edit_review import native
         data=json.loads((out/'flow.json').read_bytes())
         need(data['mode']==('DEEPSEEK_HTTP' if out.name=='flow99-live' else 'OFFLINE_HTTP_MOCK'),'MODE')
@@ -106,10 +107,10 @@ if __name__=='__main__':
         need(path.resolve().parent==(out/'native-input').resolve() and
              path.suffix=='.epro2' and not path.is_symlink() and
              hashlib.sha256(path.read_bytes()).hexdigest()==data['impact']['target'],'TARGET')
-        native(path,out/'native-return')
+        native(path,out/'native-return',diagnose_view=diagnostic)
     elif LIVE or not sys.argv[1:]:
         with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
             threading.Thread(target=server.serve_forever,daemon=True).start()
             try:run(out,server.server_port,LIVE)
             finally:server.shutdown()
-    else:raise SystemExit('flow99.py [native | native-live | --confirm-deepseek]')
+    else:raise SystemExit('flow99.py [native | native-live | native-live-audit | --confirm-deepseek]')
