@@ -16,7 +16,9 @@ from pathlib import Path
 import engineering as eng
 
 C3A = 'cbe85b06026e87a52ad7e05b753837fd6d55d1858895cadad7b25d19a97e127c'
+C5 = '6f2be707b1e1681534c6481fd70e0e92cdae8f9f40e2f2c90273929aa2ada4d0'
 DESIGNS = {
+    C5:'c5',
     C3A:'c3a',
     'd32c81687cada6d7e9090372c9ec6d1da9b7696b964fb5345a5e91e7eacf8199':'original',
     '20d6209532dbbb8c59eb26c447241cb2cd43751e6fe90e37a8b09f947b7d9d30':'edited'
@@ -37,7 +39,7 @@ def inspect(path):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     require(digest in DESIGNS, 'UNREVIEWED_ARCHIVE')
     doc = eng.core.docs(path)
-    if digest == C3A:
+    if digest in (C3A,C5):
         import rc_sheet
         rc_sheet.audit(doc)
     board = eng.core.bridge.pcb_of(doc)
@@ -55,6 +57,8 @@ def inspect(path):
             items.append(dict(sha256=digest, design=DESIGNS[digest], qty_boards='3', refs=refs,
                 required_qty=str(3 * len(refs.split())), nominal=part['Nominal'], model=part['Value'],
                 design_supplier_id=part['Supplier'], channel=channel))
+    if digest==C5:
+        require(eng.triple(c)==eng.c5_part(),'C5_CAPACITOR')
     return dict(sha256=digest, design=DESIGNS[digest], rows=items, connectorPadsMm=pads,
         nativeChannels={ref:pair[0]['attrs']['Channel ID'] for ref,pair in eng.core.attrs(board).items()},
         verifiedSavingsCNY=None, scope='MATERIALS_ONLY_EXCLUDES_SHIPPING_PCB_ASSEMBLY',
@@ -112,7 +116,7 @@ def compare(report, blob, today, folder):
     evidence = {'A':set(), 'B':set()}
     mappings = set()
     reviewed=None
-    if report.get('sha256')==C3A:
+    if report.get('sha256') in (C3A,C5):
         import rc_market
         reviewed=rc_market.snapshot()
     for row in reader:
@@ -162,7 +166,7 @@ def compare(report, blob, today, folder):
 
 def collect(report, ledger, today, output):
     """Convert local filenames to digest-addressed evidence and run the strict comparison."""
-    require(report['sha256']==C3A, 'C3A_ONLY')
+    require(report['sha256'] in (C3A,C5), 'FROZEN_RC_ONLY')
     require(not ledger.is_symlink() and ledger.is_file() and ledger.stat().st_size<=65536,'CSV_SIZE')
     raw=ledger.read_bytes()
     source=ledger.parent/'proof'
@@ -220,7 +224,7 @@ def main():
     opts = cli.add_mutually_exclusive_group()
     opts.add_argument('--template',type=Path)
     opts.add_argument('--compare',type=Path)
-    opts.add_argument('--collect',type=Path,help='C3A ledger using local proof filenames')
+    opts.add_argument('--collect',type=Path,help='C3A or C5 ledger using local proof filenames')
     opts.add_argument('--screen',type=Path,help='proof folder of the archived C4 observation')
     cli.add_argument('--boards',type=int,help='quantity for the observation only')
     args = cli.parse_args()

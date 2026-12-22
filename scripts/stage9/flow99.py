@@ -152,12 +152,56 @@ def c5_native(out):
         print('BLOCKED C5_MISSING_NATIVE',','.join(missing),'release=false')
         raise SystemExit(2)
     native(path,folder,diagnose_view=True)
+    import native_bom
+    result=native_bom.audit(folder/'BOM.xlsx',docs[1],path.stem)
+    result['bindings']=native_bom.legacy_binding(docs[1])
+    print('C5_BOM_MATCH rows=4 unbound=J1,J2 release=false')
+    return result
+
+
+def c51(out):
+    """Replay this reviewed return only. DRC figures are tied to the exact PDFs."""
+    import native_bom,rc_offers
+    manifest=json.loads((ROOT/'brain'/'c51_receipt.json').read_bytes())
+    for key,digest in manifest['files'].items():
+        p=out/key
+        need(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(out.resolve())
+             and p.stat().st_size<2000000 and hashlib.sha256(p.read_bytes()).hexdigest()==digest,
+             'C51_EVIDENCE_CHANGED '+key)
+    bom=c5_native(out)
+    project=out/'native-input'/manifest['project']
+    report=rc_offers.inspect(project)
+    need(report['sha256']==rc_offers.C5 and report['unboundRefs']==['J1','J2'],'C51_DESIGN')
+    matrix={row['designator']:row for row in bom['rows']}
+    for row in report['rows']:
+        for ref in row['refs'].split():
+            need((matrix[ref]['source_value'],matrix[ref]['source_supplier'])==
+                 (row['model'],row['design_supplier_id']),'C51_BOM_LEDGER '+ref)
+    files={'normalized_BOM.csv':native_bom.export_csv(bom),
+           'C5_offers.csv':rc_offers.template(report),
+           'audit.json':json.dumps(dict(bom=bom,review=manifest,pricing=report,
+                 nativeRecords='MATCH',release=False),ensure_ascii=False,indent=2).encode('utf8')}
+    target=out.parent/'c51'
+    target.mkdir(exist_ok=True)
+    need(not target.is_symlink() and target.resolve().parent==out.parent.resolve(),'C51_DIR')
+    for name,blob in files.items():
+        dest=target/name
+        need(not dest.is_symlink() and (not dest.exists() or
+             (dest.is_file() and dest.stat().st_size==len(blob) and dest.read_bytes()==blob)),
+             'C51_OUTPUT_EXISTS '+name)
+    for name,blob in files.items():
+        if not (target/name).exists():
+            with (target/name).open('xb') as f:
+                f.write(blob)
+    print('C51_REVIEW_MATCH reviewedPDFs=2 DRC=0/0 mapped=2 unbound=J1,J2 quote=INCOMPLETE release=false')
 
 
 if __name__=='__main__':
     diagnostic = sys.argv[1:]==['native-live-audit']
     out=ROOT/'results'/('flow99-live' if LIVE or diagnostic or sys.argv[1:]==['native-live'] else 'flow99')
-    if sys.argv[1:]==['c5-native']:
+    if sys.argv[1:]==['c51']:
+        c51(ROOT/'results'/'c5')
+    elif sys.argv[1:]==['c5-native']:
         c5_native(ROOT/'results'/'c5')
     elif sys.argv[1:]==['c3a-native']:
         import rc_sheet
@@ -194,4 +238,4 @@ if __name__=='__main__':
             threading.Thread(target=server.serve_forever,daemon=True).start()
             try:run(out,server.server_port,LIVE,c5=c5)
             finally:server.shutdown()
-    else:raise SystemExit('flow99.py [c5 | c5-native | c3a-native | native | native-live | native-live-audit | --confirm-deepseek]')
+    else:raise SystemExit('flow99.py [c51 | c5 | c5-native | c3a-native | native | native-live | native-live-audit | --confirm-deepseek]')

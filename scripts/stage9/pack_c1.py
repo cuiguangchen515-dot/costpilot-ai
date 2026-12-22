@@ -1,11 +1,11 @@
-"""Create the offline C5 test kit from tracked files and the compiled UI."""
+"""Create the offline C5.1 test kit from tracked files and the compiled UI."""
 from pathlib import Path
 import hashlib,subprocess,sys,zipfile
 ROOT=Path(__file__).resolve().parents[2]
 
 
 def build(dest):
-    stage='C5'
+    stage='C51'
     if dest.exists():raise FileExistsError(dest)
     raw=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT)
     files={}
