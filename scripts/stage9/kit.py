@@ -32,6 +32,8 @@ if __name__=='__main__':
     if cmd==['verify']:sys.exit(0)
     if cmd[0]=='audit99':
         execute('brain/native99.py',*cmd[1:])
+    elif cmd[0]=='offers':
+        execute('brain/rc_offers.py',*cmd[1:])
     elif cmd==['offline']:
         execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
         print('OFFLINE_TESTS_OK release=false')
@@ -76,4 +78,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

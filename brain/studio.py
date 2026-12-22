@@ -63,7 +63,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C1')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C2')
         op=d.get('op')
         shapes={**SHAPES,'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
@@ -133,7 +133,7 @@ class Studio:
             try:
                 if op=='quote':book=prices()
             except (ValueError,OSError):return fail('INVALID_PRICE_BOOK')
-            return dict(core.cost_tiers(dict(q,count=n),book),revision=rev,count=n,sourceOfCount='user',demo=(op=='demo'))
+            return dict(core.cost_tiers(dict(q,count=n),book,_demo=(op=='demo')),revision=rev,count=n,sourceOfCount='user',demo=(op=='demo'))
         if s['issued']:return fail('ALREADY_GENERATED')
         s['issued']=True
         with tempfile.TemporaryDirectory() as directory:

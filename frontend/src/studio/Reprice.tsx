@@ -2,10 +2,10 @@ type Component = {Supplier:string, Nominal:string, Value:string}
 type Line = {refs:string[],supplier:string,mpn:string,required:number,buy:number|null,channel:string,amountCNY:string|null}
 type Metric = {label:string,value:number,unit:string}
 export type Repriced = {
-  editQuote:{version:number,sha256:string,baseSha256:string,
+  editQuote:{targetHz?:number,offsetPercent?:number,version:number,sha256:string,baseSha256:string,
     changes:{ref:string,old:Component,next:Component}[],originalMetric:Metric,currentMetric:Metric}
   demo:boolean, count:number, priceSource:string, priceAsOf:string
-  rows:{tier:string,width:number,height:number,previousCNY:string|null,totalCNY:string|null,
+  rows:{unboundRefs?:string[],tier:string,width:number,height:number,previousCNY:string|null,totalCNY:string|null,
     deltaCNY:string|null,lines:Line[],beforeLines:Line[],block:string[],sameBoard:{aCNY:string|null,bCNY:string|null,differenceCNY:string|null}}[]
 }
 const names:Record<string,string>={direct:'精简',standard:'均衡',guard:'增强'}
@@ -14,11 +14,14 @@ const signed=(v:string|null)=>v===null?'—':(Number(v)>0?'+':'')+v
 
 export function Reprice({value:q}:{value:Repriced}){
   const {version,changes,originalMetric:before,currentMetric:after}=q.editQuote
-  const channel=q.rows.find(r=>r.tier==='standard')?.sameBoard
+  const standard=q.rows.find(r=>r.tier==='standard')
+  const channel=standard?.sameBoard
   return <section className="cp-reprice" aria-label="改件核价" aria-live="polite">
     <div className="rp-heading"><strong>原始工程 → 版本 {version}</strong><span>{q.count} 套 · 元</span></div>
     {q.demo&&<p className="rp-demo">模拟单价 · 仅用于演示</p>}
     <div className="rp-metric">{before.label}<strong>{before.value} → {after.value} {after.unit}</strong></div>
+    {q.editQuote.targetHz!==undefined&&<p className="rp-demo">需求 {q.editQuote.targetHz} Hz · 当前偏差 {q.editQuote.offsetPercent}%。未验证功能等效。</p>}
+    {standard?.unboundRefs?.length ? <p className="rp-demo">均衡版待绑定料号 · {standard.unboundRefs.join('、')}。{q.demo?'模拟金额含占位单价。':'材料总额与渠道差额暂缺。'}</p>:null}
     {changes.length===0?<p>物料已恢复至初始配置。</p>:changes.map(c=>
       <div className="rp-change" key={c.ref}><b>{c.ref}</b>
         <span>{c.old.Nominal} → {c.next.Nominal}<small>{c.old.Supplier} → {c.next.Supplier}</small></span></div>)}

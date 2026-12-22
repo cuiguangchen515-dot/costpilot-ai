@@ -1,7 +1,9 @@
 // Read-only review sheet. Reuse the production board and price components.
 const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const flow = JSON.parse(fs.readFileSync(path.join(root,'results/flow99/flow.json'),'utf8'));
+const folder=process.argv[2]?path.resolve(process.argv[2]):path.join(root,'results/flow99');
+const flow = JSON.parse(fs.readFileSync(path.join(folder,'flow.json'),'utf8'));
+if(flow.mode!=='OFFLINE_HTTP_MOCK'||flow.editedQuote?.editQuote?.targetHz!==1060) throw Error('Use C2 offline RC flow');
 const React = require('react'), {renderToStaticMarkup} = require('react-dom/server');
 const out = require('esbuild').buildSync({absWorkingDir:__dirname,write:false,platform:'node',bundle:true,
   format:'cjs',packages:'external',jsx:'automatic',stdin:{resolveDir:__dirname,contents:
@@ -15,7 +17,7 @@ fs.rmdirSync(temp);
 const h=React.createElement;
 const main=renderToStaticMarkup(h('div',{className:'cp'},
   h('main',{className:'sheet'},
-    h('header',null,h('b',null,'CostPilot AI   /   S9.9 C1'),h('span',null,'离线流程复核 · release=false')),
+    h('header',null,h('b',null,'CostPilot AI   /   S9.9 C2'),h('span',null,'离线流程复核 · release=false')),
     h('div',{className:'split'},
       h('section',null,h('div',{className:'tag'},'RC 低通滤波器   /   27 × 16 mm'),
         h('h1',null,flow.command),
@@ -34,4 +36,4 @@ const page='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta 
 .sheet .cp-board{margin:20px 0}.sheet .cp-board select{pointer-events:none}.sheet .cp-diagram{max-height:300px}.sheet .cp-reprice small{font-size:12px}
 @media(max-width:760px){.split{display:block}.split>aside{margin-top:12px;width:auto}.cp .sheet{padding:12px}.split>section,.split>aside{padding:16px}}
 </style></head><body>`+main+'</body></html>';
-fs.writeFileSync(path.join(root,'results/flow99/CostPilot_RC_C1.html'),page);
+fs.writeFileSync(path.join(folder,'CostPilot_RC_C2.html'),page);

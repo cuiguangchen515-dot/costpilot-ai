@@ -72,6 +72,25 @@ class RepriceFlow(unittest.TestCase):
         self.assertEqual(restored['editQuote']['changes'],[])
         self.assertEqual([r['totalCNY'] for r in restored['rows']],[r['totalCNY'] for r in before['rows']])
 
+    def test_placeholder_prices_only_in_demo(self):
+        self.start()
+        mock=self.send('demo',count=3)
+        fake={i['supplier']:['0.01','0.02'] for r in mock['rows'] for i in r['items']}
+        fake['C23231']=['0.02','0.03']
+        with patch('studio.prices',return_value=dict(prices=fake,source='模拟单价')):
+            q=self.send('quote',count=3)
+            self.assertEqual(q['status'],'QUOTE_INCOMPLETE')
+            self.assertIsNone(q['rows'][1]['totalCNY'])
+            self.apply()
+            q=self.recalc(demo=False)
+            row=q['rows'][1]
+            self.assertEqual(row['unboundRefs'],['J1','J2'])
+            for key in ('previousCNY','totalCNY','deltaCNY'):self.assertIsNone(row[key])
+            for key in ('aCNY','bCNY','differenceCNY'):self.assertIsNone(row['sameBoard'][key])
+            self.assertEqual(q['editQuote']['targetHz'],1060)
+            self.assertEqual(q['editQuote']['offsetPercent'],-85.28)
+            self.assertEqual(self.recalc()['rows'][1]['totalCNY'],'12.75')
+
     def test_missing_and_stale(self):
         self.start()
         self.apply()

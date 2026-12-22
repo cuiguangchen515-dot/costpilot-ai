@@ -10,7 +10,7 @@ export type Revision={quality:Grade,status:string,version:number,history:Change[
   nets:Record<string,{tracks:string[],vias:string[],pins:string[]}>,
   metric?:Metric,options:Record<string,Part[]>}}
 type Preview={plan:Change,ticket:string}
-export function Editor({view,disabled,request}:{view?:Revision,disabled:boolean,
+export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:Revision,disabled:boolean,
   request:(op:string,data:object)=>Promise<any>}){
   const [ref,select]=useState('')
   const [text,write]=useState('')
@@ -57,6 +57,8 @@ export function Editor({view,disabled,request}:{view?:Revision,disabled:boolean,
         <b>{plan.ref} · {plan.old.Nominal} → {plan.new.Nominal}</b>
         <p>{plan.old.Value} → {plan.new.Value}</p><p>{plan.old.Supplier} → {plan.new.Supplier}</p>
         <p>{plan.before.label} · {plan.before.value} → {plan.after.value} {plan.after.unit}</p>
+        {targetHz!==undefined&&targetHz>0&&plan.after.unit==='Hz'&&<p className="cp-warn">
+          需求 {targetHz} Hz · 修改后相对目标偏差 {((plan.after.value/targetHz-1)*100).toFixed(2)}%。未验证等效，不能据此认定降本。</p>}
         <p>涉及 {plan.impact.nets.join('、')}，相邻器件 {plan.impact.neighbors.join('、')}</p>
         <p>核对 {plan.impact.tracks.length} 段走线、{plan.impact.vias.length} 个过孔，几何保持不变。</p>
         <p className="cp-warn">原始目标可能不再满足。仅核对模板与焊盘匹配，未验证电气等效。已有报价将在应用后按当前物料重算。</p>

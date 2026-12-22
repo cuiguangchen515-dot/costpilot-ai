@@ -55,11 +55,15 @@ def estimate(q, editor, count, demo, book):
             # Explicit test fixtures, not market data. Baseline remains 1 / 2 CNY.
             synthetic[e['next']['Supplier']] = ['1.25','1.50'] if e['ref']=='R1' else ['0.85','0.95']
         book = dict(prices=synthetic,source='演示单价，原件 1 / 2 元，替换 R1 1.25 / 1.50 元，替换 C1 0.85 / 0.95 元')
-    result = core.cost_tiers(query,book,_edits=meta['changes'])
+    result = core.cost_tiers(query,book,_edits=meta['changes'],_demo=demo)
     if not result.get('rows'):
         return result
     if any('deltaCNY' not in r for r in result['rows']):
         return core.result('BLOCKED',reason='MISSING_DELTA')
+    if editor.family=='RC':
+        target=q['hz']
+        meta['targetHz']=target
+        meta['offsetPercent']=round(100*(meta['currentMetric']['value']/target-1),2)
     result.update(editQuote=meta, count=count, demo=demo, sourceOfCount='user',
         scope='当前版本相对原始工程的物料估算。改值会改变电气性能。未含制板、装配及运费，禁止据此下单。')
     result['comparison'].update(functionEquivalence='UNVERIFIED',optimizationEligible=False,

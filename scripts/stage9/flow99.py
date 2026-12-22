@@ -11,16 +11,24 @@ from http.server import ThreadingHTTPServer
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'brain'))
-for name in ('COSTPILOT_PRICE_BOOK','DEEPSEEK_API_KEY','COSTPILOT_ALLOW_LIVE'):
-    os.environ.pop(name,None)
+LIVE=(__name__=='__main__' and sys.argv[1:]==['--confirm-deepseek'])
+if __name__=='__main__':
+    os.environ.pop('COSTPILOT_PRICE_BOOK',None)
+    if not LIVE:
+        for name in ('DEEPSEEK_API_KEY','COSTPILOT_ALLOW_LIVE'):
+            os.environ.pop(name,None)
 from serve_studio import Handler
 from studio import geometry
 from engineering import slot,core,triple
 from folder98 import need
 
 
-def run(out,port):
-    client=http.client.HTTPConnection('127.0.0.1',port,timeout=60)
+def run(out,port,live=False):
+    if out.exists():raise FileExistsError('Use a new output directory')
+    if live:
+        from studio import enabled
+        need(enabled(),'LIVE_DISABLED')
+    client=http.client.HTTPConnection('127.0.0.1',port,timeout=125)
     for target in ['/','/studio.js','/studio.css']:
         client.request('GET',target)
         response=client.getresponse()
@@ -42,8 +50,10 @@ def run(out,port):
         return blob
 
     text=json.loads((ROOT/'brain/demands.json').read_bytes())[1]['text']
-    request=send('ask',text=text,provider='mock',confirmed=False)
-    need(request['status']=='VALID','VALIDATE')
+    provider='deepseek' if live else 'mock'
+    request=send('ask',text=text,provider=provider,confirmed=live)
+    need(request['status']=='VALID' and request.get('provider')==provider and
+         request['parameters']==dict(id='RC',hz=1060,width=27,height=16),'VALIDATE_RC')
     project=send('generate')
     original=unpack(project)
     price=send('demo',count=3)
@@ -66,6 +76,7 @@ def run(out,port):
          all(r['totalCNY'] is None and r['deltaCNY'] is None for r in missing['rows']),'NO_PRICE')
     undone=send('undo',version=1)
     need(unpack(undone)==original and all(r['deltaCNY']=='0.00' for r in reprice(undone,True)['rows']),'UNDO')
+    client.close()
     out.mkdir(parents=True,exist_ok=False)
     for sub,record,blob in [('original',project,original),('native-input',changed,edited)]:
         path=out/sub/record['file']
@@ -74,28 +85,31 @@ def run(out,port):
         doc=core.docs(path)
         part=triple(slot(doc,'R1')[0])
         need(part==plan['plan']['old' if sub=='original' else 'new'],'SCHEMATIC_PCB_BOM')
-    report=dict(mode='OFFLINE_HTTP_MOCK',release=False,request=text,command=command,
+    report=dict(mode='DEEPSEEK_HTTP' if live else 'OFFLINE_HTTP_MOCK',release=False,
+                provider=provider,model=request['model'],attempts=[a['code'] for a in request['attempts']],
+                parameters=request['parameters'],evidence=request.get('evidence',{}),request=text,command=command,
                 original=project['file'],edited=changed['file'],impact=plan['plan'],geometry=geometry(path),
                 baseline=price,editedQuote=costs,missingQuote=missing,
                 archiveUndo='MATCH',quoteUndo='MATCH',nativeDRC='NOT_RUN',
                 browser='NOT_RUN',optimizationEligible=False)
     (out/'flow.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-    print('FLOW_MATCH RC R1 10k -> 68k, undo MATCH, nativeDRC=NOT_RUN release=false')
+    print(provider,'FLOW_MATCH RC R1 10k -> 68k, undo MATCH, nativeDRC=NOT_RUN release=false')
 
 
 if __name__=='__main__':
-    out=ROOT/'results'/'flow99'
-    if sys.argv[1:]==['native']:
+    out=ROOT/'results'/('flow99-live' if LIVE or sys.argv[1:]==['native-live'] else 'flow99')
+    if sys.argv[1:] in (['native'],['native-live']):
         from edit_review import native
         data=json.loads((out/'flow.json').read_bytes())
+        need(data['mode']==('DEEPSEEK_HTTP' if out.name=='flow99-live' else 'OFFLINE_HTTP_MOCK'),'MODE')
         path=out/'native-input'/data['edited']
         need(path.resolve().parent==(out/'native-input').resolve() and
              path.suffix=='.epro2' and not path.is_symlink() and
              hashlib.sha256(path.read_bytes()).hexdigest()==data['impact']['target'],'TARGET')
         native(path,out/'native-return')
-    elif not sys.argv[1:]:
+    elif LIVE or not sys.argv[1:]:
         with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
             threading.Thread(target=server.serve_forever,daemon=True).start()
-            try:run(out,server.server_port)
+            try:run(out,server.server_port,LIVE)
             finally:server.shutdown()
-    else:raise SystemExit('flow99.py [native]')
+    else:raise SystemExit('flow99.py [native | native-live | --confirm-deepseek]')
