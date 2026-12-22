@@ -1,4 +1,4 @@
-"""C3 single-sheet layout for the locked RC family. No board or BOM edits."""
+"""C3 single-sheet layout for the locked RC family. Only calibrated channel metadata changes on the board."""
 from collections import Counter, defaultdict
 from copy import deepcopy
 import math
@@ -65,6 +65,37 @@ def stamp(doc,title,*,verify=False):
     put(text['ie52'],'value',caption(doc))
 
 
+# Observed on CP99_C3_RC in Pro web V4.1.128 (schematic.enet).
+# This is a calibration for one locked page, not a general numbering rule.
+# Page instance, designator, stable Unique ID, template channel, native channel.
+CHANNELS = (
+    ('ie53','J1','51bfc0e5166a1c40','$1ie10','$1ie2'),
+    ('ie63','R1','353b166cc2dee846','$1ie11','$1ie3'),
+    ('ie73','C1','b4693cfd16d534cd','$1ie12','$1ie4'),
+    ('ie83','J2','1fb9863844ab5169','$1ie13','$1ie5'),
+)
+
+
+def channels(doc, *, bind=False):
+    sheet=c.page(doc)
+    instances=items(sheet,'COMPONENT')
+    check([i for i,_ in instances]==['ie0']+[row[0] for row in CHANNELS]
+          and instances[0][1]['partId'].startswith('default'),'C3_CHANNEL_ORDER')
+    board=c.attrs(c.bridge.pcb_of(doc))
+    check(set(board)==set(POSE),'C3_CHANNEL_REFS')
+    pending=[]
+    for key,ref,uid,old,new in CHANNELS:
+        fields=c.children(sheet,key)
+        attrs=board[ref][0]['attrs']
+        check(fields.get('Designator')==ref and fields.get('Unique ID')==uid
+              and attrs.get('Unique ID')==uid,'C3_CHANNEL_OWNER '+ref)
+        check(attrs.get('Channel ID')==(old if bind else new),'C3_CHANNEL_ID '+ref)
+        pending.append((attrs,new))
+    if bind:
+        for attrs,new in pending:
+            attrs['Channel ID']=new
+
+
 def layout(doc,title):
     from engineering import slot
     sheet=c.page(doc)
@@ -121,6 +152,7 @@ def layout(doc,title):
     text['ie52'].update(fontSize=10,x=90,y=138)
     stamp(doc,title)
     check(c.bridge.pcb_of(doc)==original,'C3_PCB_DRIFT')
+    channels(doc,bind=True)
     return audit(doc)
 
 
@@ -135,6 +167,7 @@ def audit(doc):
               for (kind,_),rows in doc.items() if kind in ('BOARD','SCH','PCB')),'C3_TITLE')
     pins={}
     check(len(items(s,'COMPONENT'))==5,'C3_SYMBOL_COUNT')
+    channels(doc)
     for i,part in items(s,'COMPONENT'):
         if part['partId'].startswith('default'):
             continue

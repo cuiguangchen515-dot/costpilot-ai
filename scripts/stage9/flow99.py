@@ -100,12 +100,12 @@ def run(out,port,live=False):
 if __name__=='__main__':
     diagnostic = sys.argv[1:]==['native-live-audit']
     out=ROOT/'results'/('flow99-live' if LIVE or diagnostic or sys.argv[1:]==['native-live'] else 'flow99')
-    if sys.argv[1:]==['c3-native']:
+    if sys.argv[1:]==['c3a-native']:
         import rc_sheet
         from edit_review import native,contents
         from tempfile import TemporaryDirectory
-        out=ROOT/'results'/'c3'
-        path=out/'CP99_C3_RC.epro2'
+        out=ROOT/'results'/'c3a'
+        path=out/'CP99_C3A_RC.epro2'
         need(path.is_file() and not path.is_symlink() and path.stat().st_size<500000,'C3_INPUT')
         with TemporaryDirectory() as tmp:
             fresh=Path(tmp)/path.name
@@ -116,7 +116,7 @@ if __name__=='__main__':
         inputs=('before.epro2','after.epro2','schematic.enet','pcb.enet','drc1.pdf','drc2.pdf')
         missing=[n for n in inputs if not (folder/n).is_file() or (folder/n).is_symlink()]
         if missing:
-            print('BLOCKED C3_MISSING_NATIVE',','.join(missing),'release=false')
+            print('BLOCKED C3A_MISSING_NATIVE',','.join(missing),'release=false')
             raise SystemExit(2)
         native(path,folder,diagnose_view=True)
     elif diagnostic or sys.argv[1:] in (['native'],['native-live']):
@@ -133,4 +133,4 @@ if __name__=='__main__':
             threading.Thread(target=server.serve_forever,daemon=True).start()
             try:run(out,server.server_port,LIVE)
             finally:server.shutdown()
-    else:raise SystemExit('flow99.py [c3-native | native | native-live | native-live-audit | --confirm-deepseek]')
+    else:raise SystemExit('flow99.py [c3a-native | native | native-live | native-live-audit | --confirm-deepseek]')

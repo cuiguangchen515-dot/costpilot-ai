@@ -37,11 +37,35 @@ class ReadableRC(unittest.TestCase):
     def test_board_copy(self):
         original=core.docs(core.HERE/'templates/CP73_RC_NATIVE.epro2')
         self.assertEqual(self.doc.keys(),original.keys())
+        board=core.attrs(core.bridge.pcb_of(original))
+        for ref,channel in {'J1':'$1ie2','R1':'$1ie3','C1':'$1ie4','J2':'$1ie5'}.items():
+            board[ref][0]['attrs']['Channel ID']=channel
         for k in original:
             if k[0]=='PCB':
                 e.one(v for _,v in core.items(original[k],'META'))['title']=self.path.stem
             if k[0] in ('PCB','FOOTPRINT'):
                 self.assertEqual(self.doc[k],original[k])
+
+    def test_stale_template_channels(self):
+        board=core.attrs(core.bridge.pcb_of(self.doc))
+        for ref,ch in zip(('J1','R1','C1','J2'),('$1ie10','$1ie11','$1ie12','$1ie13')):
+            board[ref][0]['attrs']['Channel ID']=ch
+        with self.assertRaisesRegex(ValueError,'C3_CHANNEL_ID J1'):rc.audit(self.doc)
+
+    def test_swapped_channels(self):
+        board=core.attrs(core.bridge.pcb_of(self.doc))
+        a,b=(board[key][0]['attrs'] for key in ('C1','J2'))
+        a['Channel ID'],b['Channel ID']=b['Channel ID'],a['Channel ID']
+        with self.assertRaisesRegex(ValueError,'C3_CHANNEL_ID C1'):rc.audit(self.doc)
+
+    def test_wrong_owner(self):
+        core.attrs(core.bridge.pcb_of(self.doc))['R1'][0]['attrs']['Unique ID']='mismatch'
+        with self.assertRaisesRegex(ValueError,'C3_CHANNEL_OWNER R1'):rc.audit(self.doc)
+
+    def test_instance_order(self):
+        a,b=[j for j,(t,k,_) in enumerate(self.sheet) if t=='COMPONENT' and k in ('ie63','ie73')]
+        self.sheet[a],self.sheet[b]=self.sheet[b],self.sheet[a]
+        with self.assertRaisesRegex(ValueError,'C3_CHANNEL_ORDER'):rc.audit(self.doc)
 
     def test_frame_edit_undo(self):
         self.assertNotIn('CP72_RC',str(self.doc))

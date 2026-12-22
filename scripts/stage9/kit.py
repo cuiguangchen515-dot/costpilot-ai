@@ -37,8 +37,8 @@ if __name__=='__main__':
     elif cmd==['offline']:
         execute('-m','unittest','discover','-s','tests',cwd=ROOT/'brain')
         print('OFFLINE_TESTS_OK release=false')
-    elif cmd==['c3-native']:
-        execute('scripts/stage9/flow99.py','c3-native')
+    elif cmd==['c3a-native']:
+        execute('scripts/stage9/flow99.py','c3a-native')
     elif cmd==['flow']:
         execute('scripts/stage9/flow99.py')
     elif cmd==['flow-native']:
@@ -80,4 +80,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | c3-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
