@@ -7,7 +7,7 @@ type Change={ref:string,command:string,old:Part,new:Part,before:Metric,after:Met
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
 export type Revision={quality:Grade,status:string,version:number,history:Change[],file:string,sha256:string,graph:{
   schematic?:import('./RcSheet').Sheet
-  parts:Record<string,{pins:Record<string,string>,nominal:string,channel:string}>,
+  parts:Record<string,{supplier?:string,pins:Record<string,string>,nominal:string,channel:string}>,
   nets:Record<string,{tracks:string[],vias:string[],pins:string[]}>,
   metric?:Metric,options:Record<string,Part[]>}}
 type Preview={plan:Change,ticket:string}
@@ -40,6 +40,8 @@ export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:
       <select aria-label="查看位号" value={active} onChange={e=>{select(e.target.value);change('')}} disabled={disabled}>
         {refs.map(r=><option key={r}>{r}</option>)}</select></div>
     <p><b>{active} · {part.nominal||'无标称值'}</b> <small>通道 {part.channel}</small></p>
+    {part.supplier&&<small>工程物料 · {part.supplier}</small>}
+    {g.schematic&&g.parts.C1?.supplier==='C2170129'&&<p className="cp-warn">C1 评审候选 · 焊盘适配、有效容值、库存和报价待核实。未继承原工程 DRC。</p>}
     {Object.entries(part.pins).map(([num,n])=>{
       const net=g.nets[n]
       return <details key={num}><summary>{active}.{num} → {n||'未连接'} · {net.tracks.length} 段走线 · {net.vias.length} 个过孔</summary>
@@ -48,8 +50,8 @@ export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:
     {Object.keys(g.options).length?<div>
       <h3>修改参数</h3>
       <small>本地解析 · 选择候选型号或输入单条修改指令</small>
-      <div className="cp-swap">{Object.entries(g.options).map(([r,choices])=>choices.filter(x=>x.Nominal!==g.parts[r].nominal).map(x=>
-        <button key={r} disabled={disabled} onClick={()=>{select(r);change(r+' 换成 '+x.Value)}}>{r} → {x.Nominal}{r[0]==='C'?'F':'Ω'} · {x.Value}</button>))}</div>
+      <div className="cp-swap">{Object.entries(g.options).map(([r,choices])=>choices.filter(x=>g.parts[r].supplier?x.Supplier!==g.parts[r].supplier:x.Nominal!==g.parts[r].nominal).map(x=>
+        <button key={r+x.Supplier} disabled={disabled} onClick={()=>{select(r);change(r+' 换成 '+x.Value)}}>{x.Nominal===g.parts[r].nominal?'同标称换型 · ':''}{r} → {x.Nominal}{r[0]==='C'?'F':'Ω'} · {x.Value}</button>))}</div>
       <input aria-label="修改指令" value={text} disabled={disabled} maxLength={96} onChange={e=>change(e.target.value)} placeholder={g.options.C1?'把 R1 改为 68 kΩ':'把 R1 改为 10 kΩ'}/>
       <div className="cp-rail"><button className="cp-outline" disabled={disabled||!text.trim()} onClick={()=>run('preview')}>预览影响</button>
         <button disabled={disabled||!history.length} onClick={()=>run('undo')}>撤销上一步</button></div>
@@ -62,7 +64,8 @@ export function Editor({view,disabled,request,targetHz}:{targetHz?:number,view?:
           需求 {targetHz} Hz · 修改后相对目标偏差 {((plan.after.value/targetHz-1)*100).toFixed(2)}%。未验证等效，不能据此认定降本。</p>}
         <p>涉及 {plan.impact.nets.join('、')}，相邻器件 {plan.impact.neighbors.join('、')}</p>
         <p>核对 {plan.impact.tracks.length} 段走线、{plan.impact.vias.length} 个过孔，几何保持不变。</p>
-        <p className="cp-warn">原始目标可能不再满足。仅核对模板与焊盘匹配，未验证电气等效。已有报价将在应用后按当前物料重算。</p>
+        {plan.new.Supplier==='C2170129'&&<p className="cp-warn">KEMET · 15 nF / 100 V / X7R / ±10% / 0603。保留原焊盘 0.90 × 0.95 mm，与厂家表 3 的 B 级推荐尺寸 0.95 × 1.00 mm 有差异。贴装与偏压特性待核实，仅供软件评审。</p>}
+        <p className="cp-warn">仍需验证电气等效、封装和供货。应用后按新物料重新核价。</p>
         <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>run('apply')}>确认应用修改</button>
       </div>}
       {history.length>0&&<ol>{history.map((x,i)=><li key={i}>{x.command}</li>)}</ol>}

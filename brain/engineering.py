@@ -16,6 +16,14 @@ SLOTS = {('RC','R1'): [('RC','R1'), ('TIMER','R2')],
          ('LED','R1'): [('LED','R1'), ('RC','R1')]}
 VALUES = {'10k':10000, '68k':68000, '270':270, '15n':15e-9, '10n':10e-9}
 KEYS = ('Value','Nominal','Supplier')
+# Catalog-only proposal. Physical layout, supply and electrical equivalence are unverified.
+# https://www.lcsc.com/product-detail/C2170129.html
+C5_MPN = 'C0603C153K1RACTU'
+C5_CODE = 'C2170129'
+
+
+def c5_part():
+    return dict(Value=C5_MPN, Nominal='15n', Supplier=C5_CODE)
 
 
 @dataclass(frozen=True)
@@ -118,6 +126,11 @@ def choices(doc,family,ref):
         part = slot(lib,source)[0]
         check(footprint(doc,a)==footprint(lib,part), 'FOOTPRINT_MISMATCH')
         options.append(triple(part))
+    if (family,ref)==('RC','C1'):
+        import rc_sheet
+        if rc_sheet.active(doc):
+            rc_sheet.audit(doc)
+            options.append(c5_part())
     check(triple(a) in options,'PART_OUTSIDE_CATALOG')
     return options
 
@@ -173,11 +186,16 @@ def parse(text,options):
     with localcontext() as ctx:
         ctx.prec = 110
         value = Decimal(val[1]) * (1000 if unit.startswith(("K","k")) else 1)
+    hits=[]
     for item in options[ref]:
         label = item['Nominal']
         expected = int(label.rstrip('kn')) * (1000 if label.endswith('k') else 1)
         if value==expected:
-            return ref,item
+            hits.append(item)
+    if len(hits)>1:
+        return core.result('NEEDS_INPUT',question='多个型号具有相同标称值，请指定完整型号。可选 '+ '、'.join(x['Value'] for x in hits))
+    if hits:
+        return ref,hits[0]
     return core.unsupported('该值未在同封装候选中，未进行近似替换。')
 
 
@@ -241,6 +259,8 @@ def build(snapshot,family,text,title):
             return core.unsupported('当前器件已经是该型号。'),None
         prev = core.docs(f)
         want = core.pin_map(core.bridge.pcb_of(prev))
+        if family=='RC' and ref=='C1' and new==c5_part() and title.startswith('CP95_RC_'):
+            title='CP99_C5_RC_'+title[len('CP95_RC_'):]
         target = f.with_name(title+'.epro2')
         amend(d,ref,new,title)
         core.bridge.encode(f,d,target)
@@ -252,4 +272,7 @@ def build(snapshot,family,text,title):
                     before=g['metric'],after=metric(actual,family),counts=counts,
                     source=snapshot.digest,target=changed.digest,file=changed.file,
                     nativeDRC='NOT_RUN',quote='QUOTE_INCOMPLETE',unrelated='MATCH')
+        if family=='RC' and ref=='C1' and new==c5_part():
+            plan['candidate']=dict(kind='CATALOG_ONLY',footprint='UNVERIFIED',equivalence='UNVERIFIED',
+                                   supply='UNVERIFIED',allowPurchase=False,verifiedSavingsCNY=None)
         return core.result('PREVIEW',plan=plan),changed

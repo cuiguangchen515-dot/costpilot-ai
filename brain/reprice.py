@@ -53,8 +53,11 @@ def estimate(q, editor, count, demo, book):
         synthetic = {item['supplier']:['1.00','2.00'] for row in ref['rows'] for item in row['items']}
         for e in meta['changes']:
             # Explicit test fixtures, not market data. Baseline remains 1 / 2 CNY.
-            synthetic[e['next']['Supplier']] = ['1.25','1.50'] if e['ref']=='R1' else ['0.85','0.95']
-        book = dict(prices=synthetic,source='演示单价，原件 1 / 2 元，替换 R1 1.25 / 1.50 元，替换 C1 0.85 / 0.95 元')
+            if e['old']['Nominal']==e['next']['Nominal']:
+                synthetic[e['next']['Supplier']]=['1.00','2.00']
+            else:
+                synthetic[e['next']['Supplier']] = ['1.25','1.50'] if e['ref']=='R1' else ['0.85','0.95']
+        book = dict(prices=synthetic,source='演示单价，原件和同标称换型 1 / 2 元，改值 R1 1.25 / 1.50 元，改值 C1 0.85 / 0.95 元')
     result = core.cost_tiers(query,book,_edits=meta['changes'],_demo=demo)
     if not result.get('rows'):
         return result

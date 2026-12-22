@@ -21,6 +21,7 @@ export function Reprice({value:q}:{value:Repriced}){
     {q.demo&&<p className="rp-demo">模拟单价 · 仅用于演示</p>}
     <div className="rp-metric">{before.label}<strong>{before.value} → {after.value} {after.unit}</strong></div>
     {q.editQuote.targetHz!==undefined&&<p className="rp-demo">需求 {q.editQuote.targetHz} Hz · 当前偏差 {q.editQuote.offsetPercent}%。未验证功能等效。</p>}
+    {changes.some(c=>c.next.Supplier==='C2170129')&&<p className="rp-demo">C1 仅供换型评审。{q.demo?'同标称模拟价设为相同，不代表实际差价。':'尚无经核实的含税同日报价。'}</p>}
     {standard?.unboundRefs?.length ? <p className="rp-demo">均衡版待绑定料号 · {standard.unboundRefs.join('、')}。{q.demo?'模拟金额含占位单价。':'材料总额与渠道差额暂缺。'}</p>:null}
     {changes.length===0?<p>物料已恢复至初始配置。</p>:changes.map(c=>
       <div className="rp-change" key={c.ref}><b>{c.ref}</b>
