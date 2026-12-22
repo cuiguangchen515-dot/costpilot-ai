@@ -154,7 +154,32 @@ def audit(path,want):
     check(items(pc,'POUR') and not items(pc,'POURED'),'FILL_CACHE')
     return dict(parts=len(table),pins=len(want),nets=len(set(want.values())),tracks=len(items(pc,'LINE')),
                 vias=len(items(pc,'VIA')),pours=len(items(pc,'POUR')),channels=len(channels))
-OUTPUT_VERSION='S9.8'
+OUTPUT_VERSION='S9.9'
+
+
+def sync_new_frame(doc,title,*,verify=False):
+    """Keep generated non-RC sheets in sync. Never stamp legacy or archived RC sheets."""
+    heads=[v['value'] for _,v in items(page(doc),'TEXT')
+           if v.get('value','').startswith('COSTPILOT    /    '+OUTPUT_VERSION+'    /    ')]
+    if not heads:
+        return False
+    check(len(heads)==1,'AMBIGUOUS_FRAME')
+    from rc_sheet import frame
+    sheet,symbol,device=frame(doc)
+    for k,val in [('File',title),('Rev',OUTPUT_VERSION),('Title',heads[0].split('    /    ')[-1])]:
+        for obj,field,want in [(sheet[k],'value',val),(symbol[k],'value',val),(device,k,' '+val)]:
+            if verify:
+                check(obj[field]==want,'FRAME_DRIFT_'+k)
+            else:
+                obj[field]=want
+    return True
+
+
+def restore_frame(before,back,title):
+    old=next(v['title'] for _,v in items(page(before),'META'))
+    if sync_new_frame(before,old,verify=True):
+        check(sync_new_frame(back,title,verify=True),'FRAME_REMOVED')
+        sync_new_frame(back,old)
 
 def _materialize(q,target):
     # Stamp only the new output. The original templates and prior releases are unchanged.
@@ -170,6 +195,7 @@ def _materialize(q,target):
             rc_sheet.layout(data,target.stem)
         else:
             heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
+            sync_new_frame(data,target.stem)
         bridge.encode(source,data,target)
         check(docs(target)==data,'VERSION_READBACK')
         return counts

@@ -42,7 +42,7 @@ def build(key,folder):
             dest,_,_=bus_layout.make(src,folder,name,params['layers'])
         g=quality.assess(dest)
         f.need(g['gate']=='PENDING_NATIVE_DRC','QUALITY')
-        f.need(any((rc_sheet.REV if key=='RC' else 'S9.8') in v['value'] for _,v in c.items(c.page(c.docs(dest)),'TEXT')),'HEADER')
+        f.need(any((rc_sheet.REV if key=='RC' else c.OUTPUT_VERSION) in v['value'] for _,v in c.items(c.page(c.docs(dest)),'TEXT')),'HEADER')
         return dest
 
 def synthetic(src,root):

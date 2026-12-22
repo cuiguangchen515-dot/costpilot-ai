@@ -72,6 +72,7 @@ def verify(before,after,changes,title):
             meta=one(v for _,v in items(doc[k],'META'))
             check(meta['title']==title,'TITLE')
             meta['title']=one(v for _,v in items(before[k],'META'))['title']
+    c.restore_frame(before,doc,title)
     check(doc==before,'UNRELATED_DRIFT')
 
 
@@ -83,6 +84,7 @@ def make(source,folder,title):
     for (kind,_),rows in d.items():
         if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
             one(v for _,v in items(rows,'META'))['title']=title
+    c.sync_new_frame(d,title)
     with tempfile.TemporaryDirectory() as tmp:
         target=Path(tmp)/(title+'.epro2')
         c.bridge.encode(source,d,target)

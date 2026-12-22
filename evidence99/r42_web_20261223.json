@@ -1,0 +1,47 @@
+{
+  "route": "WEB",
+  "records": 2085,
+  "vias": 38,
+  "strict": "DESKTOP_NOT_RUN",
+  "folder": "NOT_RUN",
+  "pads": 49,
+  "zones": 5,
+  "checks": "Review tab sequence, notes, times, DRC and airwires manually",
+  "archiveSha256": "9cac600a30d3abc1b664107a4bd9b64d24563e8847d57f1fe1d068dac9b53376",
+  "status": "WEB_RECORDS_AND_DRC_MATCH",
+  "evidenceBundle": "INCOMPLETE_WEB",
+  "missing": [
+    "open.png",
+    "closed.png",
+    "reopened.png"
+  ],
+  "reopen": "OPERATOR_REPORTED",
+  "saveConfirmation": "UNKNOWN",
+  "airwires": "UNKNOWN",
+  "desktopPrevious": "PCB_STILL_OPEN",
+  "nativeDRC": [
+    {
+      "time": "2026-12-23 00:51:02",
+      "items": 126,
+      "problems": 0
+    },
+    {
+      "time": "2026-12-23 00:51:14",
+      "items": 126,
+      "problems": 0
+    }
+  ],
+  "release": false,
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "evidence": {
+    "before.epro2": "a6cf80442620dc733a2560f9d5deff4dbbc9d25e97cab7d9ccc34175dbe8b810",
+    "drc1.pdf": "558269da0de1f2fb13b672c1a567fcb9213176ada4842a7f3c8c2062f2d4a3ba",
+    "drc2.pdf": "991bdbf0a3bca5d95cbfbb7d8c8840a7a21796985d40c8c5c0feceace448e1a3",
+    "after.epro2": "ee854516cdb09cfcef630da0e1f015c90e7ed8118a86ee3517ca53b88d4f7aa9",
+    "pcb.enet": "2b1780692d314a9f10f43c42feb5d0493cff4c47b0ec3bef53c8b2e49f993cd7",
+    "pcb.png": "1993a7876d40c912d74bcd9a60a70b8df688b80d5bd15107f09752cc44b9d1db",
+    "schematic.enet": "e8080c28c146715e0b14dfb075573e9772c69968370e229463e8997a08afcb5b",
+    "notes.md": "d99cac22c45da568cee1b2eb2a4a8d1dff99b0805ff779e68d4a8ed3e10fdaf5"
+  }
+}

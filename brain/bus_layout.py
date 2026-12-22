@@ -221,6 +221,7 @@ def make(source,folder,title,layers):
         for (kind,_),rows in candidate.items():
             if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
                 one(v for _,v in items(rows,'META'))['title']=title
+        c.sync_new_frame(candidate,title)
         out=Path(tmp)/(title+'.epro2')
         c.bridge.encode(source,candidate,out)
         actual=c.docs(out)

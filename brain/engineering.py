@@ -213,6 +213,8 @@ def amend(doc,ref,new,title):
     import rc_sheet
     if rc_sheet.active(doc):
         rc_sheet.stamp(doc,title)
+    else:
+        core.sync_new_frame(doc,title)
 
 
 def verify_edit(before,after,family,ref,new,title):
@@ -242,6 +244,8 @@ def verify_edit(before,after,family,ref,new,title):
             meta['title'] = one(x for _,x in items(before[k],'META'))['title']
     if is_c3:
         rc_sheet.stamp(back,one(v['title'] for _,v in items(core.page(before),'META')))
+    else:
+        core.restore_frame(before,back,title)
     check(back==before,'UNRELATED_DRIFT')
 
 
