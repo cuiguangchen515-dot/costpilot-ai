@@ -1,5 +1,6 @@
 import {useState} from 'react'
 export type Geometry = {
+  schematic?:import('./RcSheet').Sheet
   lines:[number,number,number,number,number,string,number][]
   vias:[number,number,number,string][]
   refs:[string,number,number][]

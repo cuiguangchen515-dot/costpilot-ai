@@ -135,6 +135,9 @@ def inspect(doc,family):
     g = graph(doc)
     g['options'] = {r:choices(doc,family,r) for n,r in SLOTS if n==family}
     g['metric'] = metric(doc,family)
+    import rc_sheet
+    if rc_sheet.active(doc):
+        g['schematic']=rc_sheet.preview(doc)
     return g
 
 
@@ -189,6 +192,9 @@ def amend(doc,ref,new,title):
     for (kind,_),rows in doc.items():
         if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
             one(x for _,x in items(rows,'META'))['title'] = title
+    import rc_sheet
+    if rc_sheet.active(doc):
+        rc_sheet.stamp(doc,title)
 
 
 def verify_edit(before,after,family,ref,new,title):
@@ -199,6 +205,10 @@ def verify_edit(before,after,family,ref,new,title):
     old = triple(a)
     check(old!=new,'NO_CHANGE')
     back = copy.deepcopy(after)
+    import rc_sheet
+    is_c3=rc_sheet.active(before)
+    if is_c3:
+        rc_sheet.audit(after)
     current,sch,pcb,symbol = slot(back,ref)
     check(triple(current)==new,'PART_MISMATCH')
     current.update(old)
@@ -212,6 +222,8 @@ def verify_edit(before,after,family,ref,new,title):
             meta = one(x for _,x in items(back[k],'META'))
             check(meta['title']==title, 'TITLE')
             meta['title'] = one(x for _,x in items(before[k],'META'))['title']
+    if is_c3:
+        rc_sheet.stamp(back,one(v['title'] for _,v in items(core.page(before),'META')))
     check(back==before,'UNRELATED_DRIFT')
 
 

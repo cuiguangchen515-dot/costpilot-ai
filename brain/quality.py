@@ -113,7 +113,13 @@ def sheet_checks(d,issues):
     def name(i,v):
         return owners.get(v['parentId'],v['parentId'])+'/'+v['key']+' '+v['value']+' #'+i
     # A hidden wire attribute is normal when a separate flag at its endpoint shows the same name.
-    segments=c.unique((v['lineGroup'],v) for _,v in items(sheet,'LINE'))
+    import rc_sheet
+    if rc_sheet.active(d):
+        rc_sheet.audit(d)
+        # C3 groups contiguous lines by net. All three group labels must be visible.
+        segments={v['lineGroup']:v for _,v in items(sheet,'LINE')}
+    else:
+        segments=c.unique((v['lineGroup'],v) for _,v in items(sheet,'LINE'))
     wires=c.unique((v['parentId'],v) for _,v in items(sheet,'ATTR') if v['key']=='NET')
     check(set(wires)==set(segments)==set(dict(items(sheet,'WIRE'))) and wires,'WIRE_LABELS')
     endpoint_text=set()

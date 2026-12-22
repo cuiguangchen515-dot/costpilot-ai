@@ -29,9 +29,12 @@ def local(h):
             and h.get('Content-Type','').split(';')[0]=='application/json')
 
 def geometry(path):
-    pc=core.bridge.pcb_of(core.docs(path))
+    import rc_sheet
+    doc=core.docs(path)
+    pc=core.bridge.pcb_of(doc)
+    extra={'schematic':rc_sheet.preview(doc)} if rc_sheet.active(doc) else {}
     def mm(x):return round(x*.0254,4)
-    return dict(lines=[[mm(a['startX']),-mm(a['startY']),mm(a['endX']),-mm(a['endY']),mm(a['width']),
+    return dict(**extra,lines=[[mm(a['startX']),-mm(a['startY']),mm(a['endX']),-mm(a['endY']),mm(a['width']),
                         a['netName'],a['layerId']] for _,a in core.items(pc,'LINE')],
                 vias=[[mm(a['centerX']),-mm(a['centerY']),mm(a['viaDiameter']),a['netName']]
                       for _,a in core.items(pc,'VIA')],
@@ -63,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C2')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-C3')
         op=d.get('op')
         shapes={**SHAPES,'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:

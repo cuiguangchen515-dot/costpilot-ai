@@ -2,6 +2,7 @@ import {Reprice,type Repriced} from './Reprice'
 import './reprice.css'
 import {useEffect,useRef,useState} from 'react'
 import {Board, type Geometry} from './Board'
+import {RcSheet} from './RcSheet'
 import {Editor, type Revision} from './Editor'
 import {Quality, type Grade} from './Quality'
 import './studio.css'
@@ -157,7 +158,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:view?'S9.9-C2':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:view?'S9.9-C3':'S9.0',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
     save('CostPilot_S9_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
@@ -170,7 +171,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.9 · C2 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S9.9 · C3 评审版</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -205,6 +206,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           </div>
         </section>
         <aside className="cp-card cp-inspect">
+          {project?.geometry.schematic&&<RcSheet data={view?.graph.schematic??project.geometry.schematic}/>}
           <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
           {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} make={candidate} save={save}/>}
           <div className="cp-panel"><div className="cp-rail"><h3>{edited?'原始需求与依据':'参数与依据'}</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>

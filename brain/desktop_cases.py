@@ -33,13 +33,16 @@ def build(key,folder):
             for (kind,_),rows in d.items():
                 if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
                     f.single(c.items(rows,'META'))[1]['title']=name
+            import rc_sheet
+            rc_sheet.stamp(d,name)
+            rc_sheet.audit(d)
             dest=folder/(name+'.epro2')
             c.bridge.encode(src,d,dest)
         else:
             dest,_,_=bus_layout.make(src,folder,name,params['layers'])
         g=quality.assess(dest)
         f.need(g['gate']=='PENDING_NATIVE_DRC','QUALITY')
-        f.need(any('S9.8' in v['value'] for _,v in c.items(c.page(c.docs(dest)),'TEXT')),'HEADER')
+        f.need(any((rc_sheet.REV if key=='RC' else 'S9.8') in v['value'] for _,v in c.items(c.page(c.docs(dest)),'TEXT')),'HEADER')
         return dest
 
 def synthetic(src,root):

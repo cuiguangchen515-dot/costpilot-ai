@@ -139,6 +139,9 @@ def audit(path,want):
     refs={k.split('.')[0] for k in want}
     check(set(table)==refs,'REFS')
     sch=page(doc)
+    import rc_sheet
+    if rc_sheet.active(doc):
+        rc_sheet.audit(doc)
     fields=[children(sch,i) for i,_ in items(sch,'COMPONENT')]
     src=unique((a['Designator'],a) for a in fields if a.get('Designator') in refs)
     channels=set()
@@ -162,7 +165,11 @@ def _materialize(q,target):
         heading,=[v for _,v in items(page(data),'TEXT') if v.get('value','').startswith('COSTPILOT    /    ')]
         prefix,old,label=heading['value'].split('    /    ')
         check(old in {'S07','S8.6','S8.7'},'UNEXPECTED_TEMPLATE_HEADING')
-        heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
+        if q['id']=='RC':
+            import rc_sheet
+            rc_sheet.layout(data,target.stem)
+        else:
+            heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
         bridge.encode(source,data,target)
         check(docs(target)==data,'VERSION_READBACK')
         return counts

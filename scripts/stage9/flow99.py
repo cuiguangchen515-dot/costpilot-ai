@@ -89,6 +89,7 @@ def run(out,port,live=False):
                 provider=provider,model=request['model'],attempts=[a['code'] for a in request['attempts']],
                 parameters=request['parameters'],evidence=request.get('evidence',{}),request=text,command=command,
                 original=project['file'],edited=changed['file'],impact=plan['plan'],geometry=geometry(path),
+                originalSheet=project['geometry']['schematic'],
                 baseline=price,editedQuote=costs,missingQuote=missing,
                 archiveUndo='MATCH',quoteUndo='MATCH',nativeDRC='NOT_RUN',
                 browser='NOT_RUN',optimizationEligible=False)
@@ -99,7 +100,26 @@ def run(out,port,live=False):
 if __name__=='__main__':
     diagnostic = sys.argv[1:]==['native-live-audit']
     out=ROOT/'results'/('flow99-live' if LIVE or diagnostic or sys.argv[1:]==['native-live'] else 'flow99')
-    if diagnostic or sys.argv[1:] in (['native'],['native-live']):
+    if sys.argv[1:]==['c3-native']:
+        import rc_sheet
+        from edit_review import native,contents
+        from tempfile import TemporaryDirectory
+        out=ROOT/'results'/'c3'
+        path=out/'CP99_C3_RC.epro2'
+        need(path.is_file() and not path.is_symlink() and path.stat().st_size<500000,'C3_INPUT')
+        with TemporaryDirectory() as tmp:
+            fresh=Path(tmp)/path.name
+            core._materialize(dict(id='RC',hz=1060,width=27,height=16),fresh)
+            need(contents(fresh)==contents(path),'C3_INPUT_DRIFT')
+        rc_sheet.audit(core.docs(path))
+        folder=out/'native-return'
+        inputs=('before.epro2','after.epro2','schematic.enet','pcb.enet','drc1.pdf','drc2.pdf')
+        missing=[n for n in inputs if not (folder/n).is_file() or (folder/n).is_symlink()]
+        if missing:
+            print('BLOCKED C3_MISSING_NATIVE',','.join(missing),'release=false')
+            raise SystemExit(2)
+        native(path,folder,diagnose_view=True)
+    elif diagnostic or sys.argv[1:] in (['native'],['native-live']):
         from edit_review import native
         data=json.loads((out/'flow.json').read_bytes())
         need(data['mode']==('DEEPSEEK_HTTP' if out.name=='flow99-live' else 'OFFLINE_HTTP_MOCK'),'MODE')
@@ -113,4 +133,4 @@ if __name__=='__main__':
             threading.Thread(target=server.serve_forever,daemon=True).start()
             try:run(out,server.server_port,LIVE)
             finally:server.shutdown()
-    else:raise SystemExit('flow99.py [native | native-live | native-live-audit | --confirm-deepseek]')
+    else:raise SystemExit('flow99.py [c3-native | native | native-live | native-live-audit | --confirm-deepseek]')
