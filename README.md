@@ -1,6 +1,10 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**S9.9 C1 · [综合复核与运行说明](docs/S99_C1.md)**　RC / LED 支持修改后重新核价，原生及实价验证待完成。release=false。以下段落保留先前阶段的验收范围。
+**S10–S12 核心工程验收收尾 · 2026-12-23 · release=false**
+
+[当前状态与接续](docs/S12_CLOSEOUT.md) · [四份原生工程复核](docs/S12_Muse_Result.md) · [工作台操作](docs/S99_S10_S11_S12.md)
+
+离线长测及 RC、TIMER、BUS4、NODE6 指定样本通过。浏览器端完整操作证据待补，真实节省额未知。以下为原有阶段记录。
 
 
 #嘉立创EDA AI生态热身赛
