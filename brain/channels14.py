@@ -60,8 +60,39 @@ def parse_edits(text):
     return None,requested
 
 
+def frequency_request(text):
+    """Choose a nominal RC value only when one qualified value meets the explicit tolerance."""
+    if '截止频率' not in text:
+        error,requested=parse_edits(text)
+        return error,requested,None
+    m=re.fullmatch(r'(.+?)\s*的?\s*(?:滤波)?截止频率\s*(?:改为|设为|调到|调整到|调至)\s*'
+                   r'([0-9]{1,7}(?:\.[0-9]{1,6})?)\s*(Hz|kHz)\s*[，,]?\s*'
+                   r'(?:误差不超过|容许误差|允许偏差|±)\s*([0-9]{1,2}(?:\.[0-9]{1,4})?)\s*[%％]。?',text.strip())
+    if not m:
+        return c.result('NEEDS_INPUT',question='请指定通道、频率和允许偏差，例如 CH1、CH3 的截止频率调到 10.6 kHz，误差不超过 1%。'),None,None
+    goal=float(m[2])*(1000 if m[3]=='kHz' else 1)
+    tolerance=float(m[4])
+    if goal<=0 or not 0<tolerance<=10:
+        return c.unsupported('目标须为正数，允许偏差须大于 0 且不超过 10%。'),None,None
+    if re.search(r'电容|[，,；;]|同时|并且',m[1]):
+        return c.unsupported('一次只接受一个频率目标。'),None,None
+    matches=[]
+    for n in (10,15):
+        exact=1/(2*math.pi*1000*e.VALUES[str(n)+'n'])
+        err=100*abs(exact-goal)/goal
+        if err<=tolerance:
+            matches.append((n,exact,err))
+    if len(matches)!=1:
+        return c.unsupported('现有 1 kΩ、10/15 nF 组合无法在该偏差内唯一满足目标，工程未改动。'),None,None
+    n,ideal,err=matches[0]
+    error,requested=parse_edits(m[1]+'电容改为 '+str(n)+' nF')
+    if error:return error,None,None
+    return None,requested,dict(hz=goal,tolerancePct=tolerance,idealHz=round(ideal,3),
+        errorPct=round(err,6),channels=['CH'+str(i) for i in sorted(requested)],scope='NOMINAL_RC_ONLY')
+
+
 def build_filters(snapshot,family,text,title):
-    error,requested=parse_edits(text)
+    error,requested,goal=frequency_request(text)
     if error:return error,None
     with TemporaryDirectory() as folder:
         src=snapshot.write(folder)
@@ -77,6 +108,8 @@ def build_filters(snapshot,family,text,title):
             ref=rows[i]['ref']
             old=e.triple(e.slot(before,ref)[0])
             check(old in opts.values(),'BASE_PART')
+            # A frequency goal does not authorize a same-value supplier change.
+            if goal and old['Nominal']==replacement['Nominal']:continue
             if old==replacement:continue
             e.amend(doc,ref,replacement,title)
             metric=lambda n:dict(label='单路理想截止频率',unit='Hz',value=hz(n))
@@ -121,4 +154,8 @@ def build_filters(snapshot,family,text,title):
                   nativeDRC='NOT_RUN',quote='QUOTE_INCOMPLETE',unrelated='MATCH',
                   candidate=dict(kind='FILTER_BANK',footprint='UNVERIFIED',equivalence='UNVERIFIED',
                                  allowPurchase=False,verifiedSavingsCNY=None))
+        if goal:
+            plan['frequencyGoal']=goal
+            for i in requested:
+                check(abs(filters(actual)[i]['hz']-goal['idealHz'])<0.001,'GOAL_READBACK')
         return c.result('PREVIEW',plan=plan),changed

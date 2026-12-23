@@ -4,7 +4,7 @@ import {Materials, type Readback} from './Materials'
 
 type Part={Nominal:string,Value:string,Supplier:string}
 type Metric={label:string,value:number,unit:string}
-type Change={channel?:string,steps?:Change[],ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
+type Change={frequencyGoal?:{hz:number,tolerancePct:number,idealHz:number,errorPct:number,channels:string[]},channel?:string,steps?:Change[],ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
 export type Revision={archive?:string,quality:Grade,status:string,version:number,timeline:{index:number,command:string,file:string,sha256:string}[],history:Change[],file:string,sha256:string,graph:{
   diagram?:import('./Sheet18').Drawing,geometry?:import('./Board').Geometry,

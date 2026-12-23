@@ -66,8 +66,22 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S16-S18')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S22-S24')
         op=d.get('op')
+        if op=='reopen':
+            if set(d)!={'op','archive'}:return fail('BAD_REQUEST')
+            if len(self.sessions)>=64:return fail('CAPACITY')
+            from reentry22 import load
+            try:
+                r=load(d['archive'])
+            except Exception:
+                return fail('UNSUPPORTED_IMPORT')
+            params=r['parameters']
+            token=secrets.token_urlsafe(32)
+            editor=Editor(params['id'],r['file'],base64.b64decode(r['archive'],validate=True))
+            self.sessions[token]=dict(engine=Dispatcher(None),revision=1,provider='mock',params=params,
+                                      editor=editor,at=self.clock(),issued=True)
+            return dict(r,session=token,revision=1)
         shapes={**SHAPES,'assess':{'count','version','sha256','demo'},'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
             return fail('BAD_REQUEST')
@@ -161,6 +175,15 @@ class Studio:
                         archive=base64.b64encode(content).decode('ascii'))
 
 service=Studio()
+def handle_reopen(raw):
+    if len(raw)>1080000:return fail('TOO_LARGE')
+    try:
+        body=strict(raw.decode('utf-8'))
+        if not isinstance(body,dict) or body.get('op')!='reopen':return fail('BAD_REQUEST')
+    except (ValueError,UnicodeError,RecursionError):return fail('BAD_JSON')
+    return service.respond(body)
+
+
 def handle(raw):
     if len(raw)>16384:return fail('TOO_LARGE')
     try:

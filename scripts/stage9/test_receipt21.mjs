@@ -3,6 +3,7 @@ import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {capture,simulation,calculate,delta} from '../../frontend/src/studio/receipt21.ts'
+import {capture24} from '../../frontend/src/studio/review24.ts'
 import {ledger} from '../../frontend/src/studio/lot18.ts'
 const load=p=>JSON.parse(read(p,'utf8'))
 const [folder,dest]=process.argv.slice(2)
@@ -16,7 +17,10 @@ async function replay(r){
   assert.deepEqual(current,simulation(project,book.boards,pair?.project))
   if(prior)assert.deepEqual(prior.run,simulation(prior.project,book.boards))
  }
- assert.deepEqual(r,JSON.parse(JSON.stringify(await capture(project,current,source,version,prior))))
+ const data=r.format==='CP24_RECORD'?
+  await capture24(project,current,source,version,prior,r.origin,r.evidence.linked):
+  await capture(project,current,source,version,prior)
+ assert.deepEqual(r,JSON.parse(JSON.stringify(data)))
 }
 if(folder==='record'){
  await replay(load(dest))

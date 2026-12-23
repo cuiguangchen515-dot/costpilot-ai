@@ -2,7 +2,7 @@
 import argparse, json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from studio import enabled, handle, local
+from studio import enabled, handle, local, handle_reopen
 WEB=Path(__file__).resolve().parents[1]/'web'
 ASSETS={'/':('index.html','text/html; charset=utf-8'),'/studio.js':('studio.js','text/javascript'),
         '/studio.css':('studio.css','text/css')}
@@ -24,10 +24,11 @@ class Handler(BaseHTTPRequestHandler):
         path,mime=ASSETS[self.path]
         self.send(200,(WEB/path).read_bytes(),mime)
     def do_POST(self):
-        if self.path!='/api/studio' or not local(self.headers):return self.send(403)
+        importing=self.path=='/api/studio/reopen'
+        if (not importing and self.path!='/api/studio') or not local(self.headers):return self.send(403)
         n=self.headers.get('Content-Length','')
-        if not n.isdecimal() or len(n)>5 or not 0<int(n)<=16384:return self.send(413)
-        result=handle(self.rfile.read(int(n)))
+        if not n.isdecimal() or len(n)>7 or not 0<int(n)<=(1080000 if importing else 16384):return self.send(413)
+        result=(handle_reopen if importing else handle)(self.rfile.read(int(n)))
         self.send(200,json.dumps(result,allow_nan=False).encode(),'application/json')
 
 if __name__=='__main__':
@@ -37,6 +38,6 @@ if __name__=='__main__':
     if any(not (WEB/name).is_file() for name,_ in ASSETS.values()):
         raise SystemExit('Build first: node frontend/build-studio.cjs')
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
-        print('CostPilot S19-S21 http://127.0.0.1:%d/   live=%s   release=false'%(server.server_port,enabled()),flush=True)
+        print('CostPilot S22-S24 http://127.0.0.1:%d/   live=%s   release=false'%(server.server_port,enabled()),flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass

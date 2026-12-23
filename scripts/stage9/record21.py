@@ -15,7 +15,7 @@ from providers import strict
 def verify(path):
     need(path.is_file() and path.stat().st_size<=3000000,'RECORD_SIZE')
     data=strict(path.read_bytes())
-    need(data['format']=='CP21_RECORD' and data['release'] is False,'FORMAT')
+    need(data['format'] in ('CP21_RECORD','CP24_RECORD') and data['release'] is False,'FORMAT')
     projects=[]
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
@@ -34,6 +34,14 @@ def verify(path):
             doc=c.docs(output)
             need(materials99.inspect(doc,'RECORD')['rows']==entry['rows'],'MATERIALS')
             projects.append((name,raw))
+        if data['format']=='CP24_RECORD' and data.get('origin'):
+            ref=data['origin']
+            need(ref['design']=='MATCH' and ref['nativeDRC']=='NOT_INHERITED','ORIGIN')
+            doc=c.docs(root/projects[0][0])
+            board=c.bridge.pcb_of(doc)
+            layers=sum(v['use'] and v['layerType'] in ('TOP','BOTTOM','SIGNAL') for _,v in c.items(board,'LAYER'))
+            family={25:'ADC',42:'NODE'}.get(len(c.attrs(board)))
+            need(family and ref['profile']==family+str(layers) and ref['pins']==len(c.pin_map(board)),'PROFILE')
         # Pass the already parsed JSON and use only our local calculator.
         record=root/'input.json'
         record.write_bytes(json.dumps(data,ensure_ascii=False).encode())

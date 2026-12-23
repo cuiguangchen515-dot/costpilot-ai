@@ -21,3 +21,9 @@
 .ac-large{width:2100px}
 
 .cp21-pair{padding:10px 12px;border-left:3px solid #08735a;background:#eef8f3;margin:12px 0}.ac18 .ac-result .cp21-pair+button{background:#076a56;color:white;width:100%}.ac18 .ac-result small{color:#435e58}.ac18 h3:not(:first-child){margin-top:20px}
+.cp-reopen,.cp24-function{background:#edf7f4;border:1px solid #c0ded6;border-radius:12px;padding:12px 14px;margin:10px 0 15px;font-size:13px;line-height:1.65;color:#164c42;text-align:left;overflow-wrap:anywhere}
+.cp-reopen input{display:block;width:100%;max-width:100%;margin-top:8px;color:#34584e}
+.cp-reopen input::file-selector-button{border:1px solid #87b4a6;background:white;color:#076952;padding:7px 12px;border-radius:8px;cursor:pointer}
+.cp-reopen p,.cp-start .cp-reopen p{font-size:13px;line-height:1.55;margin:5px 0}
+.cp24-function{background:#fff8e8;border-color:#e6c98e;color:#7e521b}
+.cp24-files code{font-size:12px;user-select:all;word-break:break-all}

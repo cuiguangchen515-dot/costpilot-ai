@@ -15,7 +15,7 @@ type Fields=Record<string,string|number>
 type Span={quote:string,turn:number,start:number,end:number}
 type Turn={status:string,reason?:string,question?:string,parameters?:Fields,observed?:Fields,missing?:string[],
   evidence?:Record<string,Span[]>,attempts?:{code:string}[],provider:string,model:string,revision:number}
-type Project={diagram?:import('./Sheet18').Drawing,materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
+type Project={origin?:import('./review24').Origin,diagram?:import('./Sheet18').Drawing,materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
 type Quote=Repriced|{demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
   rows?:{tier:string,width:number,height:number,missing:number,unboundRefs:string[],totalCNY:string|null,block:string[],items:{mpn:string,quantity:number,refs:string[]}[]}[]}
 type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
@@ -33,6 +33,7 @@ const answers:Record<string,string>={
   SCHEMA_ERROR:'模型连续三次未通过格式校验。已停止，无工程输出。'
 }
 const errors:Record<string,string>={
+  UNSUPPORTED_IMPORT:'无法确认模板、网络或布局完全匹配。请使用受支持的四层或六层八路工程。',
   SESSION_EXPIRED:'会话已过期，请新建对话。', STALE_REVISION:'当前版本已失效，请新建对话。',
   LIVE_DISABLED:'未启用 DeepSeek，或本地授权配置不完整。',BUSY:'另一项操作正在处理，请稍后再试。',
   INPUT_REJECTED:'输入包含敏感字段或格式不正确，请删除密钥等信息。',
@@ -47,8 +48,8 @@ function save(name:string,b:Blob){
   a.href=URL.createObjectURL(b);a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-async function api(payload:object){
-  const res=await fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json','X-CostPilot':'s9'},body:JSON.stringify(payload)})
+async function api(payload:object,endpoint='/api/studio'){
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-CostPilot':'s9'},body:JSON.stringify(payload)})
   const r=await res.json()
   if(!res.ok||r.release!==false||r.status==='BLOCKED')throw Error(errors[r.reason]||r.reason||'服务不可用')
   return r
@@ -90,7 +91,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   const spec=catalog?.circuits.find(x=>x.id===selection)
   function connect(){warn('');api({op:'catalog'}).then(setCatalog).catch(()=>warn('未连接本地服务，请启动后重试。'))}
   useEffect(connect,[])
-  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight},[turns,busy,journal,proposal])
+  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=turns.length?scroll.current.scrollHeight:0},[turns,busy,journal,proposal])
   async function reprice(current:Revision){
     estimate(undefined)
     const r=await api({op:'reprice',session,revision:turns.length,count:Number(count),demo,
@@ -116,6 +117,28 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
          r.verifiedSavingsCNY!==null||r.allowPurchase!==false)throw Error()
       assess(r)
     }catch{warn('方案校验未通过，当前工程未变。')}finally{setBusy('')}
+  }
+  async function reopen(file:File){
+    if(busy||session||project||dirty||live)return
+    setBusy('reopen');warn('')
+    try{
+      if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('请在本机工作台导入工程。')
+      if(!file.size||file.size>800000||!file.name.toLowerCase().endsWith('.epro2'))throw Error('仅支持 800 KB 以内的 .epro2。')
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      let binary=''
+      for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
+      const raw=await api({op:'reopen',archive:btoa(binary)},'/api/studio/reopen')
+      const {session:id,...result}=raw
+      const digest=async(b:Uint8Array<ArrayBuffer>)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')
+      const copy=Uint8Array.from(atob(result.archive),c=>c.charCodeAt(0))
+      if(!id||result.origin?.sha256!==await digest(bytes)||result.sha256!==await digest(copy)||
+        result.quality.sha256!==result.sha256||result.quality.decision!=='GEOMETRY_OK'||result.nativeDRC!=='NOT_RUN')throw Error('来源或副本摘要校验失败。')
+      downloadable.current=new Blob([copy],{type:'application/octet-stream'})
+      setSession(id);attach(result);setTurns([{text:'继续编辑 '+result.origin.profile+' 原生工程',r:{
+        status:'VALID',parameters:result.parameters,revision:1,provider:'mock',model:'本机工程回读',
+        question:'原件保持不变。已创建 V0 编辑副本，导出后请在嘉立创重新铺铜并运行 DRC。'}}])
+    }catch(e){warn(e instanceof Error&&e.message.length<100?e.message:'工程导入失败，原文件未改动。')}
+    finally{setBusy('')}
   }
   async function follow(){
     const text=draft.trim()
@@ -218,9 +241,9 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:'S19-S21',journal,assessment,tier:assessment?tier:undefined,copies,edit:view?{...view,archive:undefined}:undefined,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:'S22-S24',journal,assessment,tier:assessment?tier:undefined,copies,edit:view?{...view,archive:undefined}:undefined,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
-    save('CostPilot_S21_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+    save('CostPilot_S24_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
   return <div className="cp">
     <header className="cp-top"><div className="cp-wrap">
@@ -231,7 +254,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S19–S21 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S22–S24 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -240,6 +263,12 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
             {!last&&!busy?<div className="cp-start">
               <div className="cp-kicker"><span/> 从需求开始</div><h2>你想设计什么电路？</h2>
               <p>描述功能、电压和板框尺寸。缺少关键参数时，我会先追问。</p>
+              <div className="cp-reopen"><b>继续编辑嘉立创工程</b>
+                <p>支持四层或六层 CostPilot 八路 ADC、采集节点。只在本机核对，保留原文件。</p>
+                <input type="file" aria-label="导入嘉立创原生工程" accept=".epro2" disabled={frozen||dirty||live}
+                  onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void reopen(f)}}/>
+                {(live||dirty)&&<small>切回离线并清空输入框即可导入。</small>}
+              </div>
               <div className="cp-small">选择示例填入输入框</div>
               {samples.map(([name,note,msg,icon])=><button key={name} className="cp-preset" disabled={frozen} onClick={()=>{write(msg);input.current?.focus()}}>
                 <span><Icon path={icon} size={21}/></span><strong>{name}</strong><small>{note}</small><div className="cp-flex"/><Icon path="M6 18 18 6M6 6h12v12" size={16}/>
@@ -269,12 +298,16 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           </div>
         </section>
         <aside className="cp-card cp-inspect">
+          {project?.origin&&<div className="cp-reopen"><b>{project.origin.profile} · 原生工程编辑副本</b>
+            <p>已核对 {project.origin.pins} 个焊盘网络。移除 {project.origin.cacheRemoved} 个铺铜缓存，导出后要重铺。</p>
+            <small>原件 {project.origin.sha256.slice(0,12)} · V0 {project.sha256.slice(0,12)}</small>
+          </div>}
           {project?.geometry.schematic&&<RcSheet data={view?.graph.schematic??project.geometry.schematic}/>}
           <Board key={view?.sha256||project?.sha256} geometry={view?.graph.geometry||project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
           {project&&downloadable.current&&project.materialRows?.length>0&&<Acquisition
             main={{sha256:view?.sha256||project.sha256,file:view?.file||project.file,archive:view?.archive||project.archive,rows:view?.graph.materials?.rows||project.materialRows}}
             original={{sha256:project.sha256,file:project.file,archive:project.archive,rows:project.materialRows}}
-            version={view?.version||0} fill={fill} diagram={view?.graph.diagram||project.diagram}
+            origin={project.origin} version={view?.version||0} fill={fill} diagram={view?.graph.diagram||project.diagram}
             key={project.sha256+'-'+(view?.version||0)} family={String(data.id)}
             rows={view?.graph?.materials?.rows||project.materialRows} sha={view?.sha256||project.sha256}
             make={target=>candidate('study',target)} locked={!!busy||dirty||!!proposal} save={save}/>}
@@ -290,6 +323,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
             <button className="cp-primary cp-wide" disabled={!!busy||dirty||!downloadable.current} onClick={()=>downloadable.current&&save(view?.file||project.file,downloadable.current)}>{edited?'下载修改工程 .epro2':'下载评审工程 .epro2'}</button>
             <p className="cp-warn">原生 DRC 未运行。导入后请重铺、全检，再保存并关闭双标签，重开复检。</p>
           </div>:<button disabled={!ready} className="cp-primary cp-wide" onClick={()=>act('generate')}>确认参数并生成工程 <Icon path="M4 12h16m-6-6 6 6-6 6"/></button>}
+          {data.id!=='ADC'&&data.id!=='NODE'&&<>
           <h3 className="cp-price">物料估算</h3>
           {edited&&!quote&&<p className="cp-warn">旧报价已失效。请按当前版本重新核价。</p>}
           <div className="cp-count"><input aria-label="套数" inputMode="numeric" value={count} disabled={!ready} onChange={e=>{quantity(e.target.value);estimate(undefined);assess(undefined)}} placeholder="输入套数"/>套
@@ -298,7 +332,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           {project&&(data.id==='RC'||data.id==='LED')&&<button className="cp-outline cp-wide d15-button"
             disabled={!ready||!downloadable.current||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={inspectCost}>比较保护方案与替代料</button>}
           {assessment&&<CostDecision result={assessment} tier={tier} select={choose} fill={fill} disabled={!!busy||dirty}/>}
-          {quote?<Estimate q={quote}/>:<div className="cp-small">板框或装配不同，仅展示方案差异。</div>}
+          {quote?<Estimate q={quote}/>:<div className="cp-small">板框或装配不同，仅展示方案差异。</div>}</>}
           </div>
         </aside>
       </div>

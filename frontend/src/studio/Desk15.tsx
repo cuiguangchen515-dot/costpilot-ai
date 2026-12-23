@@ -17,6 +17,9 @@ export function EditThread({events,preview,disabled,confirm,cancel,target}:{even
  <div className="cp-user">{text}</div><section><b>工程助手 · 本地</b><p>{answer}</p></section></div>)}
  {p&&<section className="d15-plan" aria-label="待确认修改">
  <strong>{p.steps?.length||1} 项变更 · 确认后写入新版本</strong>
+ {p.frequencyGoal&&<p className="cp-reopen"><b>{p.frequencyGoal.channels.join('、')} · 目标 {p.frequencyGoal.hz} Hz</b><br/>
+   标称计算 {p.frequencyGoal.idealHz} Hz · 偏差 {p.frequencyGoal.errorPct}% · 允许 {p.frequencyGoal.tolerancePct}%<br/>
+   未计器件容差、采样负载或直流偏压。</p>}
  {(p.steps||[p]).map(s=><div className="d15-line" key={s.ref}>
  <b>{s.channel&&s.channel+' / '}{s.ref}　{s.old.Nominal} → {s.new.Nominal}</b>
  <div>{s.old.Value} → {s.new.Value}</div><small>{s.old.Supplier} → {s.new.Supplier}</small>
