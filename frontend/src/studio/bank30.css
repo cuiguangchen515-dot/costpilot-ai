@@ -1,0 +1,16 @@
+.bank30 fieldset{border:0;margin:0;padding:0;min-width:0}
+.bank30 .b30-panel{background:white;border:1px solid #d7e5df;padding:clamp(14px,2vw,26px);margin:16px 0;border-radius:14px;overflow:auto}
+.bank30 p,.bank30 small{font-size:14px;color:#486362;line-height:1.55;margin:9px 0}
+.bank30 p[role=alert]{color:#a73429}
+.bank30 .b30-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bank30 textarea{width:100%;padding:14px;font:inherit;line-height:1.6;margin:14px 0;border-radius:8px;background:#f6faf9;border:1px solid #adc2bf;resize:vertical}
+.bank30 .b30-file{cursor:pointer;color:#016857;text-decoration:underline;font-size:14px}
+.bank30 .b30-file input{max-width:12rem;margin-left:10px}
+.bank30 .b30-plan{background:#eff9f4;padding:18px;margin-top:12px;border-left:3px solid #14775a}
+.bank30 .b30-view{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin:18px 0}
+.bank30 .b30-view svg.cp-diagram{width:100%;height:auto;max-height:480px}
+.bank30 table{width:100%;font-size:14px;text-align:left;border-collapse:collapse;margin:10px 0}
+.bank30 th,.bank30 td{padding:10px 5px;border-bottom:1px solid #deebe8}
+.bank30 summary{cursor:pointer}
+.bank30 code{overflow-wrap:anywhere}
+@media(max-width:800px){.bank30 .b30-view{grid-template-columns:minmax(0,1fr)}}

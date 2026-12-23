@@ -59,9 +59,11 @@ class DeepSeek:
     @property
     def model(self):return settings()[2]
     def complete(self,text,action,correction):
+        return self.complete_tools(text,prompt(action,correction),functions())
+    def complete_tools(self,text,instruction,tools):
         host,path,model,token=settings()
-        payload={'model':model,'messages':[{'role':'system','content':prompt(action,correction)},
-                    {'role':'user','content':text}],'tools':functions(),'stream':False}
+        payload={'model':model,'messages':[{'role':'system','content':instruction},
+                    {'role':'user','content':text}],'tools':tools,'stream':False}
         raw=json.dumps(payload,ensure_ascii=False).encode()
         if token.encode() in raw:
             raise Failure('SECRET_IN_PROMPT')

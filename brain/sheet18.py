@@ -24,6 +24,10 @@ def view(doc):
         for _,p in c.items(sym,'POLY'):
             path([(x+v['x'],y+v['y']) for v in p['points']],'symbol')
         for pid,p in c.items(sym,'PIN'):
+            if p['rotation'] in (90,270):
+                px,py=x+p['x'],y+p['y']
+                path([(px,py),(px,py+(1 if p['rotation']==270 else -1)*p['length'])],'symbol')
+                continue
             check(p['rotation'] in (0,180),'PIN_ROTATION')
             sign=1 if not p['rotation'] else -1
             px,py=x+p['x'],y+p['y']

@@ -1,3 +1,4 @@
+import {Bank30} from './Bank30'
 import {Acquisition} from './Acquisition18'
 import type {Readback} from './Materials'
 import {PartsLibrary,EditThread,Versions,CostDecision,type Decision,type Journal} from './Desk15'
@@ -18,7 +19,7 @@ type Turn={status:string,reason?:string,question?:string,parameters?:Fields,obse
 type Project={origin?:import('./review24').Origin,diagram?:import('./Sheet18').Drawing,materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
 type Quote=Repriced|{demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
   rows?:{tier:string,width:number,height:number,missing:number,unboundRefs:string[],totalCNY:string|null,block:string[],items:{mpn:string,quantity:number,refs:string[]}[]}[]}
-type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
+type Catalog={bankOnly?:boolean,live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
 const samples=[
   ['四层 ADC 采集板','编辑八路并扩展为采集节点','四层 MCP3008 八路 ADC，3.3 V 供电，48×38 mm。','M3 6h18M3 12h18M3 18h18M8 3v18M16 3v18'],
   ['LDO 稳压板','分两轮补全电流','LDO，3.3 V 转 1.8 V，板子 32×20 mm，电流还没定。','M13 2 5 13h6l-1 9 9-12h-6z'],
@@ -66,6 +67,7 @@ function Estimate({q}:{q:Quote}){
     <small>来源 {q.priceSource==='NONE'||!q.priceSource?'未提供':q.priceSource} · {q.priceAsOf==='UNKNOWN'||!q.priceAsOf?'日期未知':q.priceAsOf} · 时效未核验。仅估算物料，不含制板、装配、运输。禁止据此下单。</small></div>
 }
 export default function Studio({integrated=false}:{integrated?:boolean}){
+  const [bank,setBank]=useState(true)
   const [catalog,setCatalog]=useState<Catalog>()
   const [turns,setTurns]=useState<{text:string,r:Turn}[]>([])
   const [session,setSession]=useState(''), [draft,write]=useState(''), [busy,setBusy]=useState(''), [err,warn]=useState('')
@@ -251,12 +253,14 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <div className="cp-logo"><span><Icon path="M2 12h5l3-8 4 16 3-8h5" size={25}/></span>CostPilot <em>AI</em></div>
       <div className="cp-title">对话设计</div><div className="cp-flex"/>
       {integrated&&<a href="/">项目总览</a>}
-      <button onClick={()=>help.current?.showModal()}><Icon path="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/>能力清单</button>
-      <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
+      {catalog&&!catalog.bankOnly&&<button className="cp-outline" onClick={()=>setBank(!bank)}>{bank?'经典工作台':'多路 RC'}</button>}
+      {!bank&&<><button onClick={()=>help.current?.showModal()}><Icon path="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/>能力清单</button>
+      <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button></>}
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S25–S27 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
-      <div className="cp-grid">
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S28–S30 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
+      <div hidden={!bank}><Bank30 api={api} save={save} online={!!catalog?.live}/></div>
+      <div hidden={bank}><div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
             <button onClick={report} disabled={!last||!!busy}><Icon path="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" size={16}/>导出记录</button></div>
@@ -338,7 +342,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
           </div>
         </aside>
       </div>
-      <footer>CostPilot AI · release=false <span>软件评审用途 · 未验证实物性能</span></footer>
+      </div><footer>CostPilot AI · release=false <span>软件评审用途 · 未验证实物性能</span></footer>
     </main>
     <dialog ref={help} className="cp-dialog"><div className="cp-rail"><h3>能力清单</h3><button onClick={()=>help.current?.close()}>关闭 ×</button></div>
       <p>选择电路族，查看已支持的参考规格。所有关键参数仍需由你明确提供。</p>
