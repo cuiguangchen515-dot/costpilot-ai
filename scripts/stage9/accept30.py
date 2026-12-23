@@ -92,6 +92,14 @@ def run(out=None):
         try:b.connectivity(doc,want,board)
         except ValueError:pass
         else:raise AssertionError('OPEN')
+    for issue in ['FRAME_OR_TITLE','OFF_GRID']:
+        d=b.compose(want,b.name(want))
+        page=b.c.page(d)
+        if issue=='FRAME_OR_TITLE':b.items(page,'TEXT')[0][1].update(x=770,y=700)
+        else:b.items(page,'COMPONENT')[1][1]['x']+=1
+        try:b.native_frame(d)
+        except ValueError as exc:assert str(exc)==issue
+        else:raise AssertionError(issue)
     print('MATCH | local studio API, mocked DeepSeek, tampering, disconnect, bounds | release=false')
 
 
@@ -99,7 +107,11 @@ def matrix():
     n=0
     for length in (2,3,4):
         for case in itertools.product([[1,10],[1,15],[2,10],[2,15]],repeat=length):
-            obj=b.generate(list(case))
+            spec=list(case)
+            obj=b.generate(spec)
+            pc=b.c.bridge.pcb_of
+            prev=pc(b.compose(spec,'SAME',legacy=True))
+            assert prev==pc(b.compose(spec,'SAME'))
             assert obj==b.recover(obj['archive'])
             n+=1
     assert n==336

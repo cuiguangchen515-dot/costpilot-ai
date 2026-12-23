@@ -61,7 +61,87 @@ def pins(spec):
     return {ref+'.'+str(i):net for ref,pair in netlist(spec).items() for i,net in enumerate(pair,1)}
 
 
-def compose(spec,title):
+def reflow_a4(page,spec):
+    """Map original pin and wire anchors together. Leave PCB primitives and IDs alone."""
+    anchors={}
+    for i,(depth,nf) in enumerate(spec):
+        sy=197+i*min(316,620//(len(spec)-1))
+        y={2:180,3:150,4:120}[len(spec)]+i*{2:270,3:190,4:140}[len(spec)]
+        xs={105:70,235:140,295:200,365:240,1325:930,1390:970,1450:1030}
+        for j in range(depth):
+            x=525+j*400 if depth==2 else 650
+            u=350+j*330 if depth==2 else 470
+            xs.update({x:u,x-30:u-30,x+30:u+30,x+188:u+140})
+        for x,u in xs.items():
+            for dy,dv in [(0,0),(10,10),(20,20),(33,20),(63,50),(93,80),(133,100)]:
+                anchors[x,sy+dy]=(u,y+dv)
+        anchors[125,sy-44]=(260,y+70)
+    offsets={}
+    centers={}
+    for kind,uid,v in page:
+        if kind=='COMPONENT' and uid!='ie0':
+            x,y=v['x'],v['y']
+            u,w=anchors[x,y]
+            offsets[uid]=(u-x,w-y)
+            v.update(x=u,y=w)
+        elif kind=='LINE':
+            for prefix in ('start','end'):
+                xx,yy=prefix+'X',prefix+'Y'
+                v[xx],v[yy]=anchors[v[xx],v[yy]]
+            if v['startY']==v['endY']:
+                seg=(abs(v['startX']-v['endX']),(v['startX']+v['endX'])//2,v['startY']-15)
+                key=v['lineGroup']
+                centers[key]=max(seg,centers.get(key,seg))
+        elif kind=='TEXT':
+            if v['value'].startswith('CH'):
+                u,w=anchors[v['x'],v['y']]
+                i=int(v['value'][2])
+                n,nf=spec[i-1]
+                v.update(x=u,y=w,fontSize=11,value=f'CH{i}   /   {n} STG   /   {frequency(n,nf):.3f} Hz')
+            elif v['x']==90:v.update(x=75,y=73,fontSize=16)
+            else:v.update(x=610,y=73,fontSize=10)
+    for _,a in items(page,'ATTR'):
+        parent=a['parentId']
+        if parent in offsets and a['x'] is not None:
+            dx,dy=offsets[parent]
+            a.update(x=a['x']+dx,y=a['y']+dy)
+        if a['key']=='NET':
+            _,x,y=centers[parent]
+            if a['value']=='GND':x,y=885,{2:180,3:150,4:120}[len(spec)]+85
+            a.update(x=x,y=y)
+
+
+def native_frame(doc,validate=True):
+    page=c.page(doc)
+    sym=doc['SYMBOL',c.children(page,'ie0')['Symbol']]
+    rects=[[v['dotX1'],v['dotY1'],v['dotX2']-v['dotX1'],v['dotY2']-v['dotY1']]
+           for _,v in items(sym,'RECT')]
+    title,outer,inner=sorted(rects,key=lambda a:a[2])
+    if validate:
+        def inside(x,y):
+            check(inner[0]+5<=x<=inner[0]+inner[2]-5 and inner[1]+5<=y<=inner[1]+inner[3]-5
+                  and (x<title[0]-5 or y<title[1]-5),'FRAME_OR_TITLE')
+        def grid(x,y):
+            check(x%10==y%10==0,'OFF_GRID')
+        for uid,v in items(page,'COMPONENT'):
+            if uid=='ie0':continue
+            grid(v['x'],v['y'])
+            for _,pin in items(doc['SYMBOL',c.children(page,uid)['Symbol']],'PIN'):
+                grid(v['x']+pin['x'],v['y']+pin['y'])
+        for _,v in items(page,'LINE'):
+            grid(v['startX'],v['startY'])
+            grid(v['endX'],v['endY'])
+        for _,points in sheet18.view(doc)['paths']:
+            for pt in points.split():inside(*map(float,pt.split(',')))
+        for t,_,v in page:
+            if t=='TEXT' or (t=='ATTR' and v['parentId']!='ie0' and v['valueVisible'] and v['value']):
+                x,y,u,w=quality.sheet_box(v)
+                inside(x,y)
+                inside(u,w)
+    return dict(rects=rects,legacy=not validate)
+
+
+def compose(spec,title,legacy=False):
     nets=netlist(spec)
     check(c.bridge.sha(BASE)==BASE_SHA,'SOURCE')
     source=c.docs(BASE)
@@ -218,6 +298,7 @@ def compose(spec,title):
         for (x,y),(u,v) in segs:
             add(page,'LINE',dict(items(old_s,'LINE')[0][1],lineGroup=wid,startX=x,startY=y,endX=u,endY=v))
         add(page,'ATTR',dict(label,parentId=wid,value=net,x=labels[net][0],y=labels[net][1],fontSize=10))
+    if not legacy:reflow_a4(page,spec)
     def outline(edge):
         a,b=mil(edge),mil(-edge)
         x,y=mil(WIDTH-edge),mil(-height+edge)
@@ -290,7 +371,7 @@ def connectivity(doc,spec,board):
 
 
 def name(spec):
-    return 'CP30_'+'_'.join(str(d)+str(n) for d,n in validate(spec))
+    return 'CP30R1_'+'_'.join(str(d)+str(n) for d,n in validate(spec))
 
 
 def check_labels(doc):
@@ -309,11 +390,12 @@ def check_labels(doc):
     return len(boxes)
 
 
-def generate(spec):
+def generate(spec,legacy=False):
     import studio
     with TemporaryDirectory() as td:
-        file=Path(td)/(name(spec)+'.epro2')
-        encode(compose(spec,file.stem),file)
+        title=name(spec).replace('CP30R1_', 'CP30_') if legacy else name(spec)
+        file=Path(td)/(title+'.epro2')
+        encode(compose(spec,file.stem,legacy=legacy),file)
         counts=c.audit(file,pins(spec))
         doc=c.docs(file)
         counts['sheetPins']=connectivity(doc,spec,False)
@@ -332,7 +414,7 @@ def generate(spec):
             rows.append(dict(ref=ref,model=a['Value'],supplier=a['Supplier'],value=a['Nominal']))
         return dict(file=file.name,archive=base64.b64encode(raw).decode(),sha256=hashlib.sha256(raw).hexdigest(),
                     spec=spec,hz=[frequency(*lane) for lane in spec],height=10*len(spec)+2,rows=rows,
-                    counts=counts,layout=layout,geometry=g,diagram=sheet18.view(doc))
+                    counts=counts,layout=layout,geometry=g,diagram=dict(sheet18.view(doc),frame=native_frame(doc,not legacy)))
 
 
 def recover(archive):
@@ -344,8 +426,8 @@ def recover(archive):
         check(len(z.infolist())==2 and all(x.file_size<3000000 and x.compress_type in (0,8)
             for x in z.infolist()),'ARCHIVE')
         title=json.loads(z.read('project2.json'))['title']
-        check(re.fullmatch(r'CP30_[12]1[05](?:_[12]1[05]){1,3}',title),'TITLE')
-        obj=generate([[int(k[0]),int(k[1:])] for k in title.split('_')[1:]])
+        check(re.fullmatch(r'CP30(?:R1)?_[12]1[05](?:_[12]1[05]){1,3}',title),'TITLE')
+        obj=generate([[int(k[0]),int(k[1:])] for k in title.split('_')[1:]],legacy=title.startswith('CP30_'))
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(obj['archive']))) as ref:
             check(sorted(z.namelist())==sorted(ref.namelist()) and all(
                 z.read(n)==ref.read(n) for n in ref.namelist()),'DRIFT')

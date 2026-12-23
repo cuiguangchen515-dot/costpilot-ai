@@ -42,12 +42,12 @@ h1,h2{margin:8px 0}strong{color:#75e3bc}p{max-width:920px}table{width:100%;borde
 .changed{background:#e2f6ed;color:#005e4a;font-weight:bold}.metric{font-size:1.35em;color:#126758}small{font-size:14px}summary{cursor:pointer;padding:14px 0;font-weight:bold}
 .views{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}.views>*{min-width:0}svg{width:100%;height:auto}.cp-rail{display:none}
 code{font-size:12px;overflow-wrap:anywhere;color:#607572}@media(max-width:760px){.views{display:block}table{font-size:13px}}
-</style><header><strong>COSTPILOT AI　 /　 S28 – S30　 /　 2026.12.24</strong>
-<h1>多路 RC 低通板 · 修改前后</h1><p>从导出的嘉立创工程回读坐标。展开 V1 对照原设计。PCB 图只显示走线、过孔和位号，字体与图框为预览效果。嘉立创原生导入、重铺、重开和两轮 DRC 待 Muse 验证。</p>
+</style><header><strong>COSTPILOT AI　 /　 S30 R1　 /　 2026.12.24</strong>
+<h1>原理图 A4 修订版 · 两组设计</h1><p>本页 V1 和 V2 均使用修订版生成，分别表示用户改动前后。按工程实际 A4 内外框和标题栏边界绘制。展开 V1 对照原设计。PCB 图只显示走线、过孔和位号，字体与图框为预览效果。旧版两板 PCB 均已重开，四轮 DRC 各 126 项零问题。原理图原有 22 和 43 条警告，现已调整排版，R1 仍需原生补验。</p>
 <strong>release=false　·　真实核价 INCOMPLETE　·　DeepSeek 仅模拟响应</strong></header>
 ${section('duo','01　双路板加一级','把 CH2 改成两级 10 nF。增加 R22、C22 和中间网络 MID2，CH1 保持原值。')}
 ${section('quad','02　四路板单独换容','把 CH3 电容改为 10 nF。只有 C31 改值，其他三路保持原值。')}
-<article><h2>复核范围</h2><p>空载估算使用理想电源和等值元件。两级无缓冲串接按 H(s) = 1 / (1 + 3sRC + (sRC)²) 计算，不含信号源阻抗、器差与负载。</p>
+<article><h2>补验范围</h2><p>两件 R1 的原理图元件、引脚和导线端点均按 10 单位格点放置。请在嘉立创里检查全页和标题栏、原理图 DRC 及拟更新差异。PCB 飞线数仍为 UNKNOWN。</p></article><article><h2>复核范围</h2><p>空载估算使用理想电源和等值元件。两级无缓冲串接按 H(s) = 1 / (1 + 3sRC + (sRC)²) 计算，不含信号源阻抗、器差与负载。</p>
 <p>演示单价按每颗电阻 0.012 元，10 nF 0.018 元，15 nF 0.036 元，接插件 0.12 元计算。接插件尚未绑定料号。未含板费、运费和贴装，不能用于采购或认定实际降本。</p></article></html>`
 fs.writeFileSync(process.argv[3],html)
 console.log('MATCH | Studio home + 4 schematics + 4 PCB renders, every reference present')
