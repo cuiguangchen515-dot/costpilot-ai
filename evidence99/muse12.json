@@ -1,0 +1,711 @@
+{
+  "kit": "303ada9922a3136e64140c14c1676c72640a3389c6ce387b1d8ac873fa9548ec",
+  "returned": "de1c6972a48cf5cba2fe6fde4da37008a39c8ffe83c93c6195c819d8f3d4aeb0",
+  "files": 63,
+  "date": "2026-12-23",
+  "version": "V4.1.128",
+  "status": "OFFLINE_AND_FOUR_NATIVE_SAMPLES_MATCH",
+  "native": [
+    {
+      "project": "CP11_RC_12e0af3205f1",
+      "sha256": "da9388a6b140c7cee68cbd647fe53ff0aaaaa1fa8c735db897c7a93545574906",
+      "counts": {
+        "parts": 4,
+        "pins": 8,
+        "nets": 3,
+        "tracks": 13,
+        "vias": 4,
+        "pours": 2,
+        "channels": 4
+      },
+      "score": 92.1,
+      "design": "MATCH_EXCEPT_FILL",
+      "nets": "MATCH",
+      "offlineSameAfterTitle": [
+        "CP11_RC_aaa4e91765c2.epro2"
+      ],
+      "unbound": [
+        "J1",
+        "J2"
+      ],
+      "drc": [
+        {
+          "time": "08:36:42",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "08:37:01",
+          "checked": 126,
+          "issues": 0
+        }
+      ],
+      "secondAirwires": 0,
+      "tabSequence": "OPERATOR_REPORTED",
+      "artifacts": {
+        "before.epro2": {
+          "name": "native/browser-download-20261223T003437.547194115Z-0-CP11_RC_12e0af3205f1_before.epro2",
+          "sha256": "95eb360110803981b99cb915e4921420e9984d7e6a10c448847cd3fece8a15b6"
+        },
+        "drc1.pdf": {
+          "name": "native/browser-page-20261223T003646.159831307Z-1.pdf",
+          "sha256": "2860bdc2f5e8eb689f7641616ebc681a8b9d7f0bbad7f5ffa8a4e52ae0cf4cfc"
+        },
+        "drc2.pdf": {
+          "name": "native/browser-page-20261223T003704.901888043Z-2.pdf",
+          "sha256": "53992102b8391e74b5a8e67e436bd1720ccb2c91266cf75b8869d2d382502a60"
+        },
+        "after.epro2": {
+          "name": "native/browser-download-20261223T003737.462532959Z-3-CP11_RC_12e0af3205f1_after.epro2",
+          "sha256": "caec20d1afc72303f22510f0f3acd3f42e0c8e3f2bccc8ef1581ba5bb4c0f159"
+        },
+        "pcb.enet": {
+          "name": "native/browser-download-20261223T003805.611409641Z-4-CP11_RC_12e0af3205f1_pcb.enet",
+          "sha256": "53528e16735cc4a8b5e64d86fe6676c5c7d3475010f861d96e3a76f1df1fa7aa"
+        },
+        "pcb.png": {
+          "name": "native/browser-download-20261223T003850.984030429Z-5-CP11_RC_12e0af3205f1_pcb.png",
+          "sha256": "1838b3ee2a433317f3053764ecb2ce38fd84be4ebb97011bbd644fa6be2f57cf"
+        },
+        "schematic.enet": {
+          "name": "native/browser-download-20261223T003918.220758093Z-6-CP11_RC_12e0af3205f1_schematic.enet",
+          "sha256": "5312d5036a618bc5630435ca71e57c28cc9d06e7eb831baf1a9574e0acba38fa"
+        },
+        "schematic.png": {
+          "name": "native/browser-download-20261223T003933.981282127Z-7-SCH_CP11_RC_12e0af3205f1_1-CP11_RC_12e0af3205f1_2026-12-23.png",
+          "sha256": "09f6960b109995ac31d510f566442d1c16a2fbfc1fc74d40ef8e4a3e7fbd0121"
+        }
+      }
+    },
+    {
+      "project": "CP10_TIMER_0f5b1f2bde",
+      "sha256": "6b99a3a15b6594feda7780e99000c4e7386113dbd9af167e50b3476e6ca3e5ea",
+      "counts": {
+        "parts": 8,
+        "pins": 22,
+        "nets": 6,
+        "tracks": 65,
+        "vias": 8,
+        "pours": 2,
+        "channels": 8
+      },
+      "score": 86.8,
+      "design": "MATCH_EXCEPT_FILL",
+      "nets": "MATCH",
+      "offlineSameAfterTitle": [
+        "CP10_TIMER_f4a95ac75d.epro2"
+      ],
+      "unbound": [
+        "C3",
+        "J1",
+        "J2"
+      ],
+      "drc": [
+        {
+          "time": "08:42:47",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "08:43:04",
+          "checked": 126,
+          "issues": 0
+        }
+      ],
+      "secondAirwires": 0,
+      "tabSequence": "OPERATOR_REPORTED",
+      "artifacts": {
+        "before.epro2": {
+          "name": "native/browser-download-20261223T004120.205322390Z-8-CP10_TIMER_0f5b1f2bde_before.epro2",
+          "sha256": "3dda0aa9fa5e1140a39008a778827e97c1d3f0fc9ef64df335b70138fa059eb0"
+        },
+        "drc1.pdf": {
+          "name": "native/browser-page-20261223T004251.071703531Z-9.pdf",
+          "sha256": "521b787741dc01b6a0b792b0cafe212fe2ba4e955e2a2e16964d418538adc16b"
+        },
+        "drc2.pdf": {
+          "name": "native/browser-page-20261223T004308.391832923Z-10.pdf",
+          "sha256": "77b837bfee2eaf1dae2dfefa7598b64d22d4a48d971ca78267bba4a129f33916"
+        },
+        "after.epro2": {
+          "name": "native/browser-download-20261223T004340.184617447Z-11-CP10_TIMER_0f5b1f2bde_after.epro2",
+          "sha256": "d6c1eda544c3c1ae10de82042e9b41a887f7b317ed59bc9aa671d88c671348eb"
+        },
+        "pcb.enet": {
+          "name": "native/browser-download-20261223T004402.835788071Z-12-CP10_TIMER_0f5b1f2bde_pcb.enet",
+          "sha256": "e9074f3112041d72c1a27c3861a7f2fc023d6d10fce4367d44a150e7f79b2e5b"
+        },
+        "pcb.png": {
+          "name": "native/browser-download-20261223T004429.530677196Z-13-CP10_TIMER_0f5b1f2bde_pcb.png",
+          "sha256": "9fc99ff4ec49f6ae919be9efaf6dddaeef98ae5c2eede45b625fbed32a0451e3"
+        },
+        "schematic.enet": {
+          "name": "native/browser-download-20261223T004458.345659336Z-14-CP10_TIMER_0f5b1f2bde_schematic.enet",
+          "sha256": "9f76f64acbc50f8b79ad72526da7b4a8545e233ee85e62132d185d376684628c"
+        },
+        "schematic.png": {
+          "name": "native/browser-download-20261223T004514.902526957Z-15-SCH_CP10_TIMER_0f5b1f2bde_1-CP10_TIMER_0f5b1f2bde_2026-12-23.png",
+          "sha256": "41e237b6eb66c32002a2d769e29ea78c4123fceca040fde5eeeddffd9cf4088c"
+        }
+      }
+    },
+    {
+      "project": "CP10_BUS4_d2f17503af",
+      "sha256": "fe4250d96b9386e27bc235653f5708b50f798dbb91ff4241cb97ea09708ba471",
+      "counts": {
+        "parts": 12,
+        "pins": 49,
+        "nets": 9,
+        "tracks": 113,
+        "vias": 33,
+        "pours": 4,
+        "channels": 12
+      },
+      "score": 88.6,
+      "design": "MATCH_EXCEPT_FILL",
+      "nets": "MATCH",
+      "offlineSameAfterTitle": [
+        "CP10_BUS4_e9a8871318.epro2"
+      ],
+      "unbound": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "J1",
+        "J2",
+        "R1",
+        "R2",
+        "R3",
+        "U2",
+        "U3",
+        "U4"
+      ],
+      "drc": [
+        {
+          "time": "08:48:18",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "08:48:36",
+          "checked": 126,
+          "issues": 0
+        }
+      ],
+      "secondAirwires": 0,
+      "tabSequence": "OPERATOR_REPORTED",
+      "artifacts": {
+        "before.epro2": {
+          "name": "native/browser-download-20261223T004700.198168186Z-16-CP10_BUS4_d2f17503af_before.epro2",
+          "sha256": "5fd61737e388e6845ffbd196a613a06dfd79061b837317bb52d32cb7b2e20a9c"
+        },
+        "drc1.pdf": {
+          "name": "native/browser-page-20261223T004821.930908152Z-17.pdf",
+          "sha256": "9069206fe401838d87f35854c9d8821b0bc29a91bcbe381565378ac6f03acd98"
+        },
+        "drc2.pdf": {
+          "name": "native/browser-page-20261223T004840.271645977Z-18.pdf",
+          "sha256": "d590f6ef33f23b4f2fb19abc018e10bd2bcdcfcb6d808203b107231e7703f3e4"
+        },
+        "after.epro2": {
+          "name": "native/browser-download-20261223T004914.172073001Z-19-CP10_BUS4_d2f17503af_after.epro2",
+          "sha256": "02b8187b27c371d622154b63f0e3e6c7dde5c1358873be663ecb9450ad6e5d3d"
+        },
+        "pcb.enet": {
+          "name": "native/browser-download-20261223T004948.524472313Z-20-CP10_BUS4_d2f17503af_pcb.enet",
+          "sha256": "abd0ec232484535be760c32e08a5be1240a638366981b02a0e4845c22c10d303"
+        },
+        "pcb.png": {
+          "name": "native/browser-download-20261223T005021.323711519Z-21-CP10_BUS4_d2f17503af_pcb.png",
+          "sha256": "ba3ca8a34324088c5bb578ce62130125c2aecc2bfbe7f0bdcc4d3a27fbf3e797"
+        },
+        "schematic.enet": {
+          "name": "native/browser-download-20261223T005055.921748220Z-22-CP10_BUS4_d2f17503af_schematic.enet",
+          "sha256": "98e3e23f94a437747b8f60496193ac0b902ad3466d99c01bb36ab4c8de7bab74"
+        },
+        "schematic.png": {
+          "name": "native/browser-download-20261223T005122.565842316Z-23-SCH_CP10_BUS4_d2f17503af_1-CP10_BUS4_d2f17503af_2026-12-23.png",
+          "sha256": "6808e77ba4492e5379cae3bcb392a7ada22087a210f3abbc25b6b5e9354e1474"
+        }
+      }
+    },
+    {
+      "project": "CP11_NODE6_036e3cf32b",
+      "sha256": "d33520f6a2f1c26139b0ec17e1244c019978ff252ccd1f0c65cbbb1736c67e76",
+      "counts": {
+        "parts": 42,
+        "pins": 142,
+        "nets": 35,
+        "tracks": 275,
+        "vias": 98,
+        "pours": 5,
+        "channels": 42
+      },
+      "score": 90.2,
+      "design": "MATCH_EXCEPT_FILL",
+      "nets": "MATCH",
+      "offlineSameAfterTitle": [
+        "CP11_NODE6_744521d00d.epro2",
+        "CP11_NODE6_9767dcc03b.epro2"
+      ],
+      "unbound": [
+        "C1",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "D1",
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6",
+        "J7",
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5"
+      ],
+      "drc": [
+        {
+          "time": "08:56:00",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "08:56:16",
+          "checked": 126,
+          "issues": 0
+        }
+      ],
+      "secondAirwires": 0,
+      "tabSequence": "OPERATOR_REPORTED",
+      "artifacts": {
+        "before.epro2": {
+          "name": "native/browser-download-20261223T005437.023028129Z-24-CP11_NODE6_036e3cf32b_before.epro2",
+          "sha256": "ff05445fa2a36d7e1c98eafe6c2407ccba0a907177e22f9837b7c88fa5026a6e"
+        },
+        "drc1.pdf": {
+          "name": "native/browser-page-20261223T005604.608352430Z-25.pdf",
+          "sha256": "5715e459f01e6e9507354a66f5cf653fc3a9e0cece17c14ad7e9a9b527bad77d"
+        },
+        "drc2.pdf": {
+          "name": "native/browser-page-20261223T005621.275680699Z-26.pdf",
+          "sha256": "8b15eb92c39c1f4852cce41905c78888938c09d3e45616bf81448af170d38c49"
+        },
+        "after.epro2": {
+          "name": "native/browser-download-20261223T005658.327420356Z-27-CP11_NODE6_036e3cf32b_after.epro2",
+          "sha256": "f141e989c3a3fa12e30af2df8d8b6d5702fcab61ab7a6d6695262f3002476631"
+        },
+        "pcb.enet": {
+          "name": "native/browser-download-20261223T005726.884589104Z-28-CP11_NODE6_036e3cf32b_pcb.enet",
+          "sha256": "c6c35ab4bc6f15ec4a9142b020032094912286d6ebf3c1fe93b115f4ac2ad7b6"
+        },
+        "pcb.png": {
+          "name": "native/browser-download-20261223T005758.969869658Z-29-CP11_NODE6_036e3cf32b_pcb.png",
+          "sha256": "5c1e9b2c449b726f4edc300f4024c530a7d6b5dee90fb84cea5a4a7fffe8595d"
+        },
+        "schematic.enet": {
+          "name": "native/browser-download-20261223T005832.540903781Z-30-CP11_NODE6_036e3cf32b_schematic.enet",
+          "sha256": "286232ff5683b894116d79e9ded88352beef0924ca616565aa5c5afb664eedd1"
+        },
+        "schematic.png": {
+          "name": "native/browser-download-20261223T005852.513583129Z-31-SCH_CP11_NODE6_036e3cf32b_1-CP11_NODE6_036e3cf32b_2026-12-23.png",
+          "sha256": "7873522d3ce57eb788cd017cac8af28813691ae284092fc76e759296ace6c618"
+        }
+      }
+    }
+  ],
+  "offline": {
+    "status": "SAMPLE_READBACK_MATCH",
+    "profiles": [
+      {
+        "profile": "RC",
+        "base": "CPAI1_RC_control.epro2",
+        "file": "CPAI1_RC_control.epro2",
+        "sha256": "3fa543acc1d297020b7ac2e189bf2a9040a916f8a9204f90073d707775c1f882",
+        "before": 92.1,
+        "after": 92.1,
+        "counts": {
+          "parts": 4,
+          "pins": 8,
+          "nets": 3,
+          "tracks": 13,
+          "vias": 4,
+          "pours": 2,
+          "channels": 4
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "LDO",
+        "base": "CPAI1_LDO_control.epro2",
+        "file": "CPAI1_LDO_control.epro2",
+        "sha256": "1adc77f68fec82de85426f680ec68517454427e0d136d802baa980efb4c6c132",
+        "before": 91.1,
+        "after": 91.1,
+        "counts": {
+          "parts": 5,
+          "pins": 12,
+          "nets": 3,
+          "tracks": 24,
+          "vias": 6,
+          "pours": 2,
+          "channels": 5
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "TIMER",
+        "base": "CPAI1_TIMER_control.epro2",
+        "file": "CP10_TIMER_f4a95ac75d.epro2",
+        "sha256": "65fab1b987d33b3bf4e98c5c316421b5ebb9be82452b4669bd00a75bc9af97c4",
+        "before": 70.8,
+        "after": 86.8,
+        "counts": {
+          "parts": 8,
+          "pins": 22,
+          "nets": 6,
+          "tracks": 65,
+          "vias": 8,
+          "pours": 2,
+          "channels": 8
+        },
+        "overlapsBefore": [
+          "C1"
+        ],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "AMP",
+        "base": "CPAI1_AMP_control.epro2",
+        "file": "CPAI1_AMP_control.epro2",
+        "sha256": "868e728550401d628e78e49fc0612cefefa285b10b162e1d13245906d264cbc9",
+        "before": 94.7,
+        "after": 94.7,
+        "counts": {
+          "parts": 6,
+          "pins": 16,
+          "nets": 5,
+          "tracks": 40,
+          "vias": 6,
+          "pours": 2,
+          "channels": 6
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "LED",
+        "base": "CPAI1_LED_control.epro2",
+        "file": "CP10_LED_74771fb0ef.epro2",
+        "sha256": "f2d7359c19e93abe4eda5f00d796756bc64ecee5f98a427839f215689455527b",
+        "before": 78.8,
+        "after": 94.8,
+        "counts": {
+          "parts": 3,
+          "pins": 6,
+          "nets": 3,
+          "tracks": 6,
+          "vias": 4,
+          "pours": 2,
+          "channels": 3
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "MCU",
+        "base": "CPAI1_MCU_control.epro2",
+        "file": "CP10_MCU_5da2095a98.epro2",
+        "sha256": "869d69aff284de67ed8f5289c336b73435eeafed19d79071568dee3068ca5bb5",
+        "before": 71.3,
+        "after": 96.3,
+        "counts": {
+          "parts": 5,
+          "pins": 32,
+          "nets": 14,
+          "tracks": 44,
+          "vias": 6,
+          "pours": 2,
+          "channels": 5
+        },
+        "overlapsBefore": [
+          "R1"
+        ],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "BUS4",
+        "base": "CPAI1_BUS4_control.epro2",
+        "file": "CP10_BUS4_e9a8871318.epro2",
+        "sha256": "eafdee460e669cd86c0314ed3e020c94231cf520b04efc15ebb59103ac916e95",
+        "before": 76.2,
+        "after": 88.6,
+        "counts": {
+          "parts": 12,
+          "pins": 49,
+          "nets": 9,
+          "tracks": 113,
+          "vias": 33,
+          "pours": 4,
+          "channels": 12
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "BUS6",
+        "base": "CPAI1_BUS6_control.epro2",
+        "file": "CP10_BUS6_84f67783c5.epro2",
+        "sha256": "aaae7e4ab2d47aaa6e041525e037d7c8f3e405d980f4d2f9d9db7e8fe3f31bdf",
+        "before": 75.0,
+        "after": 87.1,
+        "counts": {
+          "parts": 12,
+          "pins": 49,
+          "nets": 9,
+          "tracks": 107,
+          "vias": 38,
+          "pours": 5,
+          "channels": 12
+        },
+        "overlapsBefore": [],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "ADC4",
+        "base": "CPAI1_ADC4_control.epro2",
+        "file": "CP10_ADC4_e34faf1b0b.epro2",
+        "sha256": "602fde1fc7c9edeed167ed3827799e770a7f0a63f00d9032644686b8d90c17a4",
+        "before": 89.4,
+        "after": 97.4,
+        "counts": {
+          "parts": 25,
+          "pins": 73,
+          "nets": 22,
+          "tracks": 100,
+          "vias": 24,
+          "pours": 4,
+          "channels": 25
+        },
+        "overlapsBefore": [
+          "C11",
+          "C12",
+          "C14",
+          "C15",
+          "C16"
+        ],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "ADC6",
+        "base": "CPAI1_ADC6_control.epro2",
+        "file": "CP10_ADC6_824d68ed66.epro2",
+        "sha256": "688505e9f9bc79b1a6cf2bda4c3c721bca0768b5d783114ce5fc45bf40031bbd",
+        "before": 88.0,
+        "after": 96.0,
+        "counts": {
+          "parts": 25,
+          "pins": 73,
+          "nets": 22,
+          "tracks": 108,
+          "vias": 32,
+          "pours": 5,
+          "channels": 25
+        },
+        "overlapsBefore": [
+          "C11",
+          "C12",
+          "C14",
+          "C15",
+          "C16"
+        ],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "NODE4",
+        "base": "CPAI1_NODE4_control.epro2",
+        "file": "CP10_NODE4_97c3aa7653.epro2",
+        "sha256": "142ae8e262e6af4f5ccf36a6b1a5f99e90c7394093071d5f85c9e75890d1a104",
+        "before": 84.3,
+        "after": 92.3,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 276,
+          "vias": 76,
+          "pours": 4,
+          "channels": 42
+        },
+        "overlapsBefore": [
+          "C11",
+          "C12",
+          "C14",
+          "C15",
+          "C16",
+          "R2"
+        ],
+        "overlapsAfter": []
+      },
+      {
+        "profile": "NODE6",
+        "base": "CPAI1_NODE6_control.epro2",
+        "file": "CP10_NODE6_6267e54b81.epro2",
+        "sha256": "da3d193dd852fa7ee348cedd26e59395e8b013b9e4dd9ce8daf899245d1f7861",
+        "before": 82.2,
+        "after": 90.2,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 275,
+          "vias": 98,
+          "pours": 5,
+          "channels": 42
+        },
+        "overlapsBefore": [
+          "C11",
+          "C12",
+          "C14",
+          "C15",
+          "C16",
+          "R2"
+        ],
+        "overlapsAfter": []
+      }
+    ],
+    "combinations": [
+      {
+        "file": "CP11_NODE4_eb54b43f23.epro2",
+        "sha256": "6d5122c8c07c6b5f6f134290ee9e694952c7afa4b01ae3155bc56d20a65a22a6",
+        "layers": 4,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 276,
+          "vias": 76,
+          "pours": 4,
+          "channels": 42
+        }
+      },
+      {
+        "file": "CP11_NODE4_f264091400.epro2",
+        "sha256": "7425f29175d01003390fb9a9a83877c9dc6ffd1d184950a13afdd3f489bfd2f9",
+        "layers": 4,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 276,
+          "vias": 76,
+          "pours": 4,
+          "channels": 42
+        }
+      },
+      {
+        "file": "CP11_NODE6_744521d00d.epro2",
+        "sha256": "2293a0779babbbe4f28b9cd6534176da4eb7956690e54b9ba574c4e2b281a6c8",
+        "layers": 6,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 275,
+          "vias": 98,
+          "pours": 5,
+          "channels": 42
+        }
+      },
+      {
+        "file": "CP11_NODE6_9767dcc03b.epro2",
+        "sha256": "ec68eea8752803e758efe2fddbc92dc1a9a421719b26adf5919613a18ae3b173",
+        "layers": 6,
+        "counts": {
+          "parts": 42,
+          "pins": 142,
+          "nets": 35,
+          "tracks": 275,
+          "vias": 98,
+          "pours": 5,
+          "channels": 42
+        }
+      }
+    ],
+    "rc": {
+      "original": "CPAI1_RC_95cc066b97.epro2",
+      "edited": "CP11_RC_aaa4e91765c2.epro2",
+      "before": {
+        "label": "理想截止频率",
+        "unit": "Hz",
+        "value": 1061.033
+      },
+      "after": {
+        "label": "理想截止频率",
+        "unit": "Hz",
+        "value": 156.034
+      },
+      "equivalent": false
+    },
+    "pricing": {
+      "status": "INCOMPLETE",
+      "sameGeometry": true,
+      "idealHz": 1061.033,
+      "boards": 3,
+      "changed": "C1",
+      "scope": "CNY_TAX_INCLUDED_MATERIALS_AND_SHIPPING_ONLY",
+      "nativeUnbound": [
+        "J1",
+        "J2"
+      ],
+      "realQuote": "INCOMPLETE",
+      "verifiedSavingsCNY": null,
+      "allowPurchase": false,
+      "release": false,
+      "electricalEquivalence": "UNVERIFIED",
+      "scenarios": [],
+      "reason": "NO_SAME_DAY_LEDGER"
+    },
+    "nativeDRC": "NOT_RUN",
+    "release": false,
+    "muse": "PENDING"
+  },
+  "demands": 10,
+  "combined": "MUSE_PASS",
+  "regression12": "10_OPERATOR_REPORTED",
+  "browserClicks": "NOT_VERIFIED",
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "release": false
+}
