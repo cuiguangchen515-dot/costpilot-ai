@@ -8,7 +8,9 @@ esbuild.buildSync({stdin:{contents:`
  export {compare,ledger,yuan} from './src/studio/lot18'
  import {Acquisition} from './src/studio/Acquisition18'
  import {renderToStaticMarkup} from 'react-dom/server'
- export function render(family,rows,sha){return renderToStaticMarkup(<Acquisition family={family} rows={rows} sha={sha}/>)}
+ export function render(family,rows,sha,file,archive){
+   return renderToStaticMarkup(<Acquisition family={family} rows={rows} sha={sha} main={{rows,sha256:sha,file,archive}}/>)
+ }
 `,loader:'tsx',resolveDir:base},bundle:true,platform:'node',format:'cjs',jsx:'automatic',loader:{'.css':'empty'},
  define:{'process.env.NODE_ENV':'"production"'},outfile:f})
 const {compare,ledger,yuan,render}=require(f)
@@ -19,7 +21,9 @@ for(const key of ['adc4','adc6','node4','node6']){
  const report=JSON.parse(fs.readFileSync(path.join(folder,key,'report.json'),'utf8'))
  for(const obj of report.projects){
   const {target,materials}=obj.study,h=obj.sha256
-  const html=render(target,materials,h)
+  const bytes=fs.readFileSync(path.join(folder,key,obj.file))
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),h)
+  const html=render(target,materials,h,obj.file,bytes.toString('base64'))
   assert(html.includes(h.slice(0,12))&&html.includes('同一 BOM')&&html.includes('生成分区排版副本'))
   assert.equal(html.includes('扩成同层'),target==='ADC')
   const demo=ledger(materials,h,3,true)
