@@ -1,6 +1,10 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**S16–S18 联合交测 · 等待浏览器与原生验收 · release=false**
+**S16–S18 联合验收归档 · 四份分区副本通过原生验收 · 仅模拟核价 · release=false**
+
+[验收范围与遗留项](docs/S18_CLOSEOUT.md) · [回传核对记录](evidence99/muse18.json)
+
+**主工程 C17 越界与末轮报价工程归档仍待补齐**
 
 [联合验收操作](docs/S99_S16_S17_S18.md) · [冻结样本](evidence99/targets18.json) · [模拟比价结果](evidence99/lot18.json)
 
