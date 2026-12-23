@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-24",
+  "original": "5f3da93f9bdd9fd5cfe250998794a6e2f29346d5f3dc084053fcc21e6bc50249",
+  "supplement": "bd690d2174fc1cbaa4b37898675c3f9c2b3d0939e7201e524740d58ffe719828",
+  "cases": {
+    "ADC4": {
+      "source": "47489407c1c90685fcf27d1e36936351f830075c9dbe0ad28d5022fdafdf87d6",
+      "v0": "e5c0aba758a9",
+      "pins": 73,
+      "cacheRemoved": 4,
+      "layers": 4,
+      "score": 97.4,
+      "imported": true,
+      "prompt": "当前副本已完成通道排版。",
+      "pcbAttributes": 75,
+      "allAttributes": 82,
+      "visibleRefs": 25,
+      "nonAttributeSilk": 0,
+      "crops": {
+        "C11": [
+          978,
+          1181,
+          380,
+          300
+        ],
+        "C12": [
+          978,
+          1014,
+          380,
+          300
+        ],
+        "C15": [
+          978,
+          514,
+          380,
+          300
+        ],
+        "C16": [
+          978,
+          347,
+          380,
+          300
+        ]
+      }
+    },
+    "ADC6": {
+      "source": "c478121a517fef9c006660ad739f69e924d0517875ac73bd9b32f0b5e534ecc7",
+      "v0": "bb824a9eecb7",
+      "pins": 73,
+      "cacheRemoved": 5,
+      "layers": 6,
+      "score": 96.0,
+      "imported": true,
+      "prompt": "当前副本已完成通道排版。",
+      "pcbAttributes": 75,
+      "allAttributes": 82,
+      "visibleRefs": 25,
+      "nonAttributeSilk": 0,
+      "crops": {
+        "C11": [
+          978,
+          1181,
+          380,
+          300
+        ],
+        "C12": [
+          978,
+          1014,
+          380,
+          300
+        ],
+        "C15": [
+          978,
+          514,
+          380,
+          300
+        ],
+        "C16": [
+          978,
+          347,
+          380,
+          300
+        ]
+      }
+    },
+    "NODE4": {
+      "source": "07328953032fa1dfe5f9cc092ecaec0d554432758e2b8d1d6b1f1751962e0e3c",
+      "v0": "0d546230be76",
+      "pins": 142,
+      "cacheRemoved": 4,
+      "layers": 4,
+      "score": 92.3,
+      "imported": true,
+      "prompt": "当前副本已完成通道排版。",
+      "pcbAttributes": 126,
+      "allAttributes": 156,
+      "visibleRefs": 42,
+      "nonAttributeSilk": 0,
+      "crops": {
+        "C11": [
+          1293,
+          1149,
+          380,
+          300
+        ],
+        "C12": [
+          1293,
+          1041,
+          380,
+          300
+        ],
+        "C15": [
+          1293,
+          717,
+          380,
+          300
+        ],
+        "C16": [
+          1293,
+          608,
+          380,
+          300
+        ]
+      }
+    },
+    "NODE6": {
+      "source": "5fd756ed973bb16cb77c9c348127977601dd855ed29d88d2624cba398ee4f75a",
+      "v0": "96c6760c467f",
+      "pins": 142,
+      "cacheRemoved": 5,
+      "layers": 6,
+      "score": 90.2,
+      "imported": true,
+      "prompt": "当前副本已完成通道排版。",
+      "pcbAttributes": 126,
+      "allAttributes": 156,
+      "visibleRefs": 42,
+      "nonAttributeSilk": 0,
+      "crops": {
+        "C11": [
+          1293,
+          1149,
+          380,
+          300
+        ],
+        "C12": [
+          1293,
+          1041,
+          380,
+          300
+        ],
+        "C15": [
+          1293,
+          717,
+          380,
+          300
+        ],
+        "C16": [
+          1293,
+          608,
+          380,
+          300
+        ]
+      }
+    }
+  },
+  "nativeLayerToggle": "NOT_DOCUMENTED",
+  "lineCause": "UNKNOWN",
+  "newNativeDRC": "NOT_RUN",
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "release": false
+}
