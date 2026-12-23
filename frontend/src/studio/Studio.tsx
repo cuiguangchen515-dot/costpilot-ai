@@ -15,7 +15,7 @@ type Fields=Record<string,string|number>
 type Span={quote:string,turn:number,start:number,end:number}
 type Turn={status:string,reason?:string,question?:string,parameters?:Fields,observed?:Fields,missing?:string[],
   evidence?:Record<string,Span[]>,attempts?:{code:string}[],provider:string,model:string,revision:number}
-type Project={materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
+type Project={diagram?:import('./Sheet18').Drawing,materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
 type Quote=Repriced|{demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
   rows?:{tier:string,width:number,height:number,missing:number,unboundRefs:string[],totalCNY:string|null,block:string[],items:{mpn:string,quantity:number,refs:string[]}[]}[]}
 type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
@@ -181,7 +181,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
         if(sha!==r.sha256||r.quality.sha256!==sha||r.nativeDRC!=='NOT_RUN')throw Error('工程回读失败，请重新读取版本。')
         downloadable.current=new Blob([bytes],{type:'application/octet-stream'})
-        setView(rev)
+        setView({...rev,archive})
         if(op!=='inspect'||rev.version!==(view?.version||0)){
           stage(undefined);assess(undefined);choose('standard')
           say(op==='inspect'?'重新读取':op==='apply'?'确认应用':op==='restore'?'恢复版本':'撤销上一步','当前 V'+rev.version+' · '+rev.file+'，原生 DRC 待验证。')
@@ -218,9 +218,9 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:'S16-S18',journal,assessment,tier:assessment?tier:undefined,copies,edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:'S19-S21',journal,assessment,tier:assessment?tier:undefined,copies,edit:view?{...view,archive:undefined}:undefined,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
-    save('CostPilot_S18_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+    save('CostPilot_S21_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
   return <div className="cp">
     <header className="cp-top"><div className="cp-wrap">
@@ -231,7 +231,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S16–S18 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S19–S21 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -270,8 +270,11 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         </section>
         <aside className="cp-card cp-inspect">
           {project?.geometry.schematic&&<RcSheet data={view?.graph.schematic??project.geometry.schematic}/>}
-          <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
-          {project&&project.materialRows?.length>0&&<Acquisition
+          <Board key={view?.sha256||project?.sha256} geometry={view?.graph.geometry||project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
+          {project&&downloadable.current&&project.materialRows?.length>0&&<Acquisition
+            main={{sha256:view?.sha256||project.sha256,file:view?.file||project.file,archive:view?.archive||project.archive,rows:view?.graph.materials?.rows||project.materialRows}}
+            original={{sha256:project.sha256,file:project.file,archive:project.archive,rows:project.materialRows}}
+            version={view?.version||0} fill={fill} diagram={view?.graph.diagram||project.diagram}
             key={project.sha256+'-'+(view?.version||0)} family={String(data.id)}
             rows={view?.graph?.materials?.rows||project.materialRows} sha={view?.sha256||project.sha256}
             make={target=>candidate('study',target)} locked={!!busy||dirty||!!proposal} save={save}/>}

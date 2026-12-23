@@ -35,26 +35,45 @@ def filters(doc):
         rows.append(dict(channel=key,ref=ref,hz=hz(cap['nominal']),nominal=cap['nominal'],supplier=cap['supplier']))
     return rows
 
+def parse_edits(text):
+    """Parse the entire request or reject it. Never apply only the first valid clause."""
+    clauses=re.split(r'\s*(?:[，,；;]\s*(?:同时|并且|并|再)?|同时|并且)\s*',text.strip())
+    requested={}
+    token=r'CH[0-7](?:\s*(?:到|至|[-~～])\s*(?:CH)?[0-7])?'
+    for clause in clauses:
+        m=re.fullmatch(rf'(?:请\s*)?(?:把|将)?\s*({token}(?:\s*(?:、|和|与|及)\s*{token})*)'
+                       r'\s*的?\s*(?:滤波)?电容\s*(?:改为|设为|换成|改成|恢复为)\s*'
+                       r'([a-zA-Z0-9]+(?:\s*nF)?)\s*。?',clause,re.I)
+        if not m:
+            return c.unsupported('请完整指定 CH0 至 CH7 的电容，例如 CH0、CH2 电容改为 15 nF。'),None
+        raw=''.join(m[2].upper().split())
+        if raw.isdigit():
+            return c.result('NEEDS_INPUT',question='请补充电容单位 nF。'),None
+        for group in re.split('[、和与及]',m[1]):
+            ids=[int(n) for n in re.findall('[0-7]',group)]
+            if ids[0]>ids[-1]:
+                return c.unsupported('通道范围须从小到大。'),None
+            for i in range(ids[0],ids[-1]+1):
+                if i in requested:
+                    return c.result('NEEDS_INPUT',question=f'CH{i} 重复出现，请每路只指定一次。'),None
+                requested[i]=raw
+    return None,requested
+
+
 def build_filters(snapshot,family,text,title):
-    match=re.fullmatch(r'(?:请)?(?:把|将)?\s*CH([0-7])(?:\s*(?:到|至|[-~～])\s*(?:CH)?([0-7]))?'
-                       r'\s*的?\s*(?:滤波)?电容\s*(?:改为|设为|换成|改成)\s*([a-zA-Z0-9]+(?:\s*nF)?)\s*。?',
-                       text.strip(),re.I)
-    if not match:return c.unsupported('请指定通道和滤波电容，例如把 CH0 到 CH3 的滤波电容改为 15 nF。'),None
-    start,end=map(int,(match[1],match[2] or match[1]))
-    raw=''.join(match[3].upper().split())
-    if start>end:return c.unsupported('通道范围须从小到大。'),None
-    if raw.isdigit():return c.result('NEEDS_INPUT',question='请补充电容单位 nF。'),None
+    error,requested=parse_edits(text)
+    if error:return error,None
     with TemporaryDirectory() as folder:
         src=snapshot.write(folder)
         before=c.docs(src)
         opts=bank(before)
-        if raw not in opts:return c.unsupported('仅支持 10 nF 原规格、15 nF 候选或列表中的确切型号。'),None
-        replacement=opts[raw]
+        if not all(raw in opts for raw in requested.values()):return c.unsupported('仅支持 10 nF 原规格、15 nF 候选或列表中的确切型号。'),None
         rows=filters(before)
         graph=e.graph(before)
         doc=deepcopy(before)
         steps=[]
-        for i in range(start,end+1):
+        for i,raw in sorted(requested.items()):
+            replacement=opts[raw]
             ref=rows[i]['ref']
             old=e.triple(e.slot(before,ref)[0])
             check(old in opts.values(),'BASE_PART')
@@ -77,7 +96,7 @@ def build_filters(snapshot,family,text,title):
         back=deepcopy(actual)
         for step in steps:
             a,s,p,sym=e.slot(back,step['ref'])
-            check(e.triple(a)==replacement,'PART')
+            check(e.triple(a)==step['new'],'PART')
             a.update(step['old'])
             for k,val in step['old'].items():
                 for r in (s,p):

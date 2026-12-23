@@ -19,3 +19,5 @@
 .ac-viewport{max-height:460px;overflow:auto;margin:8px 0;border:1px solid #bfcfc7;background:#fffdf7}
 .ac-viewport svg{display:block}
 .ac-large{width:2100px}
+
+.cp21-pair{padding:10px 12px;border-left:3px solid #08735a;background:#eef8f3;margin:12px 0}.ac18 .ac-result .cp21-pair+button{background:#076a56;color:white;width:100%}.ac18 .ac-result small{color:#435e58}.ac18 h3:not(:first-child){margin-top:20px}

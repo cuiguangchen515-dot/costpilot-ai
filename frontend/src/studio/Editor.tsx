@@ -6,7 +6,8 @@ type Part={Nominal:string,Value:string,Supplier:string}
 type Metric={label:string,value:number,unit:string}
 type Change={channel?:string,steps?:Change[],ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
-export type Revision={quality:Grade,status:string,version:number,timeline:{index:number,command:string,file:string,sha256:string}[],history:Change[],file:string,sha256:string,graph:{
+export type Revision={archive?:string,quality:Grade,status:string,version:number,timeline:{index:number,command:string,file:string,sha256:string}[],history:Change[],file:string,sha256:string,graph:{
+  diagram?:import('./Sheet18').Drawing,geometry?:import('./Board').Geometry,
   filters?:{ref:string,nominal:string,channel:string,hz:number,supplier:string}[],materials?:Readback,schematic?:import('./RcSheet').Sheet
   parts:Record<string,{supplier?:string,pins:Record<string,string>,nominal:string,channel:string}>,
   nets:Record<string,{tracks:string[],vias:string[],pins:string[]}>,

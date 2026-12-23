@@ -154,6 +154,9 @@ class Studio:
             if q['id'] in ('ADC','NODE','RC'):
                 import materials99
                 materials=materials99.inspect(core.docs(project),q['id'])['rows']
+            if q['id'] in ('ADC','NODE'):
+                import sheet18
+                r['diagram']=sheet18.view(core.docs(project))
             return dict(r,materialRows=materials,quality=quality.assess(project),revision=rev,trace=engine.trace,geometry=geometry(project),
                         archive=base64.b64encode(content).decode('ascii'))
 

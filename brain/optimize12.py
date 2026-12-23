@@ -104,6 +104,17 @@ def make(src,folder,title,family,layers=None):
         if candidate!=src:
             with output.open('xb') as stream:
                 stream.write(candidate.read_bytes())
+        elif family in ('ADC','NODE'):
+            # A clean organized master still needs a separate, named review copy.
+            for (kind,_),records in doc.items():
+                if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
+                    q.one(v for _,v in c.items(records,'META'))['title']=title
+            q.check(c.sync_new_frame(doc,title),'COPY_FRAME')
+            output=Path(folder)/(title+'.epro2')
+            q.check(not output.exists(),'EXISTS')
+            c.bridge.encode(src,doc,output)
+            q.check(c.docs(output)==doc and q.evaluate(doc)['decision']=='GEOMETRY_OK','COPY_READBACK')
+            c.audit(output,c.pin_map(orig))
         else:
             output=src
         return output,edits,extra
@@ -114,7 +125,7 @@ def compose(src,folder,title,family,layers):
     q.check(c.validate(old)['status']==c.validate(new)['status']=='VALID','VALIDATION')
     with TemporaryDirectory() as tmp:
         baseline=Path(tmp)/src.name
-        c._materialize(old,baseline)
+        c._materialize(old,baseline,organized=True)
         q.check(c.docs(src)==c.docs(baseline),'SOURCE_DRIFT')
         target=Path(tmp)/('CPAI1_NODE'+str(layers)+'_base.epro2')
         c._materialize(new,target)

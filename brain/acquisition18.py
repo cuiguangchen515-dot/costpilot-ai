@@ -56,6 +56,16 @@ def arrange(doc,family):
     sheet = c.page(doc)
     xy,headings = plan(family)
     check(set(parts)==set(xy),'LAYOUT_PROFILE')
+    # V0 and edited main sheets are already arranged. Never shift their labels twice.
+    texts = [v for _,v in c.items(sheet,'TEXT')]
+    if any(v['value']==headings[4][0] for v in texts):
+        check(all((v['x'],v['y'])==xy[ref] for ref,(_,v) in parts.items()),'LAYOUT_POSITION')
+        for index,(caption,x,y) in enumerate(headings):
+            item=one(v for v in texts if (v['x'],v['y'])==(x,y))
+            check(item['value']==caption or (index==3 and item['value'].startswith(caption+'   /   ')),
+                  'LAYOUT_HEADING')
+        return dict(groups=[v[0] for v in headings[:4]],pins=len(wires),designatorSize=9,
+                    netSize=7.5,positions=xy)
     shifts = {}
     for ref,(uid,v) in parts.items():
         x,y = xy[ref]
@@ -95,6 +105,24 @@ def arrange(doc,family):
     check({i:t[:2] for i,t in wires.items()}=={i:t[:2] for i,t in after.items()},'PIN_OWNER')
     return dict(groups=[v[0] for v in headings[:4]],pins=len(after),designatorSize=9,
                 netSize=7.5,positions=xy)
+
+
+def organize_main(doc,family):
+    original=deepcopy(c.bridge.pcb_of(doc))
+    pins=c.pin_map(original)
+    info=arrange(doc,family)
+    moves=optimize12.clear_labels(doc)
+    check(info['pins']==len(pins),'MAIN_PINS')
+    check(c.pin_map(c.bridge.pcb_of(doc))==pins,'MAIN_NETS')
+    restored=deepcopy(c.bridge.pcb_of(doc))
+    attrs=dict(c.items(restored,'ATTR'))
+    for move in moves:
+        obj=attrs[move['id']]
+        check(obj['key']=='Designator' and obj['value']==move['ref'],'MAIN_SILK')
+        obj['x'],obj['y'],obj['angle']=move['old']
+    check(restored==original,'MAIN_COPPER')
+    g=quality.evaluate(doc)
+    check(g['decision']=='GEOMETRY_OK' and not g['issues'],'MAIN_GEOMETRY')
 
 
 def make(src,folder,family,layers,target,suffix):

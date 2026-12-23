@@ -31,6 +31,11 @@ class Editor:
             doc=core.docs(path)
             graph=inspect(doc,self.family)
             graph['materials']=materials99.inspect(doc,self.family)
+            if self.family in ('ADC','NODE'):
+                import sheet18
+                from studio import geometry
+                graph['diagram']=sheet18.view(doc)
+                graph['geometry']=geometry(path)
             report = quality.assess(path)
         return core.result(status,quality=report,timeline=[dict(index=i,sha256=st[-1].digest,
                            file=st[-1].file,command=label) for i,(st,_,label) in enumerate(self.saved)],version=version,history=list(plans),graph=graph,

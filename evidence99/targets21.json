@@ -1,0 +1,38 @@
+[
+  {
+    "case": "ADC4",
+    "file": "browser/CP14_ADC_455932277a9c.epro2",
+    "sha256": "b440a4ae5276c5ceca1829548bfe6a5b28b57d851162557522c79389d153aa95",
+    "score": 97.4,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE6",
+    "file": "node6/CP14_NODE_2171648b0da8.epro2",
+    "sha256": "76dbcb17e646485b8fb23d5b60bac38fe2de69c39c16018fab0d22e9725524e2",
+    "score": 90.2,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "ADC6",
+    "file": "adc6/CP14_ADC_79939c3f8a9d.epro2",
+    "sha256": "118609e33afce974c064601ab2736bfa2a001e9b54d447266fecbe7d748813d1",
+    "score": 96.0,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE4",
+    "file": "node4/CP14_NODE_265a79eae0e8.epro2",
+    "sha256": "71c646d3cec0dde6ae7578e4d258029b5c34b77ba70112af716332aad83f3790",
+    "score": 92.3,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  }
+]

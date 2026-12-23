@@ -181,7 +181,7 @@ def restore_frame(before,back,title):
         check(sync_new_frame(back,title,verify=True),'FRAME_REMOVED')
         sync_new_frame(back,old)
 
-def _materialize(q,target):
+def _materialize(q,target,*,organized=False):
     # Stamp only the new output. The original templates and prior releases are unchanged.
     with tempfile.TemporaryDirectory() as tmp:
         source=Path(tmp)/target.name
@@ -196,6 +196,9 @@ def _materialize(q,target):
         else:
             heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
             sync_new_frame(data,target.stem)
+        if organized and q['id'] in ('ADC','NODE'):
+            from acquisition18 import organize_main
+            organize_main(data,q['id'])
         bridge.encode(source,data,target)
         check(docs(target)==data,'VERSION_READBACK')
         return counts
@@ -233,7 +236,7 @@ def _write_validated(q,out,valid):
     title='CPAI1_'+q['id']+str(q.get('layers',''))+'_'+secrets.token_hex(5)
     with tempfile.TemporaryDirectory() as tmp:
         project=Path(tmp)/(title+'.epro2')
-        counts=_materialize(q,project)
+        counts=_materialize(q,project,organized=True)
         content=project.read_bytes()
     out=Path(out);out.mkdir(exist_ok=True,parents=True)
     with (out/project.name).open('xb') as f:f.write(content)

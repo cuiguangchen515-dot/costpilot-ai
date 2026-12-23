@@ -17,6 +17,6 @@ export function Sheet({d}:{d:Drawing}){
  return <div>
   <button type="button" onClick={()=>set(!zoom)}>{zoom?'查看全页':'放大原理图'}</button>
   <div className="ac-viewport"><div className={zoom?'ac-large':''}><Diagram d={d}/></div></div>
-  <p>按副本坐标回读，字体及图框为示意。放大后可滚动查看。</p>
+  <p>按工程坐标回读，字体及图框为示意。放大后可滚动查看。</p>
  </div>
 }

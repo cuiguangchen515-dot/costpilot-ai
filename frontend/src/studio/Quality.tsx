@@ -22,7 +22,7 @@ export function Quality({grade:g,disabled,make,save,bus,combo}:{combo?:boolean,b
     (i.kind==='SHEET_EDGE'&&i.target.startsWith('C17/Nominal')))
   const candidate=copy?.quality
   return <section className="cp-grade" aria-label="工程可读性">
-    <div className="cp-rail"><h3>{copy?.layout?'原版可读性评分':'可读性评分'}</h3><span className={ok?'cp-ok':'cp-hold'}>{ok?'几何达标 · 待 DRC':'验收拦截'}</span></div>
+    <div className="cp-rail"><h3>{copy?.layout?'原版可读性评分':'主工程可读性评分'}</h3><span className={ok?'cp-ok':'cp-hold'}>{ok?'几何达标 · 待 DRC':'验收拦截'}</span></div>
     <div className="cp-summary">
       <div><strong>{g.score}</strong><small> / 100</small><div className="cp-small">门槛 {g.threshold} 分</div></div>
       <div>{categories.map(([key,name,max])=><div className="cp-factor" key={key}>
