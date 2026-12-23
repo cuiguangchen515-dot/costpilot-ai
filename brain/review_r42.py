@@ -49,8 +49,13 @@ def desktop(d):
 
 
 def web(files):
-    png=['open.png','closed.png','reopened.png','pcb.png']
+    png=['pcb.png']
     pdf=['drc1.pdf','drc2.pdf']
+    for state in ('open','closed','reopened'):
+        variants=[state+ext for ext in ('.png','.pdf') if state+ext in files]
+        check(variants,'INCOMPLETE_WEB')
+        check(len(variants)==1,'AMBIGUOUS_STATE')
+        (png if variants[0].endswith('.png') else pdf).append(variants[0])
     need=png+pdf+['before.epro2','after.epro2','pcb.enet','schematic.enet','notes.md']
     check(all(k in files and files[k] for k in need),'INCOMPLETE_WEB')
     check(files['notes.md'].decode('utf-8-sig').strip(),'EMPTY_NOTES')
@@ -159,9 +164,26 @@ def replay_reviewed_web(path):
                 release=False,realQuote='INCOMPLETE',verifiedSavingsCNY=None,
                 evidence={n:sha(v) for n,v in files.items()})
 
+def reviewed_v2(path):
+    """The visual verdict applies exclusively to the five PDFs reviewed on 2026-12-23."""
+    result=inspect_return(path)
+    check(result['sha256']=='dac11eb6451f323a070727d8194c36e8550fe4156c9d944ddbfbfc0344a54b89',
+          'UNREVIEWED_WEB_ARCHIVE')
+    with ZipFile(path) as z:
+        evidence={n:sha(z.read(n)) for n in z.namelist()}
+    result.pop('checks')
+    return dict(result,case=NAME,version='V4.1.128',status='S9_FUNCTIONAL_COMPLETE',
+                scope='WEB_R42_EXISTING_COPY',reopen='REOPEN_DRC_CLEAN',
+                tabObservations=['07:51:34 PCB','07:51:55 SCH only','07:52:13 PCB'],
+                nativeDRC=[dict(time='2026-12-23 '+t,items=126,problems=0) for t in ('07:52:31','07:52:55')],
+                save='OPERATOR_REPORTED',saveConfirmation='UNKNOWN',airwires='UNKNOWN',
+                repour='NOT_RUN',desktopPrevious='PCB_STILL_OPEN',evidence=evidence)
+
+
 if __name__=='__main__':
     try:
-        result=(replay_reviewed_web(Path(sys.argv[2])) if sys.argv[1]=='--reviewed-web'
+        result=(reviewed_v2(Path(sys.argv[2])) if sys.argv[1]=='--reviewed-v2' else
+                replay_reviewed_web(Path(sys.argv[2])) if sys.argv[1]=='--reviewed-web'
                 else inspect_return(Path(sys.argv[1])))
         print(json.dumps(result,ensure_ascii=False,indent=2))
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,BadZipFile,RuntimeError) as exc:
