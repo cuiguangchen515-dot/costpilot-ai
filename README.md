@@ -1,6 +1,10 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**S19–S21 联合交测 · 主工程原生复验待回传 · release=false**
+**S19–S21 指定模板联合验收通过 · 四份主工程重开双轮 DRC 均为 0 · release=false**
+
+[本轮结论与限制](docs/S21_CLOSEOUT.md) · [验收记录](evidence99/muse21.json)
+
+四份主工程的 C17 越界已消除。ADC4 浏览器下载与工程报价记录恢复件一致。模拟及虚构手填样本修改前后金额均未变化，未验证真实降本。飞线数未显示。
 
 [交测步骤](docs/S99_S19_S20_S21.md) · [四份主工程](evidence99/targets21.json)
 

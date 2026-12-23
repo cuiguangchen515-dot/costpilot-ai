@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-23",
+  "kit": "d95762700272baef37da6d6c2fae6c5ce2ffbcb152ae05e63f26cae5db0a245a",
+  "returned": "77bd516dbcabf0e52f9d6e233546508e83849e692ec8a2131417185670282b3c",
+  "offlineSteps": 60,
+  "offlineProjects": 8,
+  "records": {
+    "browser": {
+      "version": 1,
+      "recordSHA256": "68b778f87689a02b333376dd461af2d8a2944d4a7a505a7f05c199f013b67610",
+      "simulatedCNY": [
+        78,
+        78
+      ],
+      "restored": "record_0d30f097e9",
+      "V1": "b440a4ae5276c5ceca1829548bfe6a5b28b57d851162557522c79389d153aa95",
+      "V0": "b9ea4a05c9413f2d47bb7548aa4ea3cd14261bcd3d3851c5ee76866e45643a0f"
+    },
+    "step3": {
+      "version": 1,
+      "recordSHA256": "7af7b69a9643f631d0f55ceae69bd6a32723d366f8e069418d706e7228feca2c",
+      "simulatedCNY": [
+        78,
+        78
+      ],
+      "restored": "record_9e33756c41",
+      "V1": "e121f5f57f05cfd54ea08e966ba77c2db1bdeab692dadab78f55a9888fa4632b",
+      "V0": "eae03474e298e12c2f0e89934697bcdec85acc6a26df1d434009ff9604aed1c5"
+    },
+    "step4": {
+      "version": 3,
+      "recordSHA256": "c21ff38f711d1fc942385c02c4b2bbb3590efa4eeb41ecb47276261a5b7fcc5d",
+      "simulatedCNY": [
+        78,
+        78
+      ],
+      "V1": "50786614fa0cc4c8f67074d06ff518eb880f7e06f2edfbccbfe3a0a8d6aa1750",
+      "V0": "85624a70f73dd8d53f7aaa6fff2b38ea9a4d4d44ea0cfe7f8cfbcbb68cce510d"
+    }
+  },
+  "native": {
+    "ADC4": {
+      "frozen": "b440a4ae5276c5ceca1829548bfe6a5b28b57d851162557522c79389d153aa95",
+      "components": 25,
+      "pins": 73,
+      "poured": 4,
+      "C17Bottom": 921.5,
+      "score": 97.4,
+      "files": {
+        "after.epro2": "7b05561e3fb06560062d27d69e66f3ea9d78f532e659dca836fbc3208bdf6d81",
+        "before.epro2": "a8f536e7c60373830cd8e3f28e0369b5c583c166fa3f055ebff56a469cd614e2",
+        "closed.pdf": "90b518e2c6a02ff7ac22e061985cec2ec5cb5008c3621810f83bb0eae5573f71",
+        "drc1.pdf": "36155e21be5a81663dd7cec02bef8cdb26a88149a0814f9c5f5b711a22cefaf6",
+        "drc2.pdf": "c4cb42d278b27fffe66e71d44719cb4be4e1e75ac3e39ada9cf36e8d609e1a6e",
+        "open.pdf": "fc0ba5ecf775e143a66e82ccb5e4dfbd32a57ab51d20069e94650f35321d096e",
+        "pcb.enet": "73f553b29b97604d8f7779a52798e62a7f7b50868d84a7251fbe6bdd85b670e4",
+        "pcb.png": "329ffbe9b98b20e27417dc7d67a092efd96fa803d9f2407628ead2b228496cea",
+        "reopened.pdf": "5a5d1d69b56a06af66bd831eb82e9f584466367dbc8103a194754594cb840807",
+        "schematic.enet": "2df2bdbd44e0870238486885d4b0a53c8d23af1a878ea3e14a55a0f79b2da3f8",
+        "schematic.png": "b0c8a68900961bb8077675a9fcf004afd443b5f0156f7cabe3f2f36072941f9f"
+      },
+      "manualPDF": {
+        "times": [
+          "18:54:44",
+          "18:54:56"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "NODE6": {
+      "frozen": "76dbcb17e646485b8fb23d5b60bac38fe2de69c39c16018fab0d22e9725524e2",
+      "components": 42,
+      "pins": 142,
+      "poured": 5,
+      "C17Bottom": 974.5,
+      "score": 90.2,
+      "files": {
+        "after.epro2": "2977923f4ecf45c5629650b0ad851590e97ada9d9c234be6ccafa348864b0064",
+        "before.epro2": "d7eb3980bf03792bd998b54e3033fb9de3c42c2994ab9760b26f4a504d4f6cf8",
+        "closed.pdf": "bff8d64c064d823fcb731571e2b2a159e539aeea7b06ad1740ba78cab3d8069f",
+        "drc1.pdf": "837c06ddb8a5f14796d03647c9565a68e08834962bc5cadd71dd3a96a1a16b8e",
+        "drc2.pdf": "a55fef65b7156853c73953542d1395ae061a3cc30ea2269475fcab486ed07356",
+        "open.pdf": "bd74673d387c91bad293c5ef1bcdd371565d9f0f3321c3ff5b52c34d1e09144a",
+        "pcb.enet": "52ecee56ce3de0c76a8c6418c8dbe731a0d9f80f2fd6825fb065e3151103bc95",
+        "pcb.png": "5c1e9b2c449b726f4edc300f4024c530a7d6b5dee90fb84cea5a4a7fffe8595d",
+        "reopened.pdf": "373c4ff74d99570df70fe8874ad2c02ee535f077b6e7b4944afaaed8f964c24e",
+        "schematic.enet": "82720f4cbe2aac895e82c52c23b5fd35df3e2e37bbe01bcb6c576f90dd6e847b",
+        "schematic.png": "4d4b3d4bbf7e0abe6f518e86fb7706da05e2beaa868ac2cb637bbec4325246c8"
+      },
+      "manualPDF": {
+        "times": [
+          "19:13:49",
+          "19:14:04"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "ADC6": {
+      "frozen": "118609e33afce974c064601ab2736bfa2a001e9b54d447266fecbe7d748813d1",
+      "components": 25,
+      "pins": 73,
+      "poured": 5,
+      "C17Bottom": 921.5,
+      "score": 96.0,
+      "files": {
+        "after.epro2": "a66b87bfab3b9e96547b9254517b864aea49e73dffa728c37c6e37ecc9a3c11c",
+        "before.epro2": "803d40a16ae80fc3543baccc66c18e15a4013f606cd18fb3c0ba8ba4cfae4cfb",
+        "closed.pdf": "2892e41dab57b203bf86abe0dbee63e60db87826665778053298838db98ff1f7",
+        "drc1.pdf": "edc807ddf8a68733975ec8d9b9c667ec9a8a87b09c10b33f11767243282b39ab",
+        "drc2.pdf": "2e8c2f01f84a84eafd03691d2390900810d7f38c1caf0299c540d71cb17d7971",
+        "open.pdf": "0d45e07706693946718e52f633cab5540152d930c7eb459cc99fd640f36dd869",
+        "pcb.enet": "7b9c88eed21c2f154494e3cc0ff5a2a4742ec9e229eb6905c83231befdde0b48",
+        "pcb.png": "2e70341a2ae911c89f4c064cfdf5b65dd530a6f44b147fe3595f8e4ef882688e",
+        "reopened.pdf": "1c42953d9e95132ad400de05d8cf3b2de7f58794b40aa2e3f0acb029cea16243",
+        "schematic.enet": "07b671644f1386a7b0633f22e9b945dde99556530464ef619ae319cfd0f352bc",
+        "schematic.png": "e4e2ad12abbb07c402422372431d5d3bb8d6ca68a23b79f5699ecded24195b71"
+      },
+      "manualPDF": {
+        "times": [
+          "19:07:00",
+          "19:07:17"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "NODE4": {
+      "frozen": "71c646d3cec0dde6ae7578e4d258029b5c34b77ba70112af716332aad83f3790",
+      "components": 42,
+      "pins": 142,
+      "poured": 4,
+      "C17Bottom": 974.5,
+      "score": 92.3,
+      "files": {
+        "after.epro2": "2a71533036fb72a83c8829a20d3034f216d6784bea1a7e479d4fdeab5606c83a",
+        "before.epro2": "98b987912a44d0c1ab463214dc830a8a485a68a7f3b2cb196258ac5cce021494",
+        "closed.pdf": "c387da2786088cbf1480e514600a74c54142a04f35244f707f7a05d72610757e",
+        "drc1.pdf": "739da20405c8927d61435172724b796c9775c0ae34021395318d1a48c36107c4",
+        "drc2.pdf": "ea2725eb115b0df7fde9a3b98a6a5371763ee2de2c76d553a581893b3e99f249",
+        "open.pdf": "32b80bfd02bc88497b97c511aa8d659de856269fa16a98f9717c85ac9db52ff5",
+        "pcb.enet": "66dc913e3103c2475f8f4e36c04563930687097780fa46981b8e36afefc3a1c6",
+        "pcb.png": "e23e0a8451434c2055b920e204d92430b1dae0b2a17cd81850ea5077f7175f7f",
+        "reopened.pdf": "d67e389e0dfc9052036999a839f0d304633c91a0e01e9758798fab4f538b0f8a",
+        "schematic.enet": "77f3987cc0cea2cff9dbbef55572ef591240c3258315b500c421f358719d20b4",
+        "schematic.png": "0184a9a53817616138b002aed0b04da40b3e6e4fa0ac11baf62c3b7e0292eed4"
+      },
+      "manualPDF": {
+        "times": [
+          "19:00:59",
+          "19:01:12"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    }
+  },
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "allowPurchase": false,
+  "release": false
+}
