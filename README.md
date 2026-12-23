@@ -1,8 +1,10 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**S13–S15 工作台主流程与原生专项通过 · S15.1 搜索待浏览器复验 · release=false**
+**S13–S15 软件联合验收通过 · S15.1 浏览器搜索复验通过 · release=false**
 
-[联合交测说明](docs/S99_S13_S14_S15.md)　主对话可以预览和确认工程变更，支持会话历史恢复。BUS4 可分区，ADC 和 NODE 可分组改滤波电容。报价比较区分同标称物料差额与整板降本。[四件原生工程复核](docs/S15_Muse_Result.md) · [工作台验收结论](docs/S15_Workbench_Result.md) · [仅复验器件搜索](docs/S15_1_Muse.md)
+[最终收尾结论](docs/S15_CLOSEOUT.md) · [原生工程](docs/S15_Muse_Result.md) · [工作台主流程](docs/S15_Workbench_Result.md) · [搜索补测](evidence99/search15.json)
+
+本轮未证实真实同条件降本。三套实价仍为 INCOMPLETE，原生飞线数为 UNKNOWN。
 
 **S10–S12 核心工程验收收尾 · 2026-12-23 · release=false**
 
