@@ -1,0 +1,42 @@
+[
+  {
+    "case": "ADC4",
+    "file": "adc4/CP27_ADC4_ba1a1567fc.epro2",
+    "sha256": "f380b0ac13647aba1c906758d85dcaf88207026e72a96e367e21e8b7b6ffb100",
+    "input": "d7de6e3f70aaacffaaf06fa14f2d6bff89d25f43546e8e347a03360cb03754cf",
+    "score": 97.4,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "ADC6",
+    "file": "adc6/CP27_ADC6_b8bc6390ba.epro2",
+    "sha256": "83517fc52ccdd24c1b59e2aa7a191d334698601b8a8c9920a794118a84ac5400",
+    "input": "3a5d5b8b672745605455e7d327dca251f22fbf23ea0b1e2031efa5762beb6635",
+    "score": 96.0,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE4",
+    "file": "node4/CP27_NODE4_7d57fce319.epro2",
+    "sha256": "7bed3123c9866395bf0acdc93084078b54e55e945d5231ce2ec2ef10ef761177",
+    "input": "32f20a4d59ab02a042fce20de867113a08c8f4beb09a29a18bd34400a2196499",
+    "score": 92.3,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE6",
+    "file": "node6/CP27_NODE6_9ba54e8c86.epro2",
+    "sha256": "5f172927c3464a03503cf399cc48f35534a46172de050832e648e3b74a752bd5",
+    "input": "81369497f7919f2bc268882c185afa44da97a85cdbee8a089db308ebaa6020b5",
+    "score": 90.2,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  }
+]

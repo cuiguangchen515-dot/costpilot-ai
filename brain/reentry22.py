@@ -32,7 +32,7 @@ def normalized(doc):
             for key,rows in doc.items()}
 
 
-def reenter(raw, folder, suffix=None):
+def reenter(raw, folder, suffix=None, *, polish=False):
     need(0<len(raw)<=LIMIT,'SIZE')
     path=Path(folder)/'source.epro2'
     path.write_bytes(raw)
@@ -55,7 +55,7 @@ def reenter(raw, folder, suffix=None):
     need(family and layers in (4,6),'PROFILE')
     params=e.one(x for x in c.CATALOG[family] if x['layers']==layers)
     need(c.validate(params)['status']=='VALID','PARAMS')
-    dest=Path(folder)/('CP22_'+family+str(layers)+'_'+(suffix or secrets.token_hex(5))+'.epro2')
+    dest=Path(folder)/(('CP27_' if polish else 'CP22_')+family+str(layers)+'_'+(suffix or secrets.token_hex(5))+'.epro2')
     template=Path(folder)/'template.epro2'
     c._materialize(params,template,organized=True)
     expected=c.docs(template)
@@ -73,12 +73,18 @@ def reenter(raw, folder, suffix=None):
     annotated=caption+'   /   1k and '+' + '.join(sorted({x['nominal'] for x in rows}))+' low-pass filters'
     if heading(doc)['value']==annotated:
         heading(expected)['value']=annotated
+    from native25 import match_view, style
+    moved,styled=match_view(doc,expected)
     need(normalized(doc)==normalized(expected),'DESIGN_DRIFT')
     fills=c.items(board,'POURED')
     if fills:
         ids=[i for i,_ in c.items(board,'POUR')]
         need(Counter(tuple(json.loads(i)) for i,_ in fills)==Counter(('POURED',i) for i in ids)
              and all(any(t['fill'] and t['path'] for t in v['pourFill']) for _,v in fills),'CACHE')
+    layout={}
+    if polish:
+        need(not styled,'ALREADY_STYLED')
+        layout=style(expected)
     # Re-encode only the verified model using trusted project and document headers.
     for (kind,_),records in expected.items():
         if kind in ('BOARD','SCH','SCH_PAGE','PCB'):
@@ -96,7 +102,8 @@ def reenter(raw, folder, suffix=None):
     return c.result('GENERATED',parameters=params,file=dest.name,archive=base64.b64encode(dest.read_bytes()).decode(),
                     sha256=c.bridge.sha(dest),quality=grade,counts=counts,origin=origin,requiresRepour=True,
                     diagram=sheet18.view(after),geometry=geometry(dest),materialRows=materials99.inspect(after,family)['rows'],
-                    nativeDRC='NOT_RUN',mode='REOPENED_COPY')
+                    nativeDRC='NOT_RUN',mode='REOPENED_COPY',layout27=layout,
+                    movedLabels=moved,styled=styled or polish)
 
 
 def load(encoded):

@@ -48,6 +48,7 @@ function save(name:string,b:Blob){
   a.href=URL.createObjectURL(b);a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+import {Inventory25} from './Tools27'
 async function api(payload:object,endpoint='/api/studio'){
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-CostPilot':'s9'},body:JSON.stringify(payload)})
   const r=await res.json()
@@ -241,7 +242,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
     finally{setBusy('')}
   }
   function report(){
-    const result={version:'S22-S24',journal,assessment,tier:assessment?tier:undefined,copies,edit:view?{...view,archive:undefined}:undefined,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:'S25-S27',journal,assessment,tier:assessment?tier:undefined,copies,edit:view?{...view,archive:undefined}:undefined,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
     save('CostPilot_S24_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
@@ -254,7 +255,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S22–S24 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S25–S27 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -269,6 +270,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
                   onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void reopen(f)}}/>
                 {(live||dirty)&&<small>切回离线并清空输入框即可导入。</small>}
               </div>
+              <Inventory25 locked={frozen||dirty||live} save={save}/>
               <div className="cp-small">选择示例填入输入框</div>
               {samples.map(([name,note,msg,icon])=><button key={name} className="cp-preset" disabled={frozen} onClick={()=>{write(msg);input.current?.focus()}}>
                 <span><Icon path={icon} size={21}/></span><strong>{name}</strong><small>{note}</small><div className="cp-flex"/><Icon path="M6 18 18 6M6 6h12v12" size={16}/>

@@ -1,5 +1,6 @@
 import {useState} from 'react'
 export type Geometry = {
+  silks?:[string,number,number,number][]
   schematic?:import('./RcSheet').Sheet
   lines:[number,number,number,number,number,string,number][]
   vias:[number,number,number,string][]
@@ -17,7 +18,8 @@ export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:
       <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
       {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
       {g.vias.map(([x,y,r,n],i)=><circle key={i} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
-      {spread?sorted.map(([k,x,y],i)=>{
+      {g.silks?g.silks.map(([ref,x,y,size])=><text key={ref} x={x} y={y} fontSize={size}
+        textAnchor="middle" dominantBaseline="central" fill="#fff7d8" stroke="#143e3c" strokeWidth=".1" paintOrder="stroke">{ref}</text>):spread?sorted.map(([k,x,y],i)=>{
         const lx=(i+0.5)*w/sorted.length
         return <g key={k}>
           <path d={`M${lx},${h*.23} L${x},${y-.32}`} fill="none" stroke="#a3c6c0" strokeWidth={w/440}/>

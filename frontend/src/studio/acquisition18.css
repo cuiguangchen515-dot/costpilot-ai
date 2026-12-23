@@ -27,3 +27,14 @@
 .cp-reopen p,.cp-start .cp-reopen p{font-size:13px;line-height:1.55;margin:5px 0}
 .cp24-function{background:#fff8e8;border-color:#e6c98e;color:#7e521b}
 .cp24-files code{font-size:12px;user-select:all;word-break:break-all}
+
+.cp25{margin:12px 0;padding:14px;border-radius:12px;border:1px solid #bfd9d4;background:#f5fbf9;overflow-wrap:anywhere;font-size:14px;color:#244442}
+.cp25 h4,.cp25 summary{margin:0;color:#08695f;font-weight:650}
+.cp25 summary{cursor:pointer}
+.cp25 p{margin:8px 0;line-height:1.6}
+.cp25 input{max-width:100%;min-width:0;padding:7px;background:white;border:1px solid #c7d8d6;border-radius:6px;box-sizing:border-box}
+.cp25 button{border:1px solid #a4c5c0;background:#fff;color:#09665b;padding:7px 10px;border-radius:8px;white-space:normal;cursor:pointer}
+.cp25 button:disabled{opacity:.6}
+.cp25-list{max-height:268px;overflow:auto;margin:10px 0}
+.cp25-list details{padding:8px 0;border-bottom:1px solid #d6e6e3}
+.cp25-list strong,.cp25 [role=alert]{color:#885008}

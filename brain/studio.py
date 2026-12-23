@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S22-S24')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S25-S27')
         op=d.get('op')
         if op=='reopen':
             if set(d)!={'op','archive'}:return fail('BAD_REQUEST')
@@ -179,7 +179,14 @@ def handle_reopen(raw):
     if len(raw)>1080000:return fail('TOO_LARGE')
     try:
         body=strict(raw.decode('utf-8'))
-        if not isinstance(body,dict) or body.get('op')!='reopen':return fail('BAD_REQUEST')
+        if not isinstance(body,dict):return fail('BAD_REQUEST')
+        if body.get('op') in ('inventory','polish'):
+            from native25 import process
+            try:return process(body)
+            except Exception as exc:
+                if str(exc)=='ALREADY_STYLED':return fail('ALREADY_STYLED')
+                return fail('UNSUPPORTED_IMPORT')
+        if body.get('op')!='reopen':return fail('BAD_REQUEST')
     except (ValueError,UnicodeError,RecursionError):return fail('BAD_JSON')
     return service.respond(body)
 

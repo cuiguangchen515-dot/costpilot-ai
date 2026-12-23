@@ -1,3 +1,4 @@
+import {Layout27,Split26} from './Tools27'
 import {Sheet,type Drawing} from './Sheet18'
 import {useState} from 'react'
 import {Board,type Geometry} from './Board'
@@ -107,6 +108,7 @@ function Plans({project,initial,version,source,save,locked,origin}:{origin?:Orig
      const g=base.groups[p.index]
      return <p key={p.index}>{g.refs.join(' / ')}　{g.nominal}　{p.channel}　需 {g.required} · 计 {p.buy}　{amount(p.amount)}</p>
     })}</details></>}
+   {run&&<Split26 project={project} book={run.book} hashes={hashes} save={save}/>}
    {response&&<div className="cp24-function"><b>{response.changed.length?'截止频率变化，不能认定同功能降本':'标称截止频率相同，仍需复核电气等效'}</b>
     {response.changed.map(x=><p key={x.channel}>{x.channel}　{x.fromHz} → {x.toHz} Hz</p>)}
     <small>变更位号　{response.changedParts.join('、')||'无'}</small></div>}
@@ -133,6 +135,7 @@ export function Acquisition({family,rows,sha,save,make,locked,main,original,vers
   {family!=='RC'&&<>
    {diagram&&<><h3>主工程 · V{version} · 四区原理图</h3>
     <Sheet d={diagram}/>
+    {main&&<Layout27 project={main} locked={locked} save={save}/>}
     <button disabled={locked} onClick={()=>fill?.('把 CH1、CH3 的截止频率调到 10.6 kHz，误差不超过 1%')}>按目标截止频率修改</button>
     <button disabled={locked} onClick={()=>fill?.('把 CH0、CH2 和 CH4 的滤波电容改为 15 nF，同时 CH7 电容换成 0603B103K500NT')}>填入多通道修改示例</button>
     <p>提交指令后先预览，再确认。修改时保留走线与焊盘。</p></>}
