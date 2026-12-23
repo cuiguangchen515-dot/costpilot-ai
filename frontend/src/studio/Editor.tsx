@@ -4,7 +4,7 @@ import {Materials, type Readback} from './Materials'
 
 type Part={Nominal:string,Value:string,Supplier:string}
 type Metric={label:string,value:number,unit:string}
-type Change={ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
+type Change={steps?:Change[],ref:string,command:string,old:Part,new:Part,before:Metric,after:Metric,
   impact:{nets:string[],neighbors:string[],tracks:string[],vias:string[]}}
 export type Revision={quality:Grade,status:string,version:number,history:Change[],file:string,sha256:string,graph:{
   materials?:Readback,schematic?:import('./RcSheet').Sheet
@@ -51,22 +51,25 @@ export function Editor({view,disabled,request,targetHz,count}:{count?:string,tar
     {g.materials&&<Materials data={g.materials} count={count||''} file={view.file} digest={view.sha256}/>}
     {Object.keys(g.options).length?<div>
       <h3>修改参数</h3>
-      <small>本地解析 · 选择候选型号或输入单条修改指令</small>
+      <small>本地解析 · 选择候选型号或输入修改指令</small>
       <div className="cp-swap">{Object.entries(g.options).map(([r,choices])=>choices.filter(x=>g.parts[r].supplier?x.Supplier!==g.parts[r].supplier:x.Nominal!==g.parts[r].nominal).map(x=>
         <button key={r+x.Supplier} disabled={disabled} onClick={()=>{select(r);change(r+' 换成 '+x.Value)}}>{x.Nominal===g.parts[r].nominal?'同标称换型 · ':''}{r} → {x.Nominal}{r[0]==='C'?'F':'Ω'} · {x.Value}</button>))}</div>
+      {g.options.C1&&g.options.R1&&<button className="cp-outline cp-wide" disabled={disabled}
+        onClick={()=>change('把 R1 改为 68 kΩ，同时把 C1 换成 C0603C153K1RACTU')}>填入 R1 + C1 联动修改示例</button>}
       <input aria-label="修改指令" value={text} disabled={disabled} maxLength={96} onChange={e=>change(e.target.value)} placeholder={g.options.C1?'把 R1 改为 68 kΩ':'把 R1 改为 10 kΩ'}/>
       <div className="cp-rail"><button className="cp-outline" disabled={disabled||!text.trim()} onClick={()=>run('preview')}>预览影响</button>
         <button disabled={disabled||!history.length} onClick={()=>run('undo')}>撤销上一步</button></div>
       {msg&&<p role="status">{msg}</p>}
       {plan&&<div className="cp-delta">
-        <b>{plan.ref} · {plan.old.Nominal} → {plan.new.Nominal}</b>
-        <p>{plan.old.Value} → {plan.new.Value}</p><p>{plan.old.Supplier} → {plan.new.Supplier}</p>
+        {plan.steps&&<h3>两项一起应用，可一次撤销</h3>}
+        {(plan.steps||[plan]).map(x=><div key={x.ref}><b>{x.ref} · {x.old.Nominal} → {x.new.Nominal}</b>
+        <p>{x.old.Value} → {x.new.Value}</p><p>{x.old.Supplier} → {x.new.Supplier}</p></div>)}
         <p>{plan.before.label} · {plan.before.value} → {plan.after.value} {plan.after.unit}</p>
         {targetHz!==undefined&&targetHz>0&&plan.after.unit==='Hz'&&<p className="cp-warn">
           需求 {targetHz} Hz · 修改后相对目标偏差 {((plan.after.value/targetHz-1)*100).toFixed(2)}%。未验证等效，不能据此认定降本。</p>}
         <p>涉及 {plan.impact.nets.join('、')}，相邻器件 {plan.impact.neighbors.join('、')}</p>
         <p>核对 {plan.impact.tracks.length} 段走线、{plan.impact.vias.length} 个过孔，几何保持不变。</p>
-        {plan.new.Supplier==='C2170129'&&<p className="cp-warn">KEMET · 15 nF / 100 V / X7R / ±10% / 0603。保留原焊盘 0.90 × 0.95 mm，与厂家表 3 的 B 级推荐尺寸 0.95 × 1.00 mm 有差异。贴装与偏压特性待核实，仅供软件评审。</p>}
+        {(plan.steps||[plan]).some(x=>x.new.Supplier==='C2170129')&&<p className="cp-warn">KEMET · 15 nF / 100 V / X7R / ±10% / 0603。保留原焊盘 0.90 × 0.95 mm，与厂家表 3 的 B 级推荐尺寸 0.95 × 1.00 mm 有差异。贴装与偏压特性待核实，仅供软件评审。</p>}
         <p className="cp-warn">仍需验证电气等效、封装和供货。应用后按新物料重新核价。</p>
         <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>run('apply')}>确认应用修改</button>
       </div>}

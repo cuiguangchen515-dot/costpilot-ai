@@ -7,7 +7,7 @@ import core_tools as core
 import lettering, quality, bus_layout
 from engineering import Snapshot, build, inspect
 
-SHAPES = {'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
+SHAPES = {'optimize':{'version','sha256'}, 'compose':{'version','sha256'}, 'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
 
 
 def stop(reason):
@@ -42,7 +42,7 @@ class Editor:
             return self.view(self.stack,self.plans,self.version,'INSPECTED')
         if type(d['version'])!=int or d['version']!=self.version:
             return stop('STALE_EDIT')
-        if op in ('lettering','layout'):
+        if op in ('lettering','layout','optimize','compose'):
             current=self.stack[-1]
             if d['sha256']!=current.digest:
                 return stop('STALE_EDIT')
@@ -51,7 +51,16 @@ class Editor:
                 title='CP96_'+self.family+'_'+secrets.token_hex(6)
                 try:
                     extra={}
-                    if op=='layout':
+                    if op in ('optimize','compose'):
+                        import optimize12
+                        key=current.file.split('_')[1]
+                        layers=int(key[-1]) if key in ('BUS4','BUS6','ADC4','ADC6','NODE4','NODE6') else None
+                        if op=='compose' and (not layers or self.family not in ('BUS','ADC')):
+                            return stop('COMBINATION_UNSUPPORTED')
+                        prefix='CP11_NODE'+str(layers) if op=='compose' else 'CP10_'+self.family+str(layers or '')
+                        make=optimize12.compose if op=='compose' else optimize12.make
+                        path,changes,extra=make(src,folder,prefix+'_'+secrets.token_hex(5),self.family,layers)
+                    elif op=='layout':
                         if self.family!='BUS':return stop('LAYOUT_UNSUPPORTED')
                         key=current.file.split('_')[1]
                         if key not in ('BUS4','BUS6'):return stop('LAYOUT_UNSUPPORTED')

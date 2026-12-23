@@ -30,7 +30,15 @@ if __name__=='__main__':
         os.environ.pop(k,None)
     os.environ.pop('COSTPILOT_PRICE_BOOK',None)
     if cmd==['verify']:sys.exit(0)
-    if cmd==['closeout']:
+    if cmd==['combined']:
+        execute('scripts/stage9/combined12.py')
+    elif cmd==['samples']:
+        execute('scripts/stage9/review12.py')
+    elif cmd[0]=='paired':
+        execute('brain/compare12.py',*cmd[1:])
+    elif cmd==['regression12']:
+        execute('-m','unittest','discover','-s','tests','-p','test_combined12.py',cwd=ROOT/'brain')
+    elif cmd==['closeout']:
         execute('scripts/stage9/closeout.py')
     elif cmd[0]=='audit99':
         execute('brain/native99.py',*cmd[1:])
@@ -84,4 +92,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | closeout | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | samples | combined | regression12 | paired | closeout | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

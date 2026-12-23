@@ -250,6 +250,33 @@ def verify_edit(before,after,family,ref,new,title):
 
 
 def build(snapshot,family,text,title):
+    if not isinstance(text,str) or len(text)>96:
+        return core.unsupported('BAD_EDIT'),None
+    commands=re.split(r'\s*(?:[，,；;]\s*(?:同时|并且|并)?|同时|并且)\s*',text)
+    if len(commands)==1:
+        return single(snapshot,family,text,title)
+    if family!='RC' or len(commands)!=2 or not all(commands):
+        return core.unsupported('组合修改仅支持 RC 的 R1 和 C1，各一次。'),None
+    # Intermediate bytes are local and never published to the version stack.
+    current=snapshot
+    steps=[]
+    for index,command in enumerate(commands):
+        reply,current=single(current,family,command,'CP11_RC_'+title[-12:] if index else 'CP11_TMP_'+title[-10:])
+        if not current:
+            return reply,None
+        steps.append(reply['plan'])
+    if {x['ref'] for x in steps}!={'R1','C1'}:
+        return core.unsupported('组合修改中位号不能重复。'),None
+    impact={k:sorted(set(steps[0]['impact'][k])|set(steps[1]['impact'][k])) for k in steps[0]['impact']}
+    impact['neighbors']=sorted(set(impact['neighbors'])-{'R1','C1'})
+    plan=dict(steps[0],steps=steps,command=text.strip(),impact=impact,after=steps[-1]['after'],
+              target=current.digest,file=current.file,counts=steps[-1]['counts'])
+    if 'candidate' in steps[1]:
+        plan['candidate']=steps[1]['candidate']
+    return core.result('PREVIEW',plan=plan),current
+
+
+def single(snapshot,family,text,title):
     with tempfile.TemporaryDirectory() as folder:
         f = snapshot.write(folder)
         d = core.docs(f)

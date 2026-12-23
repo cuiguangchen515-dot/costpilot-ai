@@ -124,3 +124,5 @@ body:has(.cp){margin:0;background:#f3f6f4}
 .cp-bus-stats>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:2px 0}
 
 .cp .cp-diagram.cp-spread{height:auto;max-height:310px;min-height:0}
+
+.cp-silk-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cp-silk-pair>div{min-width:0}.cp-silk-detail{display:block;width:100%;background:#123937;border-radius:6px;margin-top:4px}

@@ -27,11 +27,19 @@ def changes(editor):
         raise ValueError('BAD_HISTORY')
     expected = original.copy()
     for i,plan in enumerate(editor.plans):
-        if (expected[plan['ref']] != plan['old'] or
-            plan['source'] != editor.stack[i].digest or
-            plan['target'] != editor.stack[i+1].digest):
+        digest=editor.stack[i].digest
+        if plan['source']!=digest or plan['target']!=editor.stack[i+1].digest:
             raise ValueError('STALE_PLAN')
-        expected[plan['ref']] = plan['new']
+        steps=plan.get('steps',[plan])
+        if 'steps' in plan and (len(steps)!=2 or {x['ref'] for x in steps}!={'R1','C1'}):
+            raise ValueError('BAD_BATCH')
+        for step in steps:
+            if expected[step['ref']]!=step['old'] or step['source']!=digest:
+                raise ValueError('STALE_PLAN')
+            expected[step['ref']]=step['new']
+            digest=step['target']
+        if digest!=plan['target']:
+            raise ValueError('STALE_PLAN')
     if expected != active:
         raise ValueError('BOM_DRIFT')
     edits = [dict(ref=r,old=original[r],next=active[r]) for r in sorted(original)

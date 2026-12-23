@@ -4,8 +4,7 @@ import hashlib,subprocess,sys,zipfile
 ROOT=Path(__file__).resolve().parents[2]
 
 
-def build(dest):
-    stage='RC1'
+def build(dest,stage='RC1',extra=None):
     if dest.exists():raise FileExistsError(dest)
     raw=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT)
     files={}
@@ -21,6 +20,10 @@ def build(dest):
     files['00_START.md']=files.pop(f'docs/S99_{stage}.md')
     for asset in ('studio.css','studio.js','NOTICE.txt','index.html'):
         files['web/'+asset]=(ROOT/'web'/asset).read_bytes()
+    for name,path in (extra or {}).items():
+        if name in files or '..' in Path(name).parts or Path(name).is_absolute():
+            raise ValueError(name)
+        files[name]=path.read_bytes()
     files['SHA256SUMS.txt']=''.join(hashlib.sha256(b).hexdigest()+'  '+n+'\n'
                                      for n,b in sorted(files.items())).encode()
     with zipfile.ZipFile(dest,'x',compression=zipfile.ZIP_DEFLATED) as z:
