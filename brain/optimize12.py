@@ -80,7 +80,8 @@ def make(src,folder,title,family,layers=None):
             q.check(candidate!=src,'UNSUPPORTED_SOURCE')
             output=Path(folder)/candidate.name
             q.check(not output.exists(),'EXISTS')
-            staged=Path(tmp)/'silk.epro2'
+            staged=Path(tmp)/'silk'/candidate.name
+            staged.parent.mkdir()
             c.bridge.encode(candidate,doc,staged)
             restored=c.docs(staged)
             q.check(restored==doc,'SILK_READBACK')

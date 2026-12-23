@@ -1,0 +1,38 @@
+[
+  {
+    "case": "ADC4",
+    "file": "adc4/CP18_ADC4_2c63e00016.epro2",
+    "sha256": "dc48184a5b4e31b85b3b85a09e88799a1735b0f7dcd5182612e4ca21cb609345",
+    "pins": 73,
+    "score": 97.4,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE4",
+    "file": "adc4/CP18_NODE4_1a4e38426f.epro2",
+    "sha256": "86a75507259569f030871b64f18ac70dbea0914d055d025d010c0c36b2ca7058",
+    "pins": 142,
+    "score": 92.3,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "ADC6",
+    "file": "adc6/CP18_ADC6_68870fae64.epro2",
+    "sha256": "b3239fd04b188173d873954a0805e152d4ab15e3de9e45c77966d4f8262bca7e",
+    "pins": 73,
+    "score": 96.0,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE6",
+    "file": "adc6/CP18_NODE6_87e50b26e6.epro2",
+    "sha256": "6be7a5d5583a6c798462f84c167a862d14667f8624d7e4e3ca3eafa16613d7e4",
+    "pins": 142,
+    "score": 90.2,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  }
+]

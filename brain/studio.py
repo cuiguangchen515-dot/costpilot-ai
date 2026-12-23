@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S13-S15')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S16-S18')
         op=d.get('op')
         shapes={**SHAPES,'assess':{'count','version','sha256','demo'},'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
@@ -150,7 +150,11 @@ class Studio:
             content=project.read_bytes()
             if hashlib.sha256(content).hexdigest()!=r['sha256']:return fail('HASH_MISMATCH')
             s['editor']=Editor(q['id'],project.name,content)
-            return dict(r,quality=quality.assess(project),revision=rev,trace=engine.trace,geometry=geometry(project),
+            materials=[]
+            if q['id'] in ('ADC','NODE','RC'):
+                import materials99
+                materials=materials99.inspect(core.docs(project),q['id'])['rows']
+            return dict(r,materialRows=materials,quality=quality.assess(project),revision=rev,trace=engine.trace,geometry=geometry(project),
                         archive=base64.b64encode(content).decode('ascii'))
 
 service=Studio()

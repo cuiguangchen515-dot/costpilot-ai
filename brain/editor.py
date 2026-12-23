@@ -7,7 +7,7 @@ import core_tools as core
 import lettering, quality, bus_layout
 from engineering import Snapshot, build, inspect
 
-SHAPES = {'restore':{'version','sha256','index','target'}, 'organize':{'version','sha256'}, 'optimize':{'version','sha256'}, 'compose':{'version','sha256'}, 'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
+SHAPES = {'study':{'version','sha256','target'}, 'restore':{'version','sha256','index','target'}, 'organize':{'version','sha256'}, 'optimize':{'version','sha256'}, 'compose':{'version','sha256'}, 'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
 
 
 def stop(reason):
@@ -44,7 +44,7 @@ class Editor:
             return self.view(self.stack,self.plans,self.version,'INSPECTED')
         if type(d['version'])!=int or d['version']!=self.version:
             return stop('STALE_EDIT')
-        if op in ('lettering','layout','optimize','compose','organize'):
+        if op in ('study','lettering','layout','optimize','compose','organize'):
             current=self.stack[-1]
             if d['sha256']!=current.digest:
                 return stop('STALE_EDIT')
@@ -53,7 +53,17 @@ class Editor:
                 title='CP96_'+self.family+'_'+secrets.token_hex(6)
                 try:
                     extra={}
-                    if op=='organize':
+                    if op=='study':
+                        from acquisition18 import make
+                        profile=self.stack[0].file.split('_')[1]
+                        if profile not in ('ADC4','ADC6','NODE4','NODE6') or d['target'] not in (self.family,'NODE'):
+                            return stop('STUDY_UNSUPPORTED')
+                        path,changes,extra=make(src,folder,self.family,int(profile[-1]),d['target'],secrets.token_hex(5))
+                        from studio import geometry
+                        import sheet18
+                        extra['study']['diagram']=sheet18.view(core.docs(path))
+                        extra['study']['geometry']=geometry(path)
+                    elif op=='organize':
                         from zones14 import make
                         if self.family!='BUS':return stop('ZONES_UNSUPPORTED')
                         path,changes,extra=make(src,folder,secrets.token_hex(5))

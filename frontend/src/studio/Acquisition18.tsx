@@ -1,0 +1,93 @@
+import {Sheet,type Drawing} from './Sheet18'
+import {useState} from 'react'
+import {Board,type Geometry} from './Board'
+import type {Readback} from './Materials'
+import {ledger,compare,yuan,type Ledger} from './lot18'
+import './acquisition18.css'
+
+type Rows=Readback['rows']
+type Save=(name:string,blob:Blob)=>void
+type Target='ADC'|'NODE'
+type Copy={file:string,sha256:string,archive:string,study:{
+ target:Target,params:{width:number,height:number,layers:number},diagram:Drawing,geometry:Geometry,materials:Rows,
+ sheet:{pins:number,groups:string[]},filters:{channel:string,ref:string,nominal:string,supplier:string,hz:number}[]}}
+type Result=ReturnType<typeof compare>
+function Plans({rows,digest,save,locked}:{rows:Rows,digest:string,save:Save,locked:boolean}){
+ const [n,setN]=useState('3'),[err,show]=useState(''),[run,set]=useState<{book:Ledger,result:Result}>()
+ const [reading,read]=useState(false)
+ const ok=/^[1-9]\d{0,3}$/.test(n)
+ const base=ledger(rows,digest,Number(n))
+ const result=run?.result
+ const disabled=locked||reading||!ok
+ function download(prefix:string,data:unknown){
+  save(prefix+'_'+digest.slice(0,10)+'_'+n+'.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ }
+ function test(){
+  const sample=ledger(rows,digest,Number(n),true)
+  set({book:sample,result:compare(sample,sample)});show('')
+ }
+ async function load(file:File){
+  set(undefined);show('');read(true)
+  try{
+   if(file.size>262144)throw Error('报价文件限 256 KB。')
+   const book=JSON.parse((await file.text()).replace(/^\uFEFF/,'')) as Ledger
+   set({book,result:compare(base,book)})
+  }catch(e){show(e instanceof Error&&!(e instanceof SyntaxError)&&!(e instanceof TypeError)?e.message:'格式有误，请使用本工程的 JSON 模板。')}
+  finally{read(false)}
+ }
+ const amount=(v:number|null)=>v===null?'无可比结果':'¥'+yuan(v)
+ return <section className="ac-cost">
+  <h4>同一 BOM · 双渠道比价</h4>
+  <p>仅计含税物料、每行附加费和各渠道一次运费。每组物料整组分配，按起订量和包装取整。</p>
+  <div className="ac-row"><label>比价套数 <input aria-label="比价套数" value={n} inputMode="numeric" disabled={locked||reading} onChange={e=>{setN(e.target.value);set(undefined);show('')}}/></label>
+   <span>{rows.length} 件 · {base.groups.length} 组</span></div>
+  {!ok&&<p className="cp-warn">请输入 1 到 9999 的整数。</p>}
+  <p>未绑定 {base.mappings.length} 组。缺少型号与凭证时，真实报价合计留空。</p>
+  <div className="ac-row"><button disabled={disabled} onClick={()=>download('CP18_input',base)}>导出报价模板</button>
+  <button disabled={disabled} onClick={test}>模拟拆单</button></div>
+  <details><summary>如何填写与导入报价</summary><p>保留工程摘要、套数和分组顺序。mappings 中填写待核对的 mpn 和凭证编号 proof，不改变工程料号。两个 vendors 按相同日期和交付条件填报，taxIncluded 设为 true。</p>
+   <p>prices 按组填写单价 unit、行附加费 fee、起订量 moq、包装倍数 pack、库存 stock 及含端点的 from 至 to 适用数量。freight 为渠道总运费。金额用人民币字符串，最多四位小数。只使用本地文件，不上传。</p></details>
+  <label>导入报价 JSON<input type="file" accept=".json" disabled={disabled} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void load(f)}}/></label>
+  {err&&<p role="alert" className="cp-warn">{err}</p>}
+  {result&&<div aria-live="polite" className="ac-result">
+   <strong>{result.mode==='DEMO'?'模拟单价 · 非真实报价':'本地录入 · 凭证及适配待人工复核'}</strong>
+   {result.status==='INCOMPLETE'?<p>INCOMPLETE　未核定 {result.unresolved.join('、')||'无'}　无可用报价 {result.unavailable.join('、')||'无'}。未计算整板差额。</p>:
+    <><p>全选 A　{amount(result.channelA)}<br/>全选 B　{amount(result.channelB)}</p>
+    <strong>{result.mask===3?'拆单':result.mask===1?'仅选 A':'仅选 B'}　{amount(result.total)}</strong>
+    <p>含运费 {amount(result.freight)}，较低单渠道与此方案之差 {amount(result.difference)}。</p>
+    <details><summary>逐组查看用量和金额</summary>{result.picks.map(p=>{
+     const g=base.groups[p.index]
+     return <p key={p.index}>{g.refs.join(' / ')}　{g.nominal}　{p.channel}　需 {g.required} · 计 {p.buy}　{amount(p.amount)}</p>
+    })}</details></>}
+   <p>同条件实价未核实，不作下单或实际降本依据。</p>
+   <button onClick={()=>download('CP18_'+result.mode,run)} disabled={locked}>导出比价明细</button>
+  </div>}
+ </section>
+}
+
+export function Acquisition({family,rows,sha,save,make,locked}:{family:string,rows:Rows,sha:string,save:Save,locked:boolean,make:(target:Target)=>Promise<Copy|undefined>}){
+ const [copy,set]=useState<Copy>()
+ const x=copy?.study
+ async function create(target:Target){set(undefined);set(await make(target))}
+ return <section className="ac18">
+  {family!=='RC'&&<>
+   <h3>八路采集 · 评审副本</h3>
+   <p>继承当前八路滤波设置，分别排布功能区与通道。副本不覆盖当前版本。</p>
+   <button disabled={locked} onClick={()=>create(family as Target)}>生成分区排版副本</button>
+   {family==='ADC'&&<button disabled={locked} onClick={()=>create('NODE')}>保留八路参数，扩成同层采集节点</button>}
+   {family==='ADC'&&<p>扩展改用 74 × 54 mm 节点模板，接口及板框会变化。仅迁移八路滤波配置。</p>}
+   {copy&&x&&<div className="ac-copy">
+    <strong>{x.target}{x.params.layers} · {x.params.width} × {x.params.height} mm</strong>
+    <p>已核对 {x.sheet.pins} 个引脚连接点 · 原生 DRC 待测</p>
+    <details><summary>四区与通道回读</summary>{x.sheet.groups.map(g=><p key={g}>{g}</p>)}
+    {x.filters.map(r=><p key={r.ref}>{r.channel}　{r.ref}　{r.nominal}　{r.supplier||'未绑定'}　{r.hz} Hz</p>)}</details>
+    <Sheet d={x.diagram}/>
+    <Board geometry={x.geometry} width={x.params.width} height={x.params.height}/>
+    <div className="ac-row"><button disabled={locked} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>下载副本 .epro2</button>
+    <button disabled={locked} onClick={()=>set(undefined)}>返回原件比价</button></div>
+   </div>}
+  </>}
+  <p className="ac-id">比价对象　{copy?'评审副本':'当前工程'} · {(copy?.sha256||sha).slice(0,12)}</p>
+  <Plans key={copy?.sha256||sha} rows={x?.materials||rows} digest={copy?.sha256||sha} save={save} locked={locked}/>
+ </section>
+}

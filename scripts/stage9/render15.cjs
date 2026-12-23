@@ -26,7 +26,7 @@ export function html(rc,node){
 jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},outfile:file})
 const report=k=>JSON.parse(fs.readFileSync(path.join(process.argv[2],k,'report.json'),'utf8'))
 const blocks=require(file).html(report('rc'),report('node'))
-const tests=[['S13–S15','六层采集节点'],['34','C2170129','待绑定'],['同标称换型','0.00','模拟单价'],['TVS','不可据此下单'],['恢复 V0','恢复 V2'],['确认应用修改','C2170129'],['CH3','C13','10610.33']]
+const tests=[['S16–S18','六层采集节点'],['34','C2170129','待绑定'],['同标称换型','0.00','模拟单价'],['TVS','不可据此下单'],['恢复 V0','恢复 V2'],['确认应用修改','C2170129'],['CH3','C13','10610.33']]
 tests.forEach((labels,i)=>labels.forEach(label=>assert.ok(blocks[i].includes(label),label)))
 const {searchParts}=require(file)
 const parts=JSON.parse(fs.readFileSync(path.join(base,'src/studio/parts14.json'),'utf8'))

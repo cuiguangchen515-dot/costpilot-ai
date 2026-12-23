@@ -1,3 +1,5 @@
+import {Acquisition} from './Acquisition18'
+import type {Readback} from './Materials'
 import {PartsLibrary,EditThread,Versions,CostDecision,type Decision,type Journal} from './Desk15'
 import type {Preview} from './Editor'
 import {Reprice,type Repriced} from './Reprice'
@@ -13,11 +15,12 @@ type Fields=Record<string,string|number>
 type Span={quote:string,turn:number,start:number,end:number}
 type Turn={status:string,reason?:string,question?:string,parameters?:Fields,observed?:Fields,missing?:string[],
   evidence?:Record<string,Span[]>,attempts?:{code:string}[],provider:string,model:string,revision:number}
-type Project={quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
+type Project={materialRows:Readback['rows'],quality:Grade,file:string,archive:string,sha256:string,geometry:Geometry,counts:Record<string,number>,status:string}
 type Quote=Repriced|{demo:boolean,status:string,priceSource?:string,priceAsOf?:string,reason?:string,count:number,
   rows?:{tier:string,width:number,height:number,missing:number,unboundRefs:string[],totalCNY:string|null,block:string[],items:{mpn:string,quantity:number,refs:string[]}[]}[]}
 type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label:string,profiles:Fields[],quote:boolean,limits:string}[]}
 const samples=[
+  ['四层 ADC 采集板','编辑八路并扩展为采集节点','四层 MCP3008 八路 ADC，3.3 V 供电，48×38 mm。','M3 6h18M3 12h18M3 18h18M8 3v18M16 3v18'],
   ['LDO 稳压板','分两轮补全电流','LDO，3.3 V 转 1.8 V，板子 32×20 mm，电流还没定。','M13 2 5 13h6l-1 9 9-12h-6z'],
   ['RC 低通滤波','识别频率和尺寸','做一阶 RC 低通，截止频率 1.06 kHz，尺寸 27 x 16 mm。','M2 12h4l3-9 5 18 3-9h5'],
   ['六层采集节点','八路滤波可分组修改','要六层采集节点，ATtiny84A + MCP3008 + LM75B + 24LC32A + PCA9536，3.3 V 供电，74×54 mm。','M4 5h16v14H4zM8 9h8v6H8z'],
@@ -197,25 +200,27 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       warn('修改未确认。请重新查看工程，核实当前版本。')
     }finally{setBusy('')}
   }
-  async function candidate(op:'lettering'|'layout'|'optimize'|'compose'|'organize'){
+  async function candidate(op:'lettering'|'layout'|'optimize'|'compose'|'organize'|'study',target?:'ADC'|'NODE'){
     if(!project||busy||dirty)return
     const current=view||project
     setBusy(op);warn('')
     try{
-      const r=await api({op,session,revision:turns.length,version:view?.version||0,sha256:current.sha256})
+      const r=await api({op,session,revision:turns.length,version:view?.version||0,sha256:current.sha256,...(op==='study'?{target}:{})})
       const data=Uint8Array.from(atob(r.archive),c=>c.charCodeAt(0))
       const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('')
       if((op==='layout'&&!r.layout)||((op==='optimize'||op==='compose')&&(!r.optimization||r.quality.decision!=='GEOMETRY_OK'))||((op==='compose')!==!!r.combination)||sha!==r.sha256||r.quality.sha256!==sha||r.source!==current.sha256||r.status!=='CANDIDATE'||r.nativeDRC!=='NOT_RUN')throw Error()
       if(op==='organize'&&(!r.layout||r.zones?.pins!==project.counts.pins))throw Error()
-      record(items=>[...items.slice(-11),{op,file:r.file,sha256:sha,source:r.source,score:r.quality.score,nativeDRC:r.nativeDRC}])
+      if(op==='study'&&(r.study?.target!==target||r.study?.sourceFamily!==last?.parameters?.id||r.study?.params?.layers!==last?.parameters?.layers||r.study?.filters?.length!==8||
+        r.study?.sheet?.pins!==(target==='NODE'?142:73)||r.study?.materials?.length!==(target==='NODE'?42:25)||r.quality.decision!=='GEOMETRY_OK'))throw Error()
+      record(items=>[...items.slice(-11),{op,...(op==='study'?{target,filters:r.study.filters,sheet:r.study.sheet,counts:r.study.counts}:{}),file:r.file,sha256:sha,source:r.source,score:r.quality.score,nativeDRC:r.nativeDRC}])
       return r
     }catch{warn('无法验证修正副本，已保留原件。')}
     finally{setBusy('')}
   }
   function report(){
-    const result={version:'S13-S15',journal,assessment,tier:assessment?tier:undefined,copies,edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:'S16-S18',journal,assessment,tier:assessment?tier:undefined,copies,edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
-    save('CostPilot_S15_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+    save('CostPilot_S18_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
   return <div className="cp">
     <header className="cp-top"><div className="cp-wrap">
@@ -226,7 +231,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S13–S15 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S16–S18 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -266,7 +271,11 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         <aside className="cp-card cp-inspect">
           {project?.geometry.schematic&&<RcSheet data={view?.graph.schematic??project.geometry.schematic}/>}
           <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
-          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} combo={data.id==='BUS'||(data.id==='ADC'&&!edited)} make={candidate} save={save}/>}
+          {project&&project.materialRows?.length>0&&<Acquisition
+            key={project.sha256+'-'+(view?.version||0)} family={String(data.id)}
+            rows={view?.graph?.materials?.rows||project.materialRows} sha={view?.sha256||project.sha256}
+            make={target=>candidate('study',target)} locked={!!busy||dirty||!!proposal} save={save}/>}
+          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} combo={data.id==='BUS'} make={candidate} save={save}/>}
           <div className="cp-panel"><div className="cp-rail"><h3>{edited?'原始需求与依据':'参数与依据'}</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>
           {!Object.keys(data).length&&<div className="cp-empty">发送需求后，在这里核对参数、单位和原文出处。</div>}
           {Object.entries(data).map(([k,v])=><div key={k} className="cp-field"><span>{catalog?.units[k]||k}</span><b>{v}</b><small>{last?.evidence?.[k]?.map(e=>'第'+e.turn+'轮 · '+e.quote).join('，')}</small></div>)}

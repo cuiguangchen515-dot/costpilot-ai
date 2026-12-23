@@ -1,0 +1,21 @@
+.ac18{margin:16px 0;padding:16px;border-radius:15px;background:#f1f7f5;color:#193f36;font-size:13px;overflow-wrap:anywhere;line-height:1.65}
+.ac18 h3,.ac18 h4{font-size:15px;margin:0 0 6px}
+.ac18 p{margin:6px 0}
+.ac18 button{border:1px solid #9bbeb3;border-radius:8px;background:white;padding:8px 11px;color:#125849;font-size:13px;font-weight:600;cursor:pointer}
+.ac18>button{width:100%;margin:4px 0}
+.ac18>button:first-of-type,.ac18 button:hover:enabled{background:#076a56;color:white}
+.ac18 button:disabled{opacity:.48;cursor:default}
+.ac18 input{padding:6px;border:1px solid #bccfc9;border-radius:6px;background:white;color:#173832;max-width:100%}
+.ac18 input[inputmode]{width:70px}
+.ac18 input[type=file]{display:block;width:100%;margin:5px 0}
+.ac18 summary{cursor:pointer;color:#086452;font-weight:600;margin:8px 0}
+.ac18 .ac-id{font-family:monospace;margin:12px 0;color:#47665d}
+.ac-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.ac-copy,.ac-result{padding:12px;background:white;border:1px solid #ccdeda;border-radius:11px;margin-top:10px}
+.ac-cost{border-top:1px solid #bbd7cc;padding-top:12px}
+.ac-result strong{color:#8b4e11}
+.ac-copy .cp-board{margin:10px 0}
+
+.ac-viewport{max-height:460px;overflow:auto;margin:8px 0;border:1px solid #bfcfc7;background:#fffdf7}
+.ac-viewport svg{display:block}
+.ac-large{width:2100px}
