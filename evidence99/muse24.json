@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-23",
+  "kit": "6ac4cbe10e2f621003cfca365cf52b331d379541ced499e01b4a993d69a4266b",
+  "returned": "42701cd803e8673cfab48251f74cf999486dd1251b9bf27934551d16f5a9a904",
+  "offlineSteps": 52,
+  "workbenchLogPass": 41,
+  "records": {
+    "adc4_demo": {
+      "hash": "566167132126920aa3e304d20dcb67dea5c81033466c700b99a79d97010e0f1c",
+      "mode": "DEMO",
+      "amountsCNY": [
+        78,
+        78
+      ],
+      "status": "DEMO"
+    },
+    "adc4_test": {
+      "hash": "b92136c97728739f6e6f75dfe2c468c90d086f0487273cc64d476f49a6a0a4ef",
+      "mode": "INPUT",
+      "amountsCNY": [
+        72,
+        69
+      ],
+      "status": "FILES_LINKED_PENDING_REVIEW"
+    },
+    "node6_demo": {
+      "hash": "98f6d54d9fd9d82bbb8aca0a47a9eece8b434ad8e63f742e847f521922bc1061",
+      "mode": "DEMO",
+      "amountsCNY": [
+        129,
+        129
+      ],
+      "status": "DEMO"
+    },
+    "node6_test": {
+      "hash": "15ac896dbca1ea1ca5afd68afa20e7e8a709ede06b553288c4e516b873a6c1c9",
+      "mode": "INPUT",
+      "amountsCNY": [
+        123,
+        120
+      ],
+      "status": "FILES_LINKED_PENDING_REVIEW"
+    },
+    "adc6_demo": {
+      "hash": "cd16c24df905cc251ef93f7d76b2d975666caa68fe5373dc1a2413d6bf3e3460",
+      "mode": "DEMO",
+      "amountsCNY": [
+        78,
+        78
+      ],
+      "status": "DEMO"
+    },
+    "adc6_test": {
+      "hash": "4dcc99fd01ad7833d38f89f277d197b823198946a5cf73f12b6ecad87fb5e848",
+      "mode": "INPUT",
+      "amountsCNY": [
+        72,
+        69
+      ],
+      "status": "FILES_LINKED_PENDING_REVIEW"
+    },
+    "node4_demo": {
+      "hash": "2d18a3a192d9b302e579bed2acf3f8c9229fccdede490071a472a1f523030b14",
+      "mode": "DEMO",
+      "amountsCNY": [
+        129,
+        129
+      ],
+      "status": "DEMO"
+    },
+    "node4_test": {
+      "hash": "17745ced42c89b1fdbaa93eb2f93d47e44d25b2609fd90978f6f2053a0e43eb9",
+      "mode": "INPUT",
+      "amountsCNY": [
+        123,
+        120
+      ],
+      "status": "FILES_LINKED_PENDING_REVIEW"
+    },
+    "adc": {
+      "hash": "068a5f8df7a122072f898b9c66fdf1e17dd0eae87131ff5482e4af4cdb057a83",
+      "mode": "DEMO",
+      "amountsCNY": [
+        78,
+        78
+      ],
+      "status": "DEMO"
+    },
+    "node6": {
+      "hash": "bfd5c26dea3de382781a10ce576243ca183e945c9af24d0f9f1351b10772edbb",
+      "mode": "DEMO",
+      "amountsCNY": [
+        129,
+        129
+      ],
+      "status": "DEMO"
+    },
+    "adc-paired": {
+      "hash": "4dc0dd189cb11dc8e38adcb400968236673a65aee03e07b651eb1ee5b4b13c20",
+      "mode": "INPUT",
+      "amountsCNY": [
+        72,
+        69
+      ],
+      "status": "FILES_LINKED_PENDING_REVIEW"
+    }
+  },
+  "native": {
+    "ADC4": {
+      "target": "1b51488f6426a3433d3d715b8c276bfc244e8693130ba1a4098708c024852864",
+      "score": 97.4,
+      "components": 25,
+      "origin": {
+        "sha256": "d7de6e3f70aaacffaaf06fa14f2d6bff89d25f43546e8e347a03360cb03754cf",
+        "profile": "ADC4",
+        "cacheRemoved": 4,
+        "pins": 73,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "reentryScreenshot": "MISSING",
+      "manualDRC": {
+        "times": [
+          "20:03:08",
+          "20:03:19"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "d7de6e3f70aaacffaaf06fa14f2d6bff89d25f43546e8e347a03360cb03754cf",
+        "before.epro2": "418207a39be2753ee6fcbdfac90d7d56ea408bff6fcaf81130743ef9da941b79",
+        "closed.pdf": "82753fcf10865b30c9a7d11d9c29ba861511e11a9f27f961c18f0d886c3fc30c",
+        "drc1.pdf": "105229f8ed817fa517d04df898973000855e0505af33773c9fd1d5915ac99768",
+        "drc2.pdf": "2b74b138859a5409e3f5abeecc0b86fcbc7f51eb6c7b2bcc8e54e4c12f50cb5f",
+        "open.pdf": "d54dcc36a63470cb0c4db1ef30114dbfbfd8063ec22f88ca96b290f3dac99ce2",
+        "pcb.enet": "11515b2a1f36d9dc2a0d727920471f604b3a5f8c220634c3a04a29a331fcc9dd",
+        "pcb.png": "329ffbe9b98b20e27417dc7d67a092efd96fa803d9f2407628ead2b228496cea",
+        "reopened.pdf": "5820b01cfc1acbc22e0da9beecc8cbf01b067158ee88652caa00c4ba85b32d17",
+        "schematic.enet": "c4e3257cf2909d1c4bcce2249136e46429d66b1f895c5a68b350b44db93da3b7",
+        "schematic.png": "07c8434e0b02fe61f026d269406bd1cb8b726ac775aab61ca280eff1d690b1fc"
+      }
+    },
+    "NODE6": {
+      "target": "1e1be9e31a7e39867a21c9656f3eafa5526f15ac7f9013e84ee1ecd2a3a8ad9d",
+      "score": 90.2,
+      "components": 42,
+      "origin": {
+        "sha256": "81369497f7919f2bc268882c185afa44da97a85cdbee8a089db308ebaa6020b5",
+        "profile": "NODE6",
+        "cacheRemoved": 5,
+        "pins": 142,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "reentryScreenshot": "MISSING",
+      "manualDRC": {
+        "times": [
+          "20:23:28",
+          "20:23:42"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "81369497f7919f2bc268882c185afa44da97a85cdbee8a089db308ebaa6020b5",
+        "before.epro2": "921b313f1aa70769c0dd699e712a4b098047b0b1771c34a773100d7bafca270b",
+        "closed.pdf": "dd56244e088484ecb3bc9e851e065b0c511282a27e52074b42ac407954ab5572",
+        "drc1.pdf": "3401553a18adc67f815061772925e9710feb3ad3e0ba4c4d11e3ff590d41dd1b",
+        "drc2.pdf": "a76e0c6f35b49a33b3fa5a031d24e3076a0e82bcd89af724eb6bda2e41e29233",
+        "open.pdf": "96901c125b58f91a76e01cfaf14931ac218a590935c173265a4a73a70573b5d5",
+        "pcb.enet": "d3ef30b9589c095ff144f7630bd3769c79078d076d584f1c7a7304ce42a2eafe",
+        "pcb.png": "5c1e9b2c449b726f4edc300f4024c530a7d6b5dee90fb84cea5a4a7fffe8595d",
+        "reopened.pdf": "d6de9718499e9b6f6b0f5009748f27cb6bdf493afe7af44ecf2f692d4c6c5b41",
+        "schematic.enet": "31e8b00730248188ef079e6040a0e9e225db57cb37f88959aedc60a03ffd9c5c",
+        "schematic.png": "26da9982fdfffbcf06e73f94dc2cb4ebc759d0a9a9b798e0d6140fdc251d89b4"
+      }
+    },
+    "ADC6": {
+      "target": "e9fdb5689944fed2fc1bd844591a1c45c6792d13c97852b02d453ef1fcb74e1c",
+      "score": 96.0,
+      "components": 25,
+      "origin": {
+        "sha256": "3a5d5b8b672745605455e7d327dca251f22fbf23ea0b1e2031efa5762beb6635",
+        "profile": "ADC6",
+        "cacheRemoved": 5,
+        "pins": 73,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "reentryScreenshot": "MISSING",
+      "manualDRC": {
+        "times": [
+          "20:09:27",
+          "20:09:38"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "3a5d5b8b672745605455e7d327dca251f22fbf23ea0b1e2031efa5762beb6635",
+        "before.epro2": "7a6ed663f0ecf3e09330828fcc5d7482653ce2a89e70e02f42f4d28f2e6c0e4e",
+        "closed.pdf": "d1498bd71320186dcdd8648bef4aea3a64a816a6897f74bcd3d008b1d2fdcbd1",
+        "drc1.pdf": "05fbc21b37f04da3f3ff54f7e6cda5afd3a60b4848b0338ce99d955c81211b24",
+        "drc2.pdf": "fc9ed3044d698c61914a62e61992b854b516eea4c895fb294a4fea21c8ea3bfe",
+        "open.pdf": "df34697a15196f673e47defc84e2ae9423ec19724e4671a9d0186569136f1a05",
+        "pcb.enet": "ccf21203cc8caa5b10571eed6489db4f9a6ec26b3114701edd55f20e990e76db",
+        "pcb.png": "2e70341a2ae911c89f4c064cfdf5b65dd530a6f44b147fe3595f8e4ef882688e",
+        "reopened.pdf": "92761c133820c868863d5e68b8965b39a136b43c13f8ff0edd681f80e29c9042",
+        "schematic.enet": "af7c652805f12773f7b74bbf6430fb567adfe48cfc993106075af75c49786b92",
+        "schematic.png": "9d32739266141d3657bed577b8a454fac5986dd4edaf03a658562f346adf8c89"
+      }
+    },
+    "NODE4": {
+      "target": "3ea589b17933cb7744166d915963b283f662f6e46139cd31aad0e27eb03f74f6",
+      "score": 92.3,
+      "components": 42,
+      "origin": {
+        "sha256": "32f20a4d59ab02a042fce20de867113a08c8f4beb09a29a18bd34400a2196499",
+        "profile": "NODE4",
+        "cacheRemoved": 4,
+        "pins": 142,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "reentryScreenshot": "MISSING",
+      "manualDRC": {
+        "times": [
+          "20:16:00",
+          "20:16:16"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "32f20a4d59ab02a042fce20de867113a08c8f4beb09a29a18bd34400a2196499",
+        "before.epro2": "d965e689620c636ae39d0e65b627a84e5b63495bfd29286de3141b0dbe9d0d6c",
+        "closed.pdf": "7cd5115e7be57c75698f0c35a86a8612c8373387387fc033f063e2b59d8715b4",
+        "drc1.pdf": "ef1744c84d685d00f119d669358de5a73a472e6a0821b9d500419231133cbfc2",
+        "drc2.pdf": "31c77ff44a22389cbada29e274ba2415543ff77149f0e05aff3be721f3244d4b",
+        "open.pdf": "da91c6138e02869576947245c73f9c7860e58847ce6d952686db7309de8cc46f",
+        "pcb.enet": "e420400e5e7a9eb6e7eb2a887fbc592321da0b2a98ccb8efdcfded4344ec65b4",
+        "pcb.png": "e23e0a8451434c2055b920e204d92430b1dae0b2a17cd81850ea5077f7175f7f",
+        "reopened.pdf": "a03afd62b440fd29d2c1fc14daaf17daeb4f4f897498ce097dc625e24e74f80d",
+        "schematic.enet": "a56f6bb9d85362274256875d2fa66ac4f6e055a44737d8a797c35c4a0fe4a1af",
+        "schematic.png": "be07f6af54e2076fdd39eeb9689c6f6c8c6929a85eec3303cd530817ded506eb"
+      }
+    }
+  },
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "allowPurchase": false,
+  "release": false
+}

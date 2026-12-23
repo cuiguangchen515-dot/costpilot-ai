@@ -1,6 +1,8 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S22–S24 联合交测](docs/S99_S22_S23_S24.md) · 嘉立创回读、按目标改图和核价复核 · 新副本原生验收待测 · release=false**
+**[S22–S24 指定模板功能验收通过](docs/S24_CLOSEOUT.md) · 四份原生工程双轮 DRC 均为 0 · 最终回读由后端补验 · release=false**
+
+[交测步骤](docs/S99_S22_S23_S24.md) · [复核记录](evidence99/muse24.json) · 真实降本待核实
 
 **S19–S21 指定模板联合验收通过 · 四份主工程重开双轮 DRC 均为 0 · release=false**
 
