@@ -1,5 +1,9 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**S13–S15 联合交测 · release=false**
+
+[联合交测说明](docs/S99_S13_S14_S15.md)　主对话可以预览和确认工程变更，支持会话历史恢复。BUS4 可分区，ADC 和 NODE 可分组改滤波电容。报价比较区分同标称物料差额与整板降本。新工程等待原生验证。
+
 **S10–S12 核心工程验收收尾 · 2026-12-23 · release=false**
 
 [当前状态与接续](docs/S12_CLOSEOUT.md) · [四份原生工程复核](docs/S12_Muse_Result.md) · [工作台操作](docs/S99_S10_S11_S12.md)

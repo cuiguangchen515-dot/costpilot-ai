@@ -7,7 +7,7 @@ import core_tools as core
 import lettering, quality, bus_layout
 from engineering import Snapshot, build, inspect
 
-SHAPES = {'optimize':{'version','sha256'}, 'compose':{'version','sha256'}, 'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
+SHAPES = {'restore':{'version','sha256','index','target'}, 'organize':{'version','sha256'}, 'optimize':{'version','sha256'}, 'compose':{'version','sha256'}, 'layout':{'version','sha256'}, 'lettering':{'version','sha256'}, 'inspect':set(), 'preview':{'version','text'}, 'apply':{'version','ticket'}, 'undo':{'version'}}
 
 
 def stop(reason):
@@ -20,6 +20,7 @@ class Editor:
         self.stack = [Snapshot(file,content)]
         self.plans = []
         self.version = 0
+        self.saved = [(self.stack,self.plans,'初始工程')]
         self.pending = None
 
     def view(self, stack, plans, version, status):
@@ -31,7 +32,8 @@ class Editor:
             graph=inspect(doc,self.family)
             graph['materials']=materials99.inspect(doc,self.family)
             report = quality.assess(path)
-        return core.result(status,quality=report,version=version,history=list(plans),graph=graph,
+        return core.result(status,quality=report,timeline=[dict(index=i,sha256=st[-1].digest,
+                           file=st[-1].file,command=label) for i,(st,_,label) in enumerate(self.saved)],version=version,history=list(plans),graph=graph,
                            file=snapshot.file,sha256=snapshot.digest,nativeDRC='NOT_RUN',
                            quote='QUOTE_INCOMPLETE' if plans else 'BASE',
                            archive=base64.b64encode(snapshot.data).decode('ascii'))
@@ -42,7 +44,7 @@ class Editor:
             return self.view(self.stack,self.plans,self.version,'INSPECTED')
         if type(d['version'])!=int or d['version']!=self.version:
             return stop('STALE_EDIT')
-        if op in ('lettering','layout','optimize','compose'):
+        if op in ('lettering','layout','optimize','compose','organize'):
             current=self.stack[-1]
             if d['sha256']!=current.digest:
                 return stop('STALE_EDIT')
@@ -51,7 +53,11 @@ class Editor:
                 title='CP96_'+self.family+'_'+secrets.token_hex(6)
                 try:
                     extra={}
-                    if op in ('optimize','compose'):
+                    if op=='organize':
+                        from zones14 import make
+                        if self.family!='BUS':return stop('ZONES_UNSUPPORTED')
+                        path,changes,extra=make(src,folder,secrets.token_hex(5))
+                    elif op in ('optimize','compose'):
                         import optimize12
                         key=current.file.split('_')[1]
                         layers=int(key[-1]) if key in ('BUS4','BUS6','ADC4','ADC6','NODE4','NODE6') else None
@@ -75,7 +81,7 @@ class Editor:
                                    nativeDRC='NOT_RUN',archive=base64.b64encode(path.read_bytes()).decode('ascii'))
         if op=='preview':
             self.pending = None
-            if len(self.plans)>=10:
+            if len(self.plans)>=10 or len(self.saved)>=31:
                 return stop('EDIT_LIMIT')
             title = 'CP95_'+self.family+'_'+secrets.token_hex(6)
             reply,target = build(self.stack[-1],self.family,d['text'],title)
@@ -93,14 +99,28 @@ class Editor:
                 return stop('EDIT_MISMATCH')
             stack,plans = self.stack+[target],self.plans+[reply['plan']]
             status = 'APPLIED'
+            label=reply['plan']['command']
         elif op=='undo':
             if not self.plans:
                 return stop('NOTHING_TO_UNDO')
             stack,plans = self.stack[:-1],self.plans[:-1]
             status = 'ROLLED_BACK'
+            label='撤销至 '+stack[-1].file
+        elif op=='restore':
+            i=d['index']
+            if type(i)!=int or not 0<=i<len(self.saved) or d['sha256']!=self.stack[-1].digest:
+                return stop('STALE_EDIT')
+            stack,plans,_=self.saved[i]
+            if d['target']!=stack[-1].digest or d['sha256']==d['target']:
+                return stop('INVALID_RESTORE')
+            label='恢复版本 '+str(i)
+            status='RESTORED'
         else:
             return stop('BAD_REQUEST')
+        if len(self.saved)>=41:return stop('EDIT_LIMIT')
         # Commit only after successful serialization, audit and graph construction.
         result = self.view(stack,plans,self.version+1,status)
+        self.saved.append((stack,plans,label))
+        result['timeline'].append(dict(index=len(self.saved)-1,sha256=stack[-1].digest,file=stack[-1].file,command=label))
         self.stack,self.plans,self.version = stack,plans,self.version+1
         return result

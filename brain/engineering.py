@@ -148,6 +148,9 @@ def inspect(doc,family):
     g = graph(doc)
     g['options'] = {r:choices(doc,family,r) for n,r in SLOTS if n==family}
     g['metric'] = metric(doc,family)
+    if family in ('ADC','NODE'):
+        from channels14 import filters
+        g['filters']=filters(doc)
     import rc_sheet
     if rc_sheet.active(doc):
         g['schematic']=rc_sheet.preview(doc)
@@ -252,6 +255,9 @@ def verify_edit(before,after,family,ref,new,title):
 def build(snapshot,family,text,title):
     if not isinstance(text,str) or len(text)>96:
         return core.unsupported('BAD_EDIT'),None
+    if family in ('ADC','NODE'):
+        from channels14 import build_filters
+        return build_filters(snapshot,family,text,'CP14_'+family+'_'+title[-12:])
     commands=re.split(r'\s*(?:[，,；;]\s*(?:同时|并且|并)?|同时|并且)\s*',text)
     if len(commands)==1:
         return single(snapshot,family,text,title)

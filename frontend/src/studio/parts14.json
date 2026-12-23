@@ -1,0 +1,702 @@
+[
+  {
+    "model": "0603B103K500NT",
+    "code": "C57112",
+    "nominal": "10n",
+    "footprint": "CostPilot:CP84_C",
+    "source": "候选",
+    "uses": {
+      "ADC4": [
+        "C10–C17"
+      ],
+      "ADC6": [
+        "C10–C17"
+      ],
+      "NODE4": [
+        "C10–C17"
+      ],
+      "NODE6": [
+        "C10–C17"
+      ]
+    }
+  },
+  {
+    "model": "0603B103K500NT",
+    "code": "C57112",
+    "nominal": "10n",
+    "footprint": "CostPilot:S7_C",
+    "source": "模板",
+    "uses": {
+      "TIMER": [
+        "C2"
+      ]
+    }
+  },
+  {
+    "model": "0603WAF6802T5E",
+    "code": "C23231",
+    "nominal": "68k",
+    "footprint": "CostPilot:S7_R",
+    "source": "模板",
+    "uses": {
+      "TIMER": [
+        "R2"
+      ]
+    }
+  },
+  {
+    "model": "100n X7R 16V",
+    "code": "UNBOUND",
+    "nominal": "100n",
+    "footprint": "CostPilot:CP84_C",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "BUS6": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "ADC4": [
+        "C6",
+        "C7"
+      ],
+      "ADC6": [
+        "C6",
+        "C7"
+      ],
+      "NODE4": [
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "NODE6": [
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ]
+    }
+  },
+  {
+    "model": "100nF X7R 16V",
+    "code": "UNBOUND",
+    "nominal": "100n",
+    "footprint": "CostPilot:S7_C",
+    "source": "模板",
+    "uses": {
+      "TIMER": [
+        "C3"
+      ],
+      "AMP": [
+        "C1"
+      ],
+      "MCU": [
+        "C1"
+      ]
+    }
+  },
+  {
+    "model": "10k 1%",
+    "code": "UNBOUND",
+    "nominal": "10k",
+    "footprint": "CostPilot:CP84_R",
+    "source": "模板",
+    "uses": {
+      "ADC4": [
+        "R6"
+      ],
+      "ADC6": [
+        "R6"
+      ],
+      "NODE4": [
+        "R4",
+        "R6"
+      ],
+      "NODE6": [
+        "R4",
+        "R6"
+      ]
+    }
+  },
+  {
+    "model": "10n X7R 16V",
+    "code": "UNBOUND",
+    "nominal": "10n",
+    "footprint": "CostPilot:CP84_C",
+    "source": "模板",
+    "uses": {
+      "ADC4": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "ADC6": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "NODE4": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "NODE6": [
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ]
+    }
+  },
+  {
+    "model": "10u X7R 16V",
+    "code": "UNBOUND",
+    "nominal": "10u",
+    "footprint": "CostPilot:CP84_C8",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "C1"
+      ],
+      "BUS6": [
+        "C1"
+      ],
+      "ADC4": [
+        "C1"
+      ],
+      "ADC6": [
+        "C1"
+      ],
+      "NODE4": [
+        "C1"
+      ],
+      "NODE6": [
+        "C1"
+      ]
+    }
+  },
+  {
+    "model": "1k 1%",
+    "code": "UNBOUND",
+    "nominal": "1k",
+    "footprint": "CostPilot:CP84_R",
+    "source": "模板",
+    "uses": {
+      "ADC4": [
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17"
+      ],
+      "ADC6": [
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17"
+      ],
+      "NODE4": [
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R5"
+      ],
+      "NODE6": [
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R5"
+      ]
+    }
+  },
+  {
+    "model": "24LC32A-I/SN",
+    "code": "UNBOUND",
+    "nominal": "24LC32A",
+    "footprint": "CostPilot:CP84_SO8",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "U3"
+      ],
+      "BUS6": [
+        "U3"
+      ],
+      "NODE4": [
+        "U3"
+      ],
+      "NODE6": [
+        "U3"
+      ]
+    }
+  },
+  {
+    "model": "4k7 1%",
+    "code": "UNBOUND",
+    "nominal": "4k7",
+    "footprint": "CostPilot:CP84_R",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "BUS6": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "NODE4": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "NODE6": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    }
+  },
+  {
+    "model": "ATTINY84A-SSU",
+    "code": "UNBOUND",
+    "nominal": "ATtiny84A",
+    "footprint": "CostPilot:CP84_SO14",
+    "source": "模板",
+    "uses": {
+      "NODE4": [
+        "U1"
+      ],
+      "NODE6": [
+        "U1"
+      ]
+    }
+  },
+  {
+    "model": "ATTINY84A-SSU",
+    "code": "UNBOUND",
+    "nominal": "ATtiny84A",
+    "footprint": "CostPilot:S7_SO14",
+    "source": "模板",
+    "uses": {
+      "MCU": [
+        "U1"
+      ]
+    }
+  },
+  {
+    "model": "C0603C153K1RACTU",
+    "code": "C2170129",
+    "nominal": "15n",
+    "footprint": "CostPilot:CP84_C",
+    "source": "候选",
+    "uses": {
+      "ADC4": [
+        "C10–C17"
+      ],
+      "ADC6": [
+        "C10–C17"
+      ],
+      "NODE4": [
+        "C10–C17"
+      ],
+      "NODE6": [
+        "C10–C17"
+      ]
+    }
+  },
+  {
+    "model": "C0603C153K1RACTU",
+    "code": "C2170129",
+    "nominal": "15n",
+    "footprint": "CostPilot:S7_C",
+    "source": "候选",
+    "uses": {
+      "RC": [
+        "C1"
+      ]
+    }
+  },
+  {
+    "model": "C2012X5R1A685K085AB",
+    "code": "C3908399",
+    "nominal": "6.8u",
+    "footprint": "CostPilot:S7_C8",
+    "source": "模板",
+    "uses": {
+      "TIMER": [
+        "C1"
+      ]
+    }
+  },
+  {
+    "model": "CL21A106KAYNNNE",
+    "code": "C15850",
+    "nominal": "10u",
+    "footprint": "CostPilot:S7_C8",
+    "source": "模板",
+    "uses": {
+      "LDO": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "model": "GRM188R72A153MAC4D",
+    "code": "C6261804",
+    "nominal": "15n",
+    "footprint": "CostPilot:S7_C",
+    "source": "模板",
+    "uses": {
+      "RC": [
+        "C1"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x02_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x02",
+    "footprint": "CostPilot:CP84_J2",
+    "source": "模板",
+    "uses": {
+      "ADC4": [
+        "J7"
+      ],
+      "ADC6": [
+        "J7"
+      ],
+      "NODE4": [
+        "J1",
+        "J4",
+        "J7"
+      ],
+      "NODE6": [
+        "J1",
+        "J4",
+        "J7"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x02_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x02",
+    "footprint": "CostPilot:S7_J2",
+    "source": "模板",
+    "uses": {
+      "RC": [
+        "J1",
+        "J2"
+      ],
+      "LDO": [
+        "J1",
+        "J2"
+      ],
+      "TIMER": [
+        "J1",
+        "J2"
+      ],
+      "AMP": [
+        "J2"
+      ],
+      "LED": [
+        "J1"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x03_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x03",
+    "footprint": "CostPilot:S7_J3",
+    "source": "模板",
+    "uses": {
+      "AMP": [
+        "J1"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x04_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x04",
+    "footprint": "CostPilot:CP84_J4",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "J1"
+      ],
+      "BUS6": [
+        "J1"
+      ],
+      "ADC4": [
+        "J5",
+        "J6"
+      ],
+      "ADC6": [
+        "J5",
+        "J6"
+      ],
+      "NODE4": [
+        "J5",
+        "J6"
+      ],
+      "NODE6": [
+        "J5",
+        "J6"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x07_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x07",
+    "footprint": "CostPilot:CP84_J7",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "J2"
+      ],
+      "BUS6": [
+        "J2"
+      ],
+      "ADC4": [
+        "J1"
+      ],
+      "ADC6": [
+        "J1"
+      ],
+      "NODE4": [
+        "J2",
+        "J3"
+      ],
+      "NODE6": [
+        "J2",
+        "J3"
+      ]
+    }
+  },
+  {
+    "model": "Header_1x07_SMD_2.54",
+    "code": "UNBOUND",
+    "nominal": "1x07",
+    "footprint": "CostPilot:S7_J7",
+    "source": "模板",
+    "uses": {
+      "MCU": [
+        "J1",
+        "J2"
+      ]
+    }
+  },
+  {
+    "model": "KT-0603R",
+    "code": "C2286",
+    "nominal": "RED",
+    "footprint": "CostPilot:S7_LED",
+    "source": "模板",
+    "uses": {
+      "LED": [
+        "D1"
+      ]
+    }
+  },
+  {
+    "model": "KT-0603R",
+    "code": "UNBOUND",
+    "nominal": "RED",
+    "footprint": "CostPilot:CP84_LED",
+    "source": "模板",
+    "uses": {
+      "NODE4": [
+        "D1"
+      ],
+      "NODE6": [
+        "D1"
+      ]
+    }
+  },
+  {
+    "model": "LM75BD",
+    "code": "UNBOUND",
+    "nominal": "LM75B",
+    "footprint": "CostPilot:CP84_SO8",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "U2"
+      ],
+      "BUS6": [
+        "U2"
+      ],
+      "NODE4": [
+        "U2"
+      ],
+      "NODE6": [
+        "U2"
+      ]
+    }
+  },
+  {
+    "model": "MCP3008-I/SL",
+    "code": "UNBOUND",
+    "nominal": "MCP3008",
+    "footprint": "CostPilot:CP84_SO16",
+    "source": "模板",
+    "uses": {
+      "ADC4": [
+        "U5"
+      ],
+      "ADC6": [
+        "U5"
+      ],
+      "NODE4": [
+        "U5"
+      ],
+      "NODE6": [
+        "U5"
+      ]
+    }
+  },
+  {
+    "model": "NE555",
+    "code": "C504549",
+    "nominal": "NE555",
+    "footprint": "CostPilot:S7_SO8",
+    "source": "模板",
+    "uses": {
+      "TIMER": [
+        "U1"
+      ]
+    }
+  },
+  {
+    "model": "PCA9536D",
+    "code": "UNBOUND",
+    "nominal": "PCA9536",
+    "footprint": "CostPilot:CP84_SO8",
+    "source": "模板",
+    "uses": {
+      "BUS4": [
+        "U4"
+      ],
+      "BUS6": [
+        "U4"
+      ],
+      "NODE4": [
+        "U4"
+      ],
+      "NODE6": [
+        "U4"
+      ]
+    }
+  },
+  {
+    "model": "RC0603FR-0710KP",
+    "code": "C859094",
+    "nominal": "10k",
+    "footprint": "CostPilot:S7_R",
+    "source": "模板",
+    "uses": {
+      "RC": [
+        "R1"
+      ],
+      "TIMER": [
+        "R1"
+      ],
+      "AMP": [
+        "R1",
+        "R2"
+      ],
+      "MCU": [
+        "R1"
+      ]
+    }
+  },
+  {
+    "model": "RC0603FR-07270RL",
+    "code": "C137754",
+    "nominal": "270",
+    "footprint": "CostPilot:S7_R",
+    "source": "模板",
+    "uses": {
+      "LED": [
+        "R1"
+      ]
+    }
+  },
+  {
+    "model": "TLV1117LV18DCYR",
+    "code": "C80105",
+    "nominal": "1.8V",
+    "footprint": "CostPilot:SOT-223-S7",
+    "source": "模板",
+    "uses": {
+      "LDO": [
+        "U1"
+      ]
+    }
+  },
+  {
+    "model": "TLV9061IDBVR-TUDI",
+    "code": "C56395567",
+    "nominal": "TLV9061",
+    "footprint": "CostPilot:S7_SOT5",
+    "source": "模板",
+    "uses": {
+      "AMP": [
+        "U1"
+      ]
+    }
+  }
+]

@@ -30,7 +30,11 @@ if __name__=='__main__':
         os.environ.pop(k,None)
     os.environ.pop('COSTPILOT_PRICE_BOOK',None)
     if cmd==['verify']:sys.exit(0)
-    if cmd==['combined']:
+    if cmd[0]=='s15':
+        execute('scripts/stage9/accept15.py',*cmd[1:])
+    elif cmd==['samples15']:
+        execute('scripts/stage9/verify15.py')
+    elif cmd==['combined']:
         execute('scripts/stage9/combined12.py')
     elif cmd==['samples']:
         execute('scripts/stage9/review12.py')
@@ -92,4 +96,4 @@ if __name__=='__main__':
                 execute('scripts/stage9/edit_review.py','results/edit')
             finally:
                 server.shutdown()
-    else:raise SystemExit('verify | samples | combined | regression12 | paired | closeout | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')
+    else:raise SystemExit('verify | s15 [rc bus node adc] | samples15 | samples | combined | regression12 | paired | closeout | c51 | c5 | c5-native | c3a-native | offers | flow | flow-native | audit99 | offline | catalog | desktop | smoke | serve | browser | review | edit-browser | edit-review | native BUS4 | native BUS6')

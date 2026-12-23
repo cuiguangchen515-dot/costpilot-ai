@@ -5,7 +5,7 @@ type Issue={kind:string,side:string,target:string,other:string,unit:string,bound
 export type Grade={decision:string,score:number|null,threshold:number,issues:Issue[],metrics:Record<string,number>,
   points:Record<string,number>,rules:string,sha256:string}
 type Move={ref:string,dxMm:number,dyMm:number,center:number[],traces:number[][],labels:{x:number,y:number,size:number,angle:number}[]}
-type Candidate={optimization?:{moves:Move[],overlapsBefore:string[],overlapsAfter:string[],originalScore:number},
+type Candidate={zones?:{groups:{label:string,refs:string[]}[],pins:number},optimization?:{moves:Move[],overlapsBefore:string[],overlapsAfter:string[],originalScore:number},
   combination?:{target:{layers:number},modules:string},layout?:Layout,quality:Grade,file:string,sha256:string,archive:string,source:string,changes:object[]}
 const categories:[string,string,number][]=[['silk','丝印',35],['sheet','原理图',25],['alignment','对齐',15],['routing','走线',15],['vias','过孔',10]]
 const names:Record<string,string>={SILK_HIDDEN:'位号隐藏或图层不符',SILK_OVERLAP:'位号重叠',SILK_VIA:'位号压过孔',
@@ -13,7 +13,7 @@ const names:Record<string,string>={SILK_HIDDEN:'位号隐藏或图层不符',SIL
   SHEET_EDGE:'文字越过图框或进入标题栏',TEXT_OVERLAP:'文字重叠',FLAG_OVERFLOW:'网络名超出标记框',TRACE_ANGLE:'非常规走线角度'}
 
 export function Quality({grade:g,disabled,make,save,bus,combo}:{combo?:boolean,bus:boolean,grade:Grade,disabled:boolean,
-    make:(op:'lettering'|'layout'|'compose'|'optimize')=>Promise<Candidate|undefined>,save:(name:string,blob:Blob)=>void}){
+    make:(op:'lettering'|'layout'|'compose'|'optimize'|'organize')=>Promise<Candidate|undefined>,save:(name:string,blob:Blob)=>void}){
   const [copy,setCopy]=useState<Candidate>()
   const m=g.metrics
   if(g.score==null)return <div className="cp-warn">几何待核实 · 当前工程无法完整解析，验收已拦截。</div>
@@ -48,12 +48,15 @@ export function Quality({grade:g,disabled,make,save,bus,combo}:{combo?:boolean,b
       <button disabled={disabled} className="cp-outline cp-wide" onClick={async()=>setCopy(await make('compose'))}>生成采集节点副本</button>
     </details>}
     {canFix&&!copy&&<button className="cp-outline cp-wide" disabled={disabled} onClick={async()=>setCopy(await make('lettering'))}>预览文字修正副本</button>}
+    {bus&&<button className="cp-primary cp-wide d15-button" disabled={disabled} onClick={async()=>setCopy(await make('organize'))}>六区原理图 + PCB 联合优化</button>}
     {bus&&!copy?.layout&&<button className="cp-outline cp-wide" disabled={disabled} onClick={async()=>{
       const result=await make('layout')
       if(result)setCopy(result)
     }}>预览布局优化副本</button>}
     {candidate&&copy&&<div className="cp-revision" role="status">
-      <b>{copy.combination?'采集节点 · '+copy.combination.target.layers+' 层':copy.optimization?'综合优化副本':copy.layout?'布局优化副本':'文字修正副本'} · {copy.optimization?.originalScore??g.score} → {candidate.score} 分</b>
+      <b>{copy.zones?'功能分区副本':copy.combination?'采集节点 · '+copy.combination.target.layers+' 层':copy.optimization?'综合优化副本':copy.layout?'布局优化副本':'文字修正副本'} · {copy.optimization?.originalScore??g.score} → {candidate.score} 分</b>
+      {copy.zones&&<><div className="d15-map">{copy.zones.groups.map(z=><div key={z.label}>{z.label}<br/><b>{z.refs.join(' · ')}</b></div>)}</div>
+        <small>已按引脚复核 {copy.zones.pins} 条导线与网络标签。实际图面待原生复验。</small></>}
       {copy.combination&&<p>{copy.combination.modules} · 独立新工程，报价不完整</p>}
       {copy.optimization&&<div>
         <p>位号与顶层走线投影重叠 {copy.optimization.overlapsBefore.length} → {copy.optimization.overlapsAfter.length} 处。请在嘉立创中重铺并检查。</p>
@@ -68,7 +71,7 @@ export function Quality({grade:g,disabled,make,save,bus,combo}:{combo?:boolean,b
         </details>)}
       </div>}
       {copy.layout?<><small>副本几何达标 · 待原生 DRC</small><BusPreview plan={copy.layout} before={g} after={candidate}/></>:<p>{copy.changes.length} 处图纸标注字段变化，副本走线未变。{candidate.decision==='GEOMETRY_OK'?'等待原生 DRC。':'仍低于门槛，仅供排查。'}</p>}
-      <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>{copy.combination?'下载采集节点 .epro2':copy.optimization?'下载综合优化副本':copy.layout?'下载布局优化副本':'下载文字修正副本'}</button>
+      <button className="cp-primary cp-wide" disabled={disabled} onClick={()=>save(copy.file,new Blob([Uint8Array.from(atob(copy.archive),c=>c.charCodeAt(0))]))}>{copy.zones?'下载分区优化工程':copy.combination?'下载采集节点 .epro2':copy.optimization?'下载综合优化副本':copy.layout?'下载布局优化副本':'下载文字修正副本'}</button>
       <small>当前工作版本未替换。继续改件后请重新评分。</small>
     </div>}
     <button disabled={disabled} onClick={()=>save('Quality_'+g.sha256.slice(0,12)+'.json',new Blob([JSON.stringify({

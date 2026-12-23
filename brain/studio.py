@@ -66,9 +66,9 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S9.9-RC1')
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S13-S15')
         op=d.get('op')
-        shapes={**SHAPES,'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
+        shapes={**SHAPES,'assess':{'count','version','sha256','demo'},'reprice':{'count','version','sha256','demo'},'ask':{'provider','text','confirmed'},'quote':{'count'},'demo':{'count'},'generate':set(),'reset':set()}
         if type(op)!=str or op not in shapes or set(d)!=shapes[op]|{'op','session','revision'}:
             return fail('BAD_REQUEST')
         token,rev=d['session'],d['revision']
@@ -110,17 +110,18 @@ class Studio:
             result=editor.run(d)
             s['at']=self.clock()
             return result
-        if op=='reprice':
+        if op in ('reprice','assess'):
             if not editor:return fail('GENERATION_REQUIRED')
             if type(d['version'])!=int or d['version']!=editor.version or d['sha256']!=editor.stack[-1].digest:
                 return fail('STALE_EDIT')
             if type(d['count'])!=int or not 1<=d['count']<=9999:return fail('INVALID_COUNT')
             if type(d['demo'])!=bool:return fail('BAD_REQUEST')
-            if editor.family not in ('RC','LED'):return fail('NO_EDIT_PROFILE')
+            if op=='reprice' and editor.family not in ('RC','LED'):return fail('NO_EDIT_PROFILE')
             try:
                 book=None if d['demo'] else prices()
             except (ValueError,OSError):return fail('INVALID_PRICE_BOOK')
-            result=estimate(q, editor, d['count'], d['demo'], book)
+            from decision15 import calculate
+            result=(calculate if op=='assess' else estimate)(q, editor, d['count'], d['demo'], book)
             s['at']=self.clock()
             return dict(result,revision=rev)
         if op in ('quote','demo'):

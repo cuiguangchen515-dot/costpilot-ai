@@ -1,3 +1,5 @@
+import {PartsLibrary,EditThread,Versions,CostDecision,type Decision,type Journal} from './Desk15'
+import type {Preview} from './Editor'
 import {Reprice,type Repriced} from './Reprice'
 import './reprice.css'
 import {useEffect,useRef,useState} from 'react'
@@ -18,6 +20,7 @@ type Catalog={live:boolean,units:Record<string,string>,circuits:{id:string,label
 const samples=[
   ['LDO 稳压板','分两轮补全电流','LDO，3.3 V 转 1.8 V，板子 32×20 mm，电流还没定。','M13 2 5 13h6l-1 9 9-12h-6z'],
   ['RC 低通滤波','识别频率和尺寸','做一阶 RC 低通，截止频率 1.06 kHz，尺寸 27 x 16 mm。','M2 12h4l3-9 5 18 3-9h5'],
+  ['六层采集节点','八路滤波可分组修改','要六层采集节点，ATtiny84A + MCP3008 + LM75B + 24LC32A + PCA9536，3.3 V 供电，74×54 mm。','M4 5h16v14H4zM8 9h8v6H8z'],
   ['四层 I²C 扩展板','核对三个模块','做一块四层 I2C 扩展板，LM75B 温度传感器、24LC32A 存储和 PCA9536 扩展，供电 3.3 V，48×32 mm。','m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5']
 ]
 const answers:Record<string,string>={
@@ -66,6 +69,11 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   const [project,attach]=useState<Project>(),[quote,estimate]=useState<Quote>(),[count,quantity]=useState('')
   const help=useRef<HTMLDialogElement>(null), input=useRef<HTMLTextAreaElement>(null), scroll=useRef<HTMLDivElement>(null)
   const [view,setView]=useState<Revision>()
+  const [journal,log]=useState<Journal>([])
+  const [proposal,stage]=useState<Preview>()
+  const [assessment,assess]=useState<Decision>()
+  const [tier,choose]=useState('standard')
+  const [copies,record]=useState<object[]>([])
   const edited=!!view?.history.length
   const last=turns[turns.length-1]?.r
   const data=last?.parameters||last?.observed||{}
@@ -74,12 +82,12 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
   const dirty=!!draft.trim()
   const frozen=!!busy||!catalog
   const downloadable=useRef<Blob>()
-  const askReady=dirty&&!frozen&&(!live||consent)
+  const askReady=dirty&&!frozen&&(!!project||!live||consent)
   const [selection,pick]=useState('LDO')
   const spec=catalog?.circuits.find(x=>x.id===selection)
   function connect(){warn('');api({op:'catalog'}).then(setCatalog).catch(()=>warn('未连接本地服务，请启动后重试。'))}
   useEffect(connect,[])
-  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight},[turns,busy])
+  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight},[turns,busy,journal,proposal])
   async function reprice(current:Revision){
     estimate(undefined)
     const r=await api({op:'reprice',session,revision:turns.length,count:Number(count),demo,
@@ -89,8 +97,49 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       throw Error('本次核价未通过版本或价格校验。请检查价格表后重试。')
     estimate(r)
   }
+  function fill(text:string){
+    write(text);stage(undefined);warn('');input.current?.focus()
+  }
+  function resetExtras(){log([]);stage(undefined);assess(undefined);choose('standard');record([])}
+  function say(text:string,answer:string){log(rows=>[...rows.slice(-59),{text,answer}])}
+  async function inspectCost(){
+    if(!project||dirty||busy)return
+    setBusy('assess');warn('');assess(undefined);choose('standard')
+    try{
+      const current=view||project
+      const r=await api({op:'assess',session,revision:turns.length,count:Number(count),demo,
+        version:view?.version||0,sha256:current.sha256})
+      if(r.status!=='ASSESSMENT'||r.version!==(view?.version||0)||r.sha256!==current.sha256||r.count!==Number(count)||r.demo!==demo||
+         r.verifiedSavingsCNY!==null||r.allowPurchase!==false)throw Error()
+      assess(r)
+    }catch{warn('方案校验未通过，当前工程未变。')}finally{setBusy('')}
+  }
+  async function follow(){
+    const text=draft.trim()
+    if(!text||busy||!project)return
+    if(text.length>96||/sk-|密钥|密码|api[ _-]?key|bearer|authorization|github_pat_|gh[pousr]_/i.test(text)){
+      warn('请输入 96 字内的位号或通道指令，不要包含凭据。');return
+    }
+    setBusy('preview');stage(undefined);warn('')
+    try{
+      const response=await api({op:'preview',session,revision:turns.length,version:view?.version||0,text})
+      if(response.status==='PREVIEW'){
+        if(response.plan.source!==(view||project).sha256||!response.ticket)throw Error()
+        say(text,'已检查变更。请核对以下预览。');stage(response);write('')
+      }else{
+        say(text,response.question||response.reason||'未应用修改。')
+        input.current?.focus()
+      }
+    }catch{warn('无法预览，请核对当前工程和会话。')}finally{setBusy('')}
+  }
+  async function confirm(){
+    if(!proposal||dirty||busy)return
+    stage(undefined)
+    await edit('apply',{version:view?.version||0,ticket:proposal.ticket})
+  }
   async function act(op:string){
     if(busy)return
+    if(op==='ask'&&project){await follow();return}
     setBusy(op);warn('')
     try{
       if((op==='demo'||op==='quote')&&view&&view.version>0){
@@ -99,7 +148,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       }
       if(op==='reset'){
         if(session)await api({op,session,revision:turns.length}).catch(()=>{})
-        setTurns([]);setSession('');write('');attach(undefined);estimate(undefined);quantity('');setLive(false);agree(false);demoMode(false)
+        resetExtras();setTurns([]);setSession('');write('');attach(undefined);estimate(undefined);quantity('');setLive(false);agree(false);demoMode(false)
         setView(undefined);downloadable.current=undefined;return
       }
       const opts=op==='ask'?{provider:live?'deepseek':'mock',confirmed:live&&consent,text:draft.trim()}:(op==='quote'||op==='demo')?{count:Number(count)}:{}
@@ -130,9 +179,13 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
         if(sha!==r.sha256||r.quality.sha256!==sha||r.nativeDRC!=='NOT_RUN')throw Error('工程回读失败，请重新读取版本。')
         downloadable.current=new Blob([bytes],{type:'application/octet-stream'})
         setView(rev)
+        if(op!=='inspect'||rev.version!==(view?.version||0)){
+          stage(undefined);assess(undefined);choose('standard')
+          say(op==='inspect'?'重新读取':op==='apply'?'确认应用':op==='restore'?'恢复版本':'撤销上一步','当前 V'+rev.version+' · '+rev.file+'，原生 DRC 待验证。')
+        }
         if(op!=='inspect'||(view===undefined&&rev.version>0)){
           estimate(undefined)
-          if(quote && /^[1-9][0-9]{0,3}$/.test(count)){
+          if((data.id==='RC'||data.id==='LED')&&quote && /^[1-9][0-9]{0,3}$/.test(count)){
             try{await reprice(rev)}catch{warn('工程已更新，核价未完成。请检查价格表后重新核价。')}
           }
         }
@@ -140,11 +193,11 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       return r
     }catch{
       // A lost response may follow a successful apply. Require a fresh server snapshot.
-      downloadable.current=undefined;setView(undefined);estimate(undefined)
+      stage(undefined);assess(undefined);downloadable.current=undefined;setView(undefined);estimate(undefined)
       warn('修改未确认。请重新查看工程，核实当前版本。')
     }finally{setBusy('')}
   }
-  async function candidate(op:'lettering'|'layout'|'optimize'|'compose'){
+  async function candidate(op:'lettering'|'layout'|'optimize'|'compose'|'organize'){
     if(!project||busy||dirty)return
     const current=view||project
     setBusy(op);warn('')
@@ -153,14 +206,16 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       const data=Uint8Array.from(atob(r.archive),c=>c.charCodeAt(0))
       const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('')
       if((op==='layout'&&!r.layout)||((op==='optimize'||op==='compose')&&(!r.optimization||r.quality.decision!=='GEOMETRY_OK'))||((op==='compose')!==!!r.combination)||sha!==r.sha256||r.quality.sha256!==sha||r.source!==current.sha256||r.status!=='CANDIDATE'||r.nativeDRC!=='NOT_RUN')throw Error()
+      if(op==='organize'&&(!r.layout||r.zones?.pins!==project.counts.pins))throw Error()
+      record(items=>[...items.slice(-11),{op,file:r.file,sha256:sha,source:r.source,score:r.quality.score,nativeDRC:r.nativeDRC}])
       return r
     }catch{warn('无法验证修正副本，已保留原件。')}
     finally{setBusy('')}
   }
   function report(){
-    const result={version:'S10-S12',edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
+    const result={version:'S13-S15',journal,assessment,tier:assessment?tier:undefined,copies,edit:view,app:'CostPilot-AI',release:false,mode:live?'deepseek':'mock',turns:turns.map(t=>t.r),
       quote,project:project?{...project,archive:undefined,geometry:undefined}:undefined,nativeDRC:'NOT_RUN'}
-    save('CostPilot_S12_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+    save('CostPilot_S15_'+Date.now()+'.json',new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
   }
   return <div className="cp">
     <header className="cp-top"><div className="cp-wrap">
@@ -171,7 +226,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button>
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S10–S12 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S13–S15 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接'}</span></div>
       <div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>
@@ -191,39 +246,46 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
               {r.reason&&<small>{r.reason}</small>}
               <div className="cp-small">{r.model} · {r.attempts?.length} 次{r.provider==='mock'?'本地解析':'调用'} · 第 {i+1} 轮 {r.status==='PROVIDER_ERROR'&&r.attempts?.slice(-1)[0]?.code}</div></section>
             </div>)}
+            {project&&<EditThread events={journal} preview={proposal} disabled={!!busy||dirty} confirm={confirm}
+              cancel={()=>{stage(undefined);say('取消','已保留当前版本。')}} target={data.id==='RC'?Number(data.hz):undefined}/>}
             {busy&&<div className="cp-wait">{busy==='ask'?(live?'正在请求 DeepSeek…':'正在核对参数…'):busy==='generate'?'正在生成并回读工程…':'正在处理…'}</div>}
           </div>
           <div className="cp-compose">
             {err&&<p className="cp-warn" role="alert">{err} {!catalog&&<button onClick={connect}>重试</button>}</p>}
             {live&&!session&&<label className="cp-warn"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> 允许本次对话将用户原文发往 DeepSeek，每轮最多 3 次付费调用。</label>}
-            <div className="cp-input"><textarea ref={input} aria-label="设计需求" rows={3} maxLength={2000} disabled={frozen} value={draft} placeholder={project?'新需求会重置工程。改器件请用“查看工程与修改参数”。':last?'补充参数，例如“负载 30 mA”':'例如，做一块 3.3 V 转 1.8 V 的 LDO 小板…'} onChange={e=>write(e.target.value)}
+            {project&&<div className="cp-hint">当前工程 · V{view?.version||0} · {String(data.id)}　{data.id==='RC'?'例如「把 R1 改为 68 kΩ」':data.id==='NODE'||data.id==='ADC'?'例如「CH0 到 CH3 电容改为 15 nF」':data.id==='LED'?'例如「把 R1 改为 10 kΩ」':'仅支持工程查询及可用副本'}</div>}
+            <div className="cp-input"><textarea ref={input} aria-label="设计需求" rows={3} maxLength={project?96:2000} disabled={frozen} value={draft} placeholder={project?'输入修改指令，例如把 R1 改为 68 kΩ':last?'补充参数，例如“负载 30 mA”':'例如，做一块 3.3 V 转 1.8 V 的 LDO 小板…'} onChange={e=>{stage(undefined);write(e.target.value)}}
               onKeyDown={e=>{if(!e.nativeEvent.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(askReady)act('ask')}}}/>
               <div className="cp-rail"><select disabled={frozen||!!session} aria-label="运行模式" value={live?'deepseek':'mock'} onChange={e=>{setLive(e.target.value==='deepseek');agree(false)}}>
                 <option value="mock">Mock · 离线</option><option value="deepseek" disabled={!catalog?.live}>DeepSeek {catalog?.live?'· 联网':'· 未配置'}</option></select>
-                <button className="cp-primary" disabled={!askReady} onClick={()=>act('ask')}>发送 <Icon path="M12 20V4m-7 7 7-7 7 7"/></button></div>
+                <button className="cp-primary" disabled={!askReady} onClick={()=>act('ask')}>{project?'预览影响':'发送'} <Icon path="M12 20V4m-7 7 7-7 7 7"/></button></div>
             </div>
-            <div className="cp-hint">{dirty&&valid?'有未发送的修改。发送后将替换当前结果，请先下载原件。':'Enter 发送 · Shift + Enter 换行 · 请勿输入密钥'}</div>
+            <div className="cp-hint">{project?'工程修改仅在本地解析。请先预览再确认，换项目请点新对话。':'Enter 发送 · Shift + Enter 换行 · 请勿输入密钥'}</div>
           </div>
         </section>
         <aside className="cp-card cp-inspect">
           {project?.geometry.schematic&&<RcSheet data={view?.graph.schematic??project.geometry.schematic}/>}
           <Board key={project?.sha256} geometry={project?.geometry} width={Number(data.width)} height={Number(data.height)}/>
-          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} combo={data.id==='BUS'||data.id==='ADC'} make={candidate} save={save}/>}
+          {project&&<Quality key={'quality-'+(view?.sha256||project.sha256)} grade={view?.quality||project.quality} disabled={!!busy||dirty} bus={data.id==='BUS'} combo={data.id==='BUS'||(data.id==='ADC'&&!edited)} make={candidate} save={save}/>}
           <div className="cp-panel"><div className="cp-rail"><h3>{edited?'原始需求与依据':'参数与依据'}</h3><span className="cp-chip">{project?'已生成':valid?'已校验':last?.status==='NEEDS_INPUT'?'待补充':last?'已停止':'等待输入'}</span></div>
           {!Object.keys(data).length&&<div className="cp-empty">发送需求后，在这里核对参数、单位和原文出处。</div>}
           {Object.entries(data).map(([k,v])=><div key={k} className="cp-field"><span>{catalog?.units[k]||k}</span><b>{v}</b><small>{last?.evidence?.[k]?.map(e=>'第'+e.turn+'轮 · '+e.quote).join('，')}</small></div>)}
           {last?.missing?.map(k=><div key={k} className="cp-warn">请确认 {catalog?.units[k]||k}</div>)}
           {project?<div className="cp-got">
             <p>{project.counts.parts} 器件 · {project.counts.pins} 焊盘 · {project.counts.nets} 网络 · {project.counts.vias} 过孔</p>
-            <Editor count={count} targetHz={data.id==='RC'?Number(data.hz):undefined} key={project.sha256} view={view} disabled={!!busy||dirty} request={edit}/>
+            {view&&<Versions rev={view} disabled={!!busy||dirty} send={edit}/>}
+            <Editor count={count} fill={fill} key={project.sha256} view={view} disabled={!!busy||dirty} request={edit}/>
             <button className="cp-primary cp-wide" disabled={!!busy||dirty||!downloadable.current} onClick={()=>downloadable.current&&save(view?.file||project.file,downloadable.current)}>{edited?'下载修改工程 .epro2':'下载评审工程 .epro2'}</button>
             <p className="cp-warn">原生 DRC 未运行。导入后请重铺、全检，再保存并关闭双标签，重开复检。</p>
           </div>:<button disabled={!ready} className="cp-primary cp-wide" onClick={()=>act('generate')}>确认参数并生成工程 <Icon path="M4 12h16m-6-6 6 6-6 6"/></button>}
           <h3 className="cp-price">物料估算</h3>
           {edited&&!quote&&<p className="cp-warn">旧报价已失效。请按当前版本重新核价。</p>}
-          <div className="cp-count"><input aria-label="套数" inputMode="numeric" value={count} disabled={!ready} onChange={e=>{quantity(e.target.value);estimate(undefined)}} placeholder="输入套数"/>套
+          <div className="cp-count"><input aria-label="套数" inputMode="numeric" value={count} disabled={!ready} onChange={e=>{quantity(e.target.value);estimate(undefined);assess(undefined)}} placeholder="输入套数"/>套
             <button className="cp-outline" disabled={!ready||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={()=>act(demo?'demo':'quote')}>{view?.version?'重新核价':'查看三档'}</button></div>
-          {valid&&<label className="cp-check"><input type="checkbox" checked={demo} disabled={!ready} onChange={e=>{demoMode(e.target.checked);estimate(undefined)}}/>使用模拟单价演示（非真实报价）</label>}
+          {valid&&<label className="cp-check"><input type="checkbox" checked={demo} disabled={!ready} onChange={e=>{demoMode(e.target.checked);estimate(undefined);assess(undefined)}}/>使用模拟单价演示（非真实报价）</label>}
+          {project&&(data.id==='RC'||data.id==='LED')&&<button className="cp-outline cp-wide d15-button"
+            disabled={!ready||!downloadable.current||!(/^[1-9][0-9]{0,3}$/.test(count))} onClick={inspectCost}>比较保护方案与替代料</button>}
+          {assessment&&<CostDecision result={assessment} tier={tier} select={choose} fill={fill} disabled={!!busy||dirty}/>}
           {quote?<Estimate q={quote}/>:<div className="cp-small">板框或装配不同，仅展示方案差异。</div>}
           </div>
         </aside>
@@ -235,7 +297,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <div className="cp-tags">{catalog?.circuits.map(x=><button className={selection===x.id?'cp-primary':'cp-outline'} key={x.id} onClick={()=>pick(x.id)}>{x.id}</button>)}</div>
       {spec&&<><h3>{spec.label}</h3><p>{spec.limits} · {spec.quote?'可估算三档物料':'未覆盖三档估算'}</p>
       {spec.profiles.map((f,i)=><p key={i}>{Object.entries(f).filter(([k])=>k!=='id').map(([k,v])=>catalog?.units[k]+' '+v).join(' / ')}</p>)}</>}
-      <hr/><p>本地会话最多 12 轮，30 分钟无新消息后失效。刷新后请新建对话。导出记录含参数原文片段，请先复核再分享。</p>
+      <PartsLibrary/><hr/><p>本地会话最多 12 轮，30 分钟无新消息后失效。刷新后请新建对话。导出记录含参数原文片段，请先复核再分享。</p>
       <p>离线模式使用规则解析。联网模式仅在本机启用并明确同意后使用 deepseek-flash。请勿在页面输入凭据。</p>
     </dialog>
   </div>
