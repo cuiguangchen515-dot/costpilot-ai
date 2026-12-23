@@ -58,16 +58,26 @@ export function CostDecision({result:r,tier,select,fill,disabled}:{result:Decisi
  <p className="cp-warn">{r.reason} 整板同条件节省额未知。不可据此下单。</p></section>
 }
 
+export function searchParts(query:string, onlyRecorded:boolean){
+ const term=query.trim().toLowerCase()
+ return parts.filter(p=>{
+  const unbound=p.code==='UNBOUND'
+  if(onlyRecorded&&unbound)return false
+  return [p.model,p.nominal,p.code,p.footprint,p.source,...Object.keys(p.uses),
+   unbound?'待绑定 未绑定':''].join(' ').toLowerCase().includes(term)
+ })
+}
+
 export function PartsLibrary(){
  const [query,search]=useState('')
  const [only,filter]=useState(false)
- const hits=parts.filter(p=>(!only||p.code!=='UNBOUND')&&
-   [p.model,p.nominal,p.code,p.footprint,p.source,Object.keys(p.uses).join(' ')].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+ const hits=searchParts(query,only)
  return <details className="d15-parts"><summary>器件库 · {parts.length} 条模板及候选记录</summary>
  <p>记录按型号、物料编号、标称值和封装区分。同名未绑定项不会自动套用其他模板的编号。</p>
- <input type="search" aria-label="搜索器件" placeholder="型号、料号、封装或模板" value={query} onChange={e=>search(e.target.value)}/>
+ <input type="search" aria-label="搜索器件" placeholder="型号、料号、封装、模板或未绑定" value={query} onChange={e=>search(e.target.value)}/>
  <label><input type="checkbox" checked={only} onChange={e=>filter(e.target.checked)}/> 仅看已记录料号</label>
  <p>{hits.length} 条结果 · 仅供查阅，非库存或适配凭证</p>
+ {only&&!hits.length&&searchParts(query,false).length>0&&<p>取消“仅看已记录料号”可查看未绑定项。</p>}
  {hits.map(p=><div key={[p.model,p.code,p.footprint,p.source,p.nominal].join('|')} className="d15-line">
  <b>{p.model}　{p.source}</b><p>{p.code==='UNBOUND'?'待绑定':p.code} · {p.footprint}</p>
  <small>{Object.entries(p.uses).map(([profile,refs])=>profile+' '+refs.join('、')).join(' / ')}</small>
