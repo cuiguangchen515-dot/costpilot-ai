@@ -1,6 +1,8 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S25–S27 交测说明](docs/S99_S25_S26_S27.md) · 单板只读检查、同料分单、通道标题和 PCB 丝印 · 新工程原生验证待测 · release=false**
+**[S25–S27 指定样本功能验收通过](docs/S27_CLOSEOUT.md) · 四份原生工程重开双轮 DRC 均为 0 · 最终浏览器证据不全 · 真实报价待核实 · release=false**
+
+[交测说明](docs/S99_S25_S26_S27.md) · [复核记录](evidence99/muse27.json)
 
 **[S22–S24 指定模板功能验收通过](docs/S24_CLOSEOUT.md) · 四份原生工程双轮 DRC 均为 0 · 最终回读由后端补验 · release=false**
 
