@@ -2,7 +2,8 @@
 from pathlib import Path
 from hashlib import sha256
 import json,sys,zipfile
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'brain'))
+HERE=Path(__file__).resolve().parent
+sys.path[:0]=[str(HERE),str(HERE.parents[1]/'brain')]
 import mixed31 as m
 from accept33 import CASES
 from providers import strict
