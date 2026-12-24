@@ -6,7 +6,8 @@ def check(root):
     issues=[]
     def require(ok,reason):
         if not ok:issues.append(reason)
-    for name in ('duo/after.epro2','duo/pcb.enet','duo/pcb.png','quad/airwires.png'):
+    air='quad/airwires.pdf' if (root/'quad/airwires.pdf').exists() else 'quad/airwires.png'
+    for name in ('duo/after.epro2','duo/pcb.enet','duo/pcb.png',air):
         path=root/name
         try:
             if name.endswith('epro2'):
@@ -32,6 +33,9 @@ def check(root):
                 require(got==expected and len(c)==10,'Wrong duo PCB pin map')
                 if d.get('projectId')!='648c1cf4a0054b8ba9bcc7ea2f9ddc7c':
                     require((root/'duo/schematic.enet').is_file(),'New project ID: add its own schematic.enet')
+            elif name.endswith('.pdf'):
+                raw=path.read_bytes()
+                require(raw.startswith(b'%PDF-') and b'%%EOF' in raw[-1024:],'Invalid PDF container')
             else:
                 raw=path.read_bytes()
                 require(raw[:8]==bytes.fromhex('89504e470d0a1a0a') and raw[12:16]==b'IHDR','Not PNG '+name)
