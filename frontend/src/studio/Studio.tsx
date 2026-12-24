@@ -1,3 +1,4 @@
+import {Mixed33} from './Mixed33'
 import {Bank30} from './Bank30'
 import {Acquisition} from './Acquisition18'
 import type {Readback} from './Materials'
@@ -67,7 +68,8 @@ function Estimate({q}:{q:Quote}){
     <small>来源 {q.priceSource==='NONE'||!q.priceSource?'未提供':q.priceSource} · {q.priceAsOf==='UNKNOWN'||!q.priceAsOf?'日期未知':q.priceAsOf} · 时效未核验。仅估算物料，不含制板、装配、运输。禁止据此下单。</small></div>
 }
 export default function Studio({integrated=false}:{integrated?:boolean}){
-  const [bank,setBank]=useState(true)
+  const [mode,setMode]=useState('mixed')
+  const bank=mode!=='classic'
   const [catalog,setCatalog]=useState<Catalog>()
   const [turns,setTurns]=useState<{text:string,r:Turn}[]>([])
   const [session,setSession]=useState(''), [draft,write]=useState(''), [busy,setBusy]=useState(''), [err,warn]=useState('')
@@ -253,13 +255,16 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <div className="cp-logo"><span><Icon path="M2 12h5l3-8 4 16 3-8h5" size={25}/></span>CostPilot <em>AI</em></div>
       <div className="cp-title">对话设计</div><div className="cp-flex"/>
       {integrated&&<a href="/">项目总览</a>}
-      {catalog&&!catalog.bankOnly&&<button className="cp-outline" onClick={()=>setBank(!bank)}>{bank?'经典工作台':'多路 RC'}</button>}
+
       {!bank&&<><button onClick={()=>help.current?.showModal()}><Icon path="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/>能力清单</button>
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button></>}
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S28–S30 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
-      <div hidden={!bank}><Bank30 api={api} save={save} online={!!catalog?.live}/></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S31–S33 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
+      <div className="cp-tags">{[['mixed','混合信号板'],['bank','多路 RC'],...(!catalog||catalog.bankOnly?[]:[['classic','经典工作台']])].map(([id,v])=>
+        <button key={id} aria-pressed={mode===id} className={mode===id?'cp-primary':'cp-outline'} onClick={()=>setMode(id)}>{v}</button>)}</div>
+      <div hidden={mode!=='mixed'}><Mixed33 api={api} save={save} online={!!catalog?.live}/></div>
+      <div hidden={mode!=='bank'}><Bank30 api={api} save={save} online={!!catalog?.live}/></div>
       <div hidden={bank}><div className="cp-grid">
         <section className="cp-card cp-chat">
           <div className="cp-bar"><b><Icon path="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>设计对话</b>

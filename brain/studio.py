@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S28-S30',bankOnly=(core.HERE/'BANK30_ONLY').exists())
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S31-S33',bankOnly=(core.HERE/'BANK30_ONLY').exists())
         op=d.get('op')
         if op=='reopen':
             if set(d)!={'op','archive'}:return fail('BAD_REQUEST')
@@ -180,6 +180,9 @@ def handle_reopen(raw):
     try:
         body=strict(raw.decode('utf-8'))
         if not isinstance(body,dict):return fail('BAD_REQUEST')
+        if body.get('op')=='mix33_import':
+            from flow33 import respond
+            return respond(body)
         if body.get('op')=='bank30_import':
             from flow30 import respond
             return respond(body)
@@ -200,6 +203,9 @@ def handle(raw):
         obj=strict(raw.decode('utf-8'))
         json.dumps(obj,ensure_ascii=False).encode()
     except (ValueError,UnicodeError,RecursionError):return fail('BAD_JSON')
+    if isinstance(obj,dict) and obj.get('op')=='mix33':
+        from flow33 import respond
+        return respond(obj)
     if isinstance(obj,dict) and obj.get('op')=='bank30':
         from flow30 import respond
         return respond(obj)

@@ -316,8 +316,8 @@ def encode(doc,path):
         c.bridge.encode(src,doc,path)
 
 
-def connectivity(doc,spec,board):
-    want=pins(spec)
+def connectivity(doc,spec,board,*,expected=None):
+    want=pins(spec) if expected is None else expected
     nodes={}
     edges=defaultdict(list)
     def point(x,y):return (round(x*M,5),round(y*M,5)) if board else (x,y)

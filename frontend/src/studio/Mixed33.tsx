@@ -1,0 +1,80 @@
+import {useState} from 'react'
+import {Board,type Geometry} from './Board'
+import {Sheet,type Drawing} from './Sheet18'
+import './mixed33.css'
+type Spec={lanes:string,family:string}
+type Preview={ticket:string,spec:Spec,provider:string,parts:number}
+type Project={file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
+ rows:{ref:string,value:string,model:string,supplier:string}[],counts:Record<string,number>}
+type Line={refs:string[],model:string|null,need:number,orderQty?:number,unit?:number,subtotal:number|null,reason?:string}
+type Total={sha256:string,lines:Record<string,Line>,pricedSubtotal:number|null}
+type Quote={source:string,boards:number,currency:string,current:Total,previous:Total|null,referenceDelta:number|null,
+ book:Record<string,{url?:string,approxCacheAge?:string}>,reason:string}
+type Props={api:(obj:object,path?:string)=>Promise<any>,save:(name:string,data:Blob)=>void,online:boolean}
+const starter='设计3.3V三路混合板，CH1一级低通，CH2二分压，CH3红灯，10k电阻用国巨'
+const quad='做3.3V四路混合板，CH1两级低通，CH2红灯，CH3一级低通，CH4二分压，10k电阻用厚声'
+const label:Record<string,string>={F:'一级低通 · 1591.549 Hz',T:'两级低通 · 595.620 Hz',V:'二分压 · 0.5 × 输入',L:'红灯 · 阳极测点'}
+const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804'}
+const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价格式、型号或含税条件不符。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33 工程。',STALE:'请重新预览。'}
+const money=(n?:number|null)=>n==null?'—':(n/10000).toFixed(4)
+const lanes=(s:Spec,prev?:Spec)=><div className="mx-lanes">{[...s.lanes].map((v,i)=><div key={i} className={prev&&v!==prev.lanes[i]?'mx-change':''}><strong>CH{i+1}</strong>{prev&&v!==prev.lanes[i]&&<del>{label[prev.lanes[i]]}</del>}{label[v]}</div>)}<div><strong>10 kΩ</strong>{prev&&prev.family!==s.family&&<del>{family[prev.family]}</del>}{family[s.family]}</div></div>
+
+export function Costs33({q}:{q:Quote}){
+ const pub=q.source==='LCSC_PUBLIC_CACHE',a=q.previous,b=q.current
+ const keys=[...new Set([...Object.keys(a?.lines||{}),...Object.keys(b.lines)])]
+ return <div><h3>{pub?'LCSC 公开参考价':'用户含税报价 · 未独立核验'}　{q.boards} 套 / {q.currency}</h3>
+ <p>已计价物料小计　{a&&money(a.pricedSubtotal)+' → '}<b>{money(b.pricedSubtotal)}</b>　{q.referenceDelta!==null?'同电路参考差额 '+money(q.referenceDelta):q.reason==='CIRCUIT_CHANGED'?'电路已变，暂停降本比较':a?'存在缺价或库存不足，暂停比较':'等待修改后对比'}</p>
+ <table><thead><tr><th>料号 / 来源</th><th>现版位号</th><th>需求 / 计价量</th><th>单价</th><th>前版小计</th><th>现版小计</th></tr></thead><tbody>
+ {keys.map(k=>{const l=b.lines[k],old=a?.lines[k],src=pub?q.book[k]:undefined
+ return <tr key={k}><td>{src?.url?<a target="_blank" rel="noreferrer" href={src.url}>{k} ↗</a>:k}<small>{l?.model||old?.model}</small></td>
+ <td>{l?.refs.join(' ')||'—'}</td><td>{l?l.need+' / '+(l.orderQty??'—'):'—'}</td><td>{money(l?.unit)}</td>
+ <td>{money(old?.subtotal)}</td><td>{l?.reason==='UNBOUND'?'接插件未绑定':l?.reason==='MISSING_PRICE'?'缺价':l?.reason==='STOCK_SHORT'?'库存不足':money(l?.subtotal)}</td></tr>})}</tbody></table>
+ <p>{pub?'2026-12-24 查阅，公开快照日期不同，税费与实时库存未确认。':'使用同一份输入表，凭证散列只用于追溯。'}整板核价 INCOMPLETE，不含 PCB、贴装和物流。禁止据此采购。</p></div>
+}
+
+export function Mixed33({api,save,online}:Props){
+ const [history,record]=useState<Project[]>([]),[index,point]=useState(-1),[plan,preview]=useState<Preview>()
+ const [text,write]=useState(starter),[live,consent]=useState(false),[busy,wait]=useState(false),[err,warn]=useState('')
+ const [book,priceFile]=useState<{name:string,raw:string}>(),[lot,count]=useState('100'),[q,quote]=useState<Quote>()
+ const p=history[index],old=history[index-1],req=(d:object)=>api({op:'mix33',...d})
+ const change=(t:string)=>{write(t);consent(false);preview(undefined);warn('')}
+ const go=(i:number)=>{point(i);change(i<0?starter:'');quote(undefined)}
+ const add=(v:Project,clear=false)=>{const h=clear?[v]:[...history.slice(0,index+1),v].slice(-30);record(h);go(h.length-1)}
+ async function run(task:()=>Promise<void>){wait(true);warn('');try{await task()}catch(e){const msg=(e as Error).message;warn(reasons[msg]||msg)}finally{wait(false);consent(false)}}
+ const examples=p?[p.spec.family==='Y'?'10k电阻改用厚声':'10k电阻改用国巨',p.spec.lanes[0]==='T'?'把CH1改成一级低通':'把CH1改成两级低通',p.spec.lanes[1]==='L'?'CH2改为二分压':'CH2改为红灯']:[starter,quad]
+ return <div className="bank30 mx33"><fieldset disabled={busy}><section className="b30-panel">
+ <div className="b30-bar"><b>{p?'修改混合板 · V'+(index+1):'3.3 V 混合信号板'}</b>
+ {p&&<><button disabled={!old} onClick={()=>go(index-1)}>撤销</button><button disabled={!history[index+1]} onClick={()=>go(index+1)}>重做</button>
+ <button onClick={()=>{if(confirm('清空当前版本历史？')){record([]);go(-1)}}}>重新设计</button></>}
+ <label className="b30-file">重开 CP33<input type="file" accept=".epro2" onChange={e=>{
+ const f=e.target.files?.[0];e.target.value=''
+ if(f&&(!p||confirm('导入成功后替换当前历史？')))run(async()=>{if(f.size>800000)throw Error('文件过大')
+ let a='';for(const n of new Uint8Array(await f.arrayBuffer()))a+=String.fromCharCode(n)
+ add((await api({op:'mix33_import',archive:btoa(a)},'/api/studio/reopen')).project,true)})}}/></label></div>
+ <p>2–4 路共地，至少保留一路低通或分压。低通每级 10 kΩ + 10 nF，分压用两颗 10 kΩ。红灯串 270 Ω，TAP 为阳极测点。只按空载或高阻输入估算。</p>
+ <div className="b30-bar">{examples.map((x,i)=><button key={x} onClick={()=>change(x)}>{p?x:i?'四路示例':'三路示例'}</button>)}</div>
+ <textarea aria-label="混合板需求" rows={2} maxLength={240} value={text} placeholder={examples[0]} onChange={e=>change(e.target.value)}/>
+ <div className="b30-bar"><button className="cp-primary" disabled={!text.trim()} onClick={()=>run(async()=>{
+ preview(undefined);preview(await req({text,before:p?.spec??null,provider:live?'deepseek':'local',consent:live}))
+ })}>{busy?'处理中…':'预览变更'}</button>
+ {online?<label><input type="checkbox" checked={live} onChange={e=>{preview(undefined);consent(e.target.checked)}}/> 本次发送指令和通道配置给 DeepSeek，可能计费</label>:<small>本地解析 · 未启用 DeepSeek</small>}</div>
+ {err&&<p role="alert">{err}</p>}
+ {plan&&<div className="b30-plan"><b>{plan.provider==='deepseek'?'DeepSeek 已核对':'本地解析'} · {plan.parts} 件</b>{lanes(plan.spec,p?.spec)}
+ <button className="cp-primary" onClick={()=>run(async()=>{const response=await req({ticket:plan.ticket});add(response.project)})}>确认生成原理图和 PCB</button></div>}</section>
+ {p&&<><section className="b30-panel"><div className="b30-bar"><b>{p.file}</b>
+ <button className="cp-primary" onClick={()=>save(p.file,new Blob([Uint8Array.from(atob(p.archive),x=>x.charCodeAt(0))]))}>导出 .epro2</button>
+ <small>34 × {p.height} mm · {p.rows.length} 件 · {p.counts.nets} 网 · 原生 DRC 待验</small></div>
+ {lanes(p.spec,old?.spec)}<div className="b30-view"><Sheet d={p.diagram}/><Board key={p.sha256} geometry={p.geometry} width={34} height={p.height}/></div>
+ <details><summary>查看 BOM 和工程散列</summary><code>{p.sha256}</code>
+ {p.rows.map(r=><p key={r.ref}>{r.ref}　{r.value}　{r.model}　{r.supplier}</p>)}</details></section>
+ <section className="b30-panel"><div className="b30-bar"><b>物料核价</b><label>板数 <input aria-label="混合板数量" type="number" min="1" max="10000" value={lot} onChange={e=>{quote(undefined);count(e.target.value)}}/></label>
+ <button disabled={!/^[1-9]\d{0,3}$|^10000$/.test(lot)} className="cp-primary" onClick={()=>run(async()=>{quote(undefined)
+ quote((await req({spec:p.spec,before:old?.spec??null,count:Number(lot),book:book?.raw??null})).quote)
+ })}>重新核价</button>
+ {book?<button onClick={()=>{quote(undefined);priceFile(undefined)}}>移除 {book.name}</button>:<label className="b30-file">导入含税报价 JSON<input type="file" accept=".json" onChange={e=>{
+ const f=e.target.files?.[0];e.target.value='';if(f)run(async()=>{quote(undefined);if(f.size>12000)throw Error('报价表超过 12 KB')
+ const raw=await f.text();if(!raw.trim().startsWith('{'))throw Error('报价表无效');priceFile({name:f.name,raw})})}}/></label>}
+ </div>{!q&&<p>默认使用 LCSC 美元阶梯价快照。上传同日含税报价后前后两版使用同一张表。切换版本后请重新核价。</p>}
+ {q&&<><Costs33 q={q}/><button onClick={()=>save('S33_'+p.file+'.json',new Blob([JSON.stringify({release:false,quote:q,openedSHA256:p.sha256},null,2)]))}>导出核价记录</button></>}</section></>}
+ </fieldset></div>
+}
