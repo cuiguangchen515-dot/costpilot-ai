@@ -15,7 +15,7 @@ BRANDS = {"C98220":"YAGEO", "C25804":"UNI-ROYAL", "C285099":"FH", "C327204":"YAG
           "C22966":"UNI-ROYAL", "C137754":"YAGEO", "C2286":"KENTO"}
 RATINGS = {"10k":"10 kΩ · ±1% · 100 mW", "270":"270 Ω · ±1% · 100 mW",
            "10n":"10 nF · ±10% · X7R · 25 V", "RED":"红色 LED · 固定型号"}
-# LCSC public listing captures accessed 2026-12-26. USD per 10,000 units of currency.
+# LCSC public listing captures accessed 2026-12-26. Prices in ten-thousandths of a USD per piece.
 PRICES = {
     "C327204": ("Others_YAGEO-CC0603KRX7R8BB103_C327204.html", "3 months", 406700,
                 [(100,62),(1000,51),(4000,46),(8000,42),(48000,39),(100000,37)]),

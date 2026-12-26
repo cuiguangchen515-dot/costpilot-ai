@@ -1,5 +1,7 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[S37–S39 器件库、供应商报价与组合核价](docs/S37_S38_S39.md)** · 离线开发自测通过，等待 Muse 浏览器和 CP39 原生验收。支持 7 个立创料号和最多 4 张同条件报价表。价格为缓存或用户输入，实际整板核价 INCOMPLETE，release=false。
+
 **[S34–S36 联合验收复核](docs/S36_CLOSEOUT.md)** · 原送验版七项通过。自动检查 38/39，空模板提示漏判已复核。核价提醒位置与清理时机已修订并通过本地组件测试。接插件未绑定，整板报价未核实，release=false。
 
 [混合板原生验收](docs/S33_CLOSEOUT.md) · [多路 RC 验收](docs/S30_CLOSEOUT.md) · [工作台复跑步骤](docs/S34_S35_S36.md)

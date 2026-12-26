@@ -260,7 +260,7 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button></>}
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S34–S36 · 联合评审</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S37–S39 · 器件与成本</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
       <div className="cp-tags">{[['mixed','混合信号板'],['bank','多路 RC'],...(!catalog||catalog.bankOnly?[]:[['classic','经典工作台']])].map(([id,v])=>
         <button key={id} aria-pressed={mode===id} className={mode===id?'cp-primary':'cp-outline'} onClick={()=>setMode(id)}>{v}</button>)}</div>
       <div hidden={mode!=='mixed'}><Mixed33 api={api} save={save} online={!!catalog?.live}/></div>
