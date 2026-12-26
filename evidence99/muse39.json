@@ -1,0 +1,69 @@
+{
+  "sentSHA256": "6c69415a1bf964f20deb62b3fce61867fb4a49e6f587e0b370cf50df430c850a",
+  "returnSHA256": "da90f26c5c2ed5a1f07c688365f7f0ef56db9c1a38d7abfcccd542aeca2a37bb",
+  "files": 88,
+  "manifest": 84,
+  "project": "CP39_FVL_U_K.epro2",
+  "projectSHA256": "932eb9e48ef0f007f31958806b8e057f95d824b43c5da7badd5ac708181c7ad4",
+  "browser": {
+    "initial": 38,
+    "retested": [
+      "5_modify_C11_still_C327204",
+      "5_modify_R_back_C98220"
+    ],
+    "final": 40,
+    "pngVerified": 29
+  },
+  "native": {
+    "pdfCreated": {
+      "open": "D:20261226020902+00'00'",
+      "schematic-drc": "D:20261226020935+00'00'",
+      "drc1": "D:20261226021252+00'00'",
+      "closed": "D:20261226021318+00'00'",
+      "reopened": "D:20261226021358+00'00'",
+      "drc2": "D:20261226021446+00'00'"
+    },
+    "schematicIssues": 0,
+    "rounds": [
+      {
+        "time": "10:12:49",
+        "checks": 126,
+        "issues": 0,
+        "unrouted": 0
+      },
+      {
+        "time": "10:14:42",
+        "checks": 126,
+        "issues": 0,
+        "unrouted": 0
+      }
+    ],
+    "tabEvidence": "Review closed.pdf and drc2.pdf visually together, see S39_CLOSEOUT.md"
+  },
+  "pins": 24,
+  "nets": 7,
+  "gndLayers": [
+    1,
+    2
+  ],
+  "boards": 100,
+  "partialUSD": [
+    "2.7600",
+    "2.1100"
+  ],
+  "syntheticEligibleAndCNYx10000": {
+    "TEST-A": [
+      8,
+      47000
+    ],
+    "TEST-B": [
+      4,
+      53000
+    ]
+  },
+  "unbound": 6,
+  "status": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false,
+  "brandSupplement": "NOT_IN_THIS_RETURN"
+}
