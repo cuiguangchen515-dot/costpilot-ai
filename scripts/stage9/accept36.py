@@ -112,9 +112,13 @@ def run(output=None):
         assert o["text"] is None and o["decision"]==("PRICE_GAP" if kind in ("stock","missing") else "KEEP")
     assert rpc(a,count=True)["reason"]=="COUNT"
     assert rpc(a,count=301)["quote"]["current"]["lines"]["C98220"]["orderQty"]==1000
+    rejected=rpc(d,book=json.dumps(a["quoteTemplate"]))
+    assert rejected["reason"]=="BAD_QUOTE" and "quote" not in rejected
+    restored=rpc(d)["quote"]
+    assert restored["current"]["pricedSubtotal"]==30600 and restored["previous"] is None
     if output:
         output.mkdir(parents=True,exist_ok=True)
-        for k,obj in dict(a=a,b=b,c=c,d=d,q1=q1,q2=q2,q4=q4).items():
+        for k,obj in dict(a=a,b=b,c=c,d=d,q1=q1,q2=q2,q4=q4,rejected=rejected,restored=restored).items():
             (output/(k+".json")).write_text(json.dumps(obj,ensure_ascii=False),"utf8")
     print("S36 price, quantity, stock, topology, same-circuit preview and reversal MATCH | release=false")
 

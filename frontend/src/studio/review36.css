@@ -11,3 +11,4 @@
 .mx33 .rv-option span{font-size:14px;font-variant-numeric:tabular-nums}
 .mx33 .rv-option p{font-weight:500}
 @media(max-width:700px){.mx33 .rv36 span{display:block;margin-left:0}.mx33 .b30-file input{max-width:100%;margin:6px 0}}
+.mx33 p.rv-quote-error{padding:12px 14px;background:#fff5ee;border:1px solid #ebc7b8;border-left:4px solid #a73429;border-radius:8px;color:#83251d;overflow-wrap:anywhere}
