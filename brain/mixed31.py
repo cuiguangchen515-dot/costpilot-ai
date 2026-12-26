@@ -4,13 +4,14 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import evidence34
+import catalog37
 import bank28 as b
 from bank28 import c,check,items,quality
 from providers import strict
 
 LED=c.HERE/'templates/CP73_LED_NATIVE.epro2'
 LED_SHA='76e8d50720b002ae205aac7aebad796cded8acdd60b3bfd2d77e9e9ec5d53cef'
-PARTS={'Y':('10k','RC0603FR-0710KL','C98220'),'U':('10k','0603WAF1002T5E','C25804'),
+PARTS={**catalog37.EXTRA,'Y':('10k','RC0603FR-0710KL','C98220'),'U':('10k','0603WAF1002T5E','C25804'),
        'C':('10n','0603B103K250NT','C285099'),'L':('270','0603WAF2700T5E','C22966'),
        'D':('RED','KT-0603R','C2286')}
 MODE={'F':'低通一级','T':'低通两级','V':'二分压','L':'红灯指示'}
@@ -19,14 +20,19 @@ FAMILY={'Y':'国巨','U':'厚声'}
 
 
 def validate(spec):
-    check(type(spec)==dict and set(spec)=={'lanes','family'},'SPEC')
+    check(type(spec)==dict and {'lanes','family'}<=set(spec)<={'lanes','family','cap','limit'},'SPEC')
     check(type(spec['lanes'])==str and re.fullmatch('[FTVL]{2,4}',spec['lanes']),'LANES')
     check(type(spec['family'])==str and spec['family'] in FAMILY and set(spec['lanes'])!={'L'},'FAMILY')
+    if 'cap' in spec:check(spec['cap']=='C327204' and set(spec['lanes']) & set('FT'),'CAP')
+    if 'limit' in spec:check(spec['limit']=='C137754' and 'L' in spec['lanes'],'LIMIT')
     return spec
 
 
 def title(spec):
     validate(spec)
+    if 'cap' in spec or 'limit' in spec:
+        suffix=('K' if 'cap' in spec else '')+('P' if 'limit' in spec else '')
+        return 'CP39_'+spec['lanes']+'_'+spec['family']+'_'+suffix
     return 'CP33_'+spec['lanes']+'_'+spec['family']
 
 
@@ -47,6 +53,9 @@ def contract(spec):
             nets[ref]=pair
             parts[ref]=part
             a=end
+    if 'cap' in spec or 'limit' in spec:
+        parts={k:('K' if v=='C' and 'cap' in spec else 'P' if v=='L' and 'limit' in spec else v)
+               for k,v in parts.items()}
     return {ref+'.'+str(j):n for ref,v in nets.items() for j,n in enumerate(v,1)},parts
 
 
@@ -197,9 +206,12 @@ def recover(archive):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check(len(z.infolist())==2 and all(i.file_size<=3000000 and i.compress_type in (0,8) for i in z.infolist()),'ZIP')
         name=strict(z.read('project2.json'))['title']
-        check(re.fullmatch('CP33_[FTVL]{2,4}_[YU]',name),'TITLE')
-        _,lanes,family=name.split('_')
-        obj=generate(dict(lanes=lanes,family=family))
+        check(re.fullmatch('CP33_[FTVL]{2,4}_[YU]|CP39_[FTVL]{2,4}_[YU]_(?:K|P|KP)',name),'TITLE')
+        _,lanes,family,*rest=name.split('_')
+        spec=dict(lanes=lanes,family=family)
+        if rest and 'K' in rest[0]:spec['cap']='C327204'
+        if rest and 'P' in rest[0]:spec['limit']='C137754'
+        obj=generate(spec)
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(obj['archive']))) as ref:
             check(sorted(z.namelist())==sorted(ref.namelist()) and all(z.read(k)==ref.read(k) for k in ref.namelist()),'DRIFT')
     obj.update(native=evidence34.native(data,obj['file']),archive=archive,sha256=hashlib.sha256(data).hexdigest())

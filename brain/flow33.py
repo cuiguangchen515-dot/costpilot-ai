@@ -4,6 +4,7 @@ from core_tools import check,result
 from providers import DeepSeek,strict
 import mixed31 as m
 import market32 as market
+from catalog37 import carry
 
 PREVIEWS={}
 LOCK=threading.Lock()
@@ -45,7 +46,7 @@ def interpret(text,old):
             family=FAMILIES[a[1]]
         edited.add(i)
     check(all(lanes) and family,'NEED_SPEC')
-    spec=m.validate(dict(lanes=''.join(lanes),family=family))
+    spec=m.validate(carry(old,dict(lanes=''.join(lanes),family=family)))
     check(spec!=old,'NO_CHANGE')
     return spec
 
@@ -53,14 +54,16 @@ def interpret(text,old):
 def infer(text,old):
     instruction=('只调用一次 mixed_plan，返回完整电路。lanes 为 CH1 开始的字母串，F 一级低通，T 两级低通，'
                  'V 二分压，L 红灯指示。family 为10k电阻型号族，Y 国巨或 YAGEO，U 厚声或 UNI-ROYAL。'
-                 '不改变未提及的值。旧电路 '+json.dumps(old))
+                 '不改变未提及的值。旧电路 '+json.dumps({k:old[k] for k in ('lanes','family')} if old else None))
     data=DeepSeek().complete_tools(text,instruction,TOOLS)
     choice,=data['choices']
     check(choice.get('finish_reason') in ('stop','tool_calls'),'STOP')
     call,=choice['message']['tool_calls']
     f=call['function']
     check(call['type']=='function' and f['name']=='mixed_plan' and type(f['arguments'])==str,'TOOL')
-    return m.validate(strict(f['arguments']))
+    raw=strict(f['arguments'])
+    check(type(raw) is dict and set(raw)=={'lanes','family'},'TOOL')
+    return m.validate(carry(old,raw))
 
 
 def respond(body):
