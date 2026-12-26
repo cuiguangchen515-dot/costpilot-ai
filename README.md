@@ -1,5 +1,9 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[S34–S36 联合验收复核](docs/S36_CLOSEOUT.md)** · 原送验版七项通过。自动检查 38/39，空模板提示漏判已复核。核价提醒位置与清理时机已修订并通过本地组件测试。接插件未绑定，整板报价未核实，release=false。
+
+[混合板原生验收](docs/S33_CLOSEOUT.md) · [多路 RC 验收](docs/S30_CLOSEOUT.md) · [工作台复跑步骤](docs/S34_S35_S36.md)
+
 **[S27 补验通过](docs/S27_SUPPLEMENT.md) · 四份最终工程浏览器回读与重复排版提示已核实 · 丝印显示原因待定 · 真实报价未核实 · release=false**
 
 [上轮收尾](docs/S27_CLOSEOUT.md) · [原验收记录](evidence99/muse27.json) · [补验记录](evidence99/supplement27.json)
