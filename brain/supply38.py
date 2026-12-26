@@ -19,7 +19,7 @@ def digest(obj):
 
 
 def template(project):
-    rows = catalog37.rows(project)
+    rows = catalog37.rows(project,True)
     codes = [s["code"] for group in rows for s in group["choices"]]
     data = connector35.template(project)
     data["offers"] = {k: dict(model=market32.MODELS[k], stockSnapshot=None, moq=None,
@@ -58,10 +58,10 @@ def csv_book(text):
     return book
 
 
-def read(files,project):
+def read(files,project,expanded=False):
     check(type(files) is list and len(files)<=4, "FILES")
     if not files:
-        prices = catalog37.prices()
+        prices = catalog37.prices(expanded or catalog37.origin.expanded(project["spec"]))
         return [dict(vendor="LCSC",source="LCSC_PUBLIC_CACHE",currency="USD",date=None,
                      terms="MIXED_SNAPSHOT_DATES_TAX_UNKNOWN",code=None,prices=prices,
                      bookSHA256=digest(prices),inputSHA256=None,connectorReview=None)]

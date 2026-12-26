@@ -1,31 +1,31 @@
 """Exhaustive per-supplier comparisons within an approved nominal group. No order submission."""
 from itertools import product
 from core_tools import check, result
-import catalog37
+import origin39 as origin
 import connector35
 import mixed31 as m
 import review36
 import supply38
 
 
-def scenarios(project):
-    groups = project["library37"]
+def scenarios(project,mode=None):
+    groups = project["selectionParts" if mode else "library37"]
     for selected in product(*(g["choices"] for g in groups)):
         picks = {g["value"]:s for g,s in zip(groups,selected)}
         changes = [dict(value=g["value"],refs=g["refs"],old=g["current"],new=s["code"])
                    for g,s in zip(groups,selected) if g["current"]!=s["code"]]
-        spec = dict(lanes=project["spec"]["lanes"],family="U" if picks["10k"]["code"]=="C25804" else "Y")
+        spec = dict(lanes=project["spec"]["lanes"],family=origin.FAMILIES[picks["10k"]["code"]])
         if picks.get("10n",{}).get("code")=="C327204":
             spec["cap"]="C327204"
-        if picks.get("270",{}).get("code")=="C137754":
-            spec["limit"]="C137754"
+        if picks.get("270",{}).get("code") in origin.LIMIT:
+            spec["limit"]=picks["270"]["code"]
         rows = [dict(row, model=picks[row["value"]]["model"], supplier=picks[row["value"]]["code"])
                 if row["value"] in picks else row for row in project["rows"]]
         yield dict(spec=spec,rows=rows,changes=changes,file=m.title(spec)+".epro2",
                    sha256=None if changes else project["sha256"])
 
 
-def compare(project, scenarios_list, count, book):
+def compare(project, scenarios_list, count, book, mode=None):
     def price(obj):
         total = connector35.priced(obj,count,book["prices"],book["code"])
         for code,line in total["lines"].items():
@@ -38,11 +38,19 @@ def compare(project, scenarios_list, count, book):
     for s in scenarios_list:
         costs = price(s)
         diff = review36.delta(baseline,costs)
-        candidates.append(dict(spec=s["spec"],changes=s["changes"],total=costs,delta=diff))
+        item=dict(spec=s["spec"],changes=s["changes"],total=costs,delta=diff)
+        if mode:
+            item.update(origin.metrics(s["rows"],costs))
+            item["eligible"]=origin.allowed(item,mode)
+            if mode=="strict" and not item["origin"]["allMainland"]:
+                continue
+        candidates.append(item)
     # Never present a missing or short-stock group as a zero-price alternative.
-    valid = [v for v in candidates if v["delta"] is not None]
-    winner = min(valid,key=lambda v:(v["delta"],len(v["changes"]))) if valid else None
-    if winner and winner["delta"]<0:
+    valid = [v for v in candidates if origin.allowed(v,mode)]
+    winner = min(valid,key=lambda v:origin.key(v,mode)) if valid else None
+    if mode=="strict" and not candidates:
+        decision="ORIGIN_BLOCKED"
+    elif winner and winner["changes"]:
         decision = "PREVIEW"
     elif not valid:
         decision = "BASELINE_GAP"
@@ -54,19 +62,20 @@ def compare(project, scenarios_list, count, book):
                 winner=winner,decision=decision)
 
 
-def plan(project,count,files):
+def plan(project,count,files,mode=None):
+    check(mode is None or mode in origin.MODES,"MODE")
     check(type(count) is int and 1<=count<=10000,"COUNT")
     try:
-        books=supply38.read(files,project)
+        books=supply38.read(files,project,mode is not None)
     except Exception as exc:
         raise ValueError("SUPPLY_BOOK") from exc
-    options=list(scenarios(project))
-    rows=[compare(project,options,count,book) for book in books]
+    options=list(scenarios(project,mode))
+    rows=[compare(project,options,count,book,mode) for book in books]
     # Do not mix lines across suppliers. Prefer an unchanged BOM when two prices tie.
     valid=[r for r in rows if r["winner"]]
-    ranked=sorted(valid,key=lambda r:(r["winner"]["total"]["pricedSubtotal"],
-                                      len(r["winner"]["changes"]),r["book"]["vendor"]))
-    return dict(boards=count,openedSHA256=project["sha256"],currency=books[0]["currency"],
+    ranked=sorted(valid,key=lambda r:(origin.key(r["winner"],mode),r["book"]["vendor"]))
+    policy=dict(mode=mode,origin=project["origin"]) if mode else {}
+    return dict(**policy,boards=count,openedSHA256=project["sha256"],currency=books[0]["currency"],
                 unitScale=10000,books=rows,ranking=[r["book"]["vendor"] for r in ranked],
                 fullBOM=bool(ranked and ranked[0]["winner"]["total"]["scenarioBOM"] is not None),
                 scope="COMPONENTS_ONLY",verifiedSavings=None,release=False,allowPurchase=False,
@@ -80,12 +89,16 @@ def apply(project,report,vendor):
     other=m.generate(winner["spec"])
     check(all(project[k]==other[k] for k in ("geometry","diagram","connectors","counts")),"GEOMETRY")
     check(m.contract(project["spec"])[0]==m.contract(other["spec"])[0],"NETS")
-    expected=next(s for s in scenarios(project) if s["spec"]==other["spec"])
+    expected=next(s for s in scenarios(project,report.get("mode")) if s["spec"]==other["spec"])
     check(other["rows"]==expected["rows"],"BOM")
     check(m.recover(other["archive"])==other,"ROUNDTRIP")
     verified=compare(other,list(scenarios(other)),report["boards"],row["book"])
     check(verified["baseline"]==dict(winner["total"],sha256=other["sha256"]),"PRICE_DRIFT")
-    return result("GENERATED",project=other,receipt=dict(previousSHA256=project["sha256"],
+    policy={}
+    if report.get("mode"):
+        check(other["origin"]==winner["origin"],"BOM")
+        policy=dict(mode=report["mode"],originBefore=project["origin"],originAfter=other["origin"])
+    return result("GENERATED",project=other,receipt=dict(**policy,previousSHA256=project["sha256"],
                   currentSHA256=other["sha256"],vendor=vendor,bookSHA256=row["book"]["bookSHA256"],
                   changes=winner["changes"],boards=report["boards"],currency=report["currency"],
                   baseline=row["baseline"],current=verified["baseline"],referenceDelta=winner["delta"],
@@ -95,6 +108,9 @@ def apply(project,report,vendor):
 def respond(body):
     from studio import fail
     fields={"op","archive","count","files"}
+    if "mode" in body:
+        if body["mode"] not in origin.MODES:return fail("MODE")
+        fields.add("mode")
     if set(body) not in (fields, fields|{"confirm","vendor"}):
         return fail("FIELDS")
     try:
@@ -102,7 +118,7 @@ def respond(body):
     except Exception:
         return fail("UNSUPPORTED_IMPORT")
     try:
-        report=plan(project,body["count"],body["files"])
+        report=plan(project,body["count"],body["files"],body.get("mode"))
         ticket=supply38.digest(report)
         if "confirm" not in body:
             return result("COMPARED",report=report,ticket=ticket)

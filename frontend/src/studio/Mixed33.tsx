@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {Board,type Geometry} from './Board'
 import {Sheet,type Drawing} from './Sheet18'
 import './mixed33.css'
+import type {Policy} from './Origin39'
 import {Supply39,type Input39,type SupplyProject} from './Supply39'
 import {Native36,OptionPanel,type Review,type Option36} from './Review36'
 type Spec={lanes:string,family:string}
@@ -16,7 +17,7 @@ type Props={api:(obj:object,path?:string)=>Promise<any>,save:(name:string,data:B
 const starter='设计3.3V三路混合板，CH1一级低通，CH2二分压，CH3红灯，10k电阻用国巨'
 const quad='做3.3V四路混合板，CH1两级低通，CH2红灯，CH3一级低通，CH4二分压，10k电阻用厚声'
 const label:Record<string,string>={F:'一级低通 · 1591.549 Hz',T:'两级低通 · 595.620 Hz',V:'二分压 · 0.5 × 输入',L:'红灯 · 阳极测点'}
-const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804'}
+const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804',H:'风华高科 C115324',F:'富捷 C2906982'}
 const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价表无效或未填写，未生成报价。请核对含税条件、日期、型号、位号和凭证，或移除模板后重新核价。',COMPARISON_BLOCKED:'两份工程无法安全比较。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33 或 CP39 工程。',STALE:'请重新预览。'}
 const money=(n?:number|null)=>n==null?'—':(n/10000).toFixed(4)
 const lanes=(s:Spec,prev?:Spec)=><div className="mx-lanes">{[...s.lanes].map((v,i)=><div key={i} className={prev&&v!==prev.lanes[i]?'mx-change':''}><strong>CH{i+1}</strong>{prev&&v!==prev.lanes[i]&&<del>{label[prev.lanes[i]]}</del>}{label[v]}</div>)}<div><strong>10 kΩ</strong>{prev&&prev.family!==s.family&&<del>{family[prev.family]}</del>}{family[s.family]}</div></div>
@@ -39,6 +40,7 @@ export function Mixed33({api,save,online}:Props){
  const [history,record]=useState<Project[]>([]),[index,point]=useState(-1),[plan,preview]=useState<Preview>()
  const [text,write]=useState(starter),[live,consent]=useState(false),[busy,wait]=useState(false),[err,warn]=useState('')
  const [book,priceFile]=useState<{name:string,raw:string}>(),[lot,count]=useState('100'),[q,quote]=useState<Quote>()
+ const [policy,selectPolicy]=useState<Policy>('cost')
  const [inputs,setInputs]=useState<Input39[]>([])
  const [quoteError,setQuoteError]=useState('')
  const clearQuote=()=>{quote(undefined);setQuoteError('')}
@@ -93,7 +95,7 @@ export function Mixed33({api,save,online}:Props){
  {inputs.length>0&&<p>下方供应商文件只用于多器件比价。本栏仍使用公开美元快照。</p>}
  {!q&&!quoteError&&<p>默认使用 LCSC 美元阶梯价快照。上传同日含税报价后前后两版使用同一张表。切换版本后请重新核价。</p>}
  {q&&<><Costs33 q={q}/>
- {q.option&&<OptionPanel option={q.option} currency={q.currency} preview={s=>run(async()=>{
+ {policy==='cost'&&q.option&&<OptionPanel option={q.option} currency={q.currency} preview={s=>run(async()=>{
    change(s)
    const next=await req({text:s,before:p.spec,provider:'local',consent:false})
    if(next.spec.lanes!==p.spec.lanes||next.spec.family!==q.option?.family)throw Error('换料范围不匹配')
@@ -101,7 +103,7 @@ export function Mixed33({api,save,online}:Props){
    if(typeof document!=='undefined')document.querySelector('.mx33 .b30-panel')?.scrollIntoView({block:'start'})
  })}/>}
  <button onClick={()=>save('S36_'+p.file+'.json',new Blob([JSON.stringify({release:false,quote:q,openedSHA256:p.sha256},null,2)]))}>导出核价记录</button></>}</section>
- {p.library37&&<Supply39 key={p.sha256+'-'+lot+'-'+(book?'single':'multi')} p={p} lot={lot} api={api} save={save} wait={wait} apply={add}
+ {p.library37&&<Supply39 mode={policy} select={value=>{preview(undefined);selectPolicy(value)}} key={policy+'-'+p.sha256+'-'+lot+'-'+(book?'single':'multi')} p={p} lot={lot} api={api} save={save} wait={wait} apply={add}
  inputs={book?[{name:book.name,text:book.raw,format:'json'}]:inputs} setInputs={setInputs} locked={!!book}/>}</>}
  </fieldset></div>
 }

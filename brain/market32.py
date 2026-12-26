@@ -73,9 +73,9 @@ def subtotal(project,count,prices,models=MODELS):
 def compare(current,before,count,raw=None):
     check(type(count)==int and 1<=count<=10000,'COUNT')
     prices=book(raw)
-    if raw is None and any(p and len(p['spec'])>2 for p in (current,before)):
+    if raw is None and any(p and (len(p['spec'])>2 or p['spec']['family'] in ('H','F')) for p in (current,before)):
         from catalog37 import prices as extended_prices
-        prices=extended_prices()
+        prices=extended_prices(True)
     a=subtotal(before,count,prices) if before else None
     b=subtotal(current,count,prices)
     same=bool(a and current['spec']['lanes']==before['spec']['lanes'])

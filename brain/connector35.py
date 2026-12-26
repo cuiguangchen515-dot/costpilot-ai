@@ -42,9 +42,9 @@ def template(project):
 
 def validate_book(source, projects):
     if source is None:
-        if any(len(p['spec'])>2 for p in projects):
+        if any(len(p['spec'])>2 or p['spec']['family'] in ('H','F') for p in projects):
             from catalog37 import prices
-            return prices(), None
+            return prices(True), None
         return market32.catalog(), None
     check(type(source) is dict, "BOOK")
     book = dict(source)
