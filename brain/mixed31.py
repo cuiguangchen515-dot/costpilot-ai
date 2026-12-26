@@ -3,6 +3,7 @@ import base64,hashlib,io,json,re,zipfile
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import evidence34
 import bank28 as b
 from bank28 import c,check,items,quality
 from providers import strict
@@ -182,7 +183,7 @@ def generate(spec):
             if ref in parts:check(triple==PARTS[parts[ref]],'PART')
             rows.append(dict(ref=ref,model=f['Value'],supplier=f['Supplier'],value=f['Nominal']))
         raw=file.read_bytes()
-        return dict(file=file.name,spec=spec,archive=base64.b64encode(raw).decode(),sha256=hashlib.sha256(raw).hexdigest(),
+        return dict(file=file.name,native=evidence34.native(raw,file.name),spec=spec,archive=base64.b64encode(raw).decode(),sha256=hashlib.sha256(raw).hexdigest(),
                     counts=counts,rows=rows,geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
                     layout=layout,height=len(spec['lanes'])*10+2)
 
@@ -198,5 +199,5 @@ def recover(archive):
         obj=generate(dict(lanes=lanes,family=family))
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(obj['archive']))) as ref:
             check(sorted(z.namelist())==sorted(ref.namelist()) and all(z.read(k)==ref.read(k) for k in ref.namelist()),'DRIFT')
-    obj.update(archive=archive,sha256=hashlib.sha256(data).hexdigest())
+    obj.update(native=evidence34.native(data,obj['file']),archive=archive,sha256=hashlib.sha256(data).hexdigest())
     return obj
