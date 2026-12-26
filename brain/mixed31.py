@@ -197,6 +197,9 @@ def generate(spec):
                     counts=counts,rows=rows,connectors=connector35.inspect(doc,rows,c.pin_map(c.bridge.pcb_of(doc))),geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
                     layout=layout,height=len(spec['lanes'])*10+2)
         project['quoteTemplate']=connector35.template(project)
+        import supply38
+        project['library37']=catalog37.rows(project)
+        project['supplyTemplates']=supply38.template(project)
         return project
 
 

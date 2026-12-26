@@ -33,7 +33,7 @@ def book(raw, models=MODELS):
         check(type(line)==dict and set(line)=={'model','stockSnapshot','moq','multiple','tiers','evidenceSHA256'}
               and line['model']==models[code] and re.fullmatch('[a-f0-9]{64}',line['evidenceSHA256']),'QUOTE_SKU')
         for k in ('stockSnapshot','moq','multiple'):
-            check(type(line[k])==int and 1<=line[k]<=100000000,'QUANTITY')
+            check(type(line[k])==int and (0 if k=='stockSnapshot' else 1)<=line[k]<=100000000,'QUANTITY')
         check(type(line['tiers'])==list and 1<=len(line['tiers'])<=20,'TIERS')
         prev=0
         for v in line['tiers']:
