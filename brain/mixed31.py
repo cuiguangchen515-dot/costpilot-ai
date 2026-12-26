@@ -182,9 +182,10 @@ def generate(spec):
             check((a['Nominal'],a['Supplier'],a['Footprint'])==(triple[0],triple[2],f['Footprint']),'PCB_BOM')
             if ref in parts:check(triple==PARTS[parts[ref]],'PART')
             rows.append(dict(ref=ref,model=f['Value'],supplier=f['Supplier'],value=f['Nominal']))
+        import connector35
         raw=file.read_bytes()
         return dict(file=file.name,native=evidence34.native(raw,file.name),spec=spec,archive=base64.b64encode(raw).decode(),sha256=hashlib.sha256(raw).hexdigest(),
-                    counts=counts,rows=rows,geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
+                    counts=counts,rows=rows,connectors=connector35.inspect(doc,rows,c.pin_map(c.bridge.pcb_of(doc))),geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
                     layout=layout,height=len(spec['lanes'])*10+2)
 
 

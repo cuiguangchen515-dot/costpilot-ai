@@ -20,7 +20,7 @@ def catalog():
                    stockSnapshot=qty,moq=100,multiple=100,tiers=tiers) for k,(url,age,qty,tiers) in LISTINGS.items()}
 
 
-def book(raw):
+def book(raw, models=MODELS):
     if raw is None:return catalog()
     check(type(raw)==dict and raw.keys()=={'currency','taxIncluded','date','vendor','terms','offers'}
           and raw['currency']=='CNY' and raw['taxIncluded'] is True and type(raw['date'])==str and
@@ -28,10 +28,10 @@ def book(raw):
     for key in ('vendor','terms'):
         check(type(raw[key])==str and 1<=len(raw[key].strip())<=80,'TERMS')
     out=raw['offers']
-    check(type(out)==dict and 0<len(out)<=len(MODELS) and out.keys()<=MODELS.keys(),'QUOTES')
+    check(type(out)==dict and 0<len(out)<=len(models) and out.keys()<=models.keys(),'QUOTES')
     for code,line in out.items():
         check(type(line)==dict and set(line)=={'model','stockSnapshot','moq','multiple','tiers','evidenceSHA256'}
-              and line['model']==MODELS[code] and re.fullmatch('[a-f0-9]{64}',line['evidenceSHA256']),'QUOTE_SKU')
+              and line['model']==models[code] and re.fullmatch('[a-f0-9]{64}',line['evidenceSHA256']),'QUOTE_SKU')
         for k in ('stockSnapshot','moq','multiple'):
             check(type(line[k])==int and 1<=line[k]<=100000000,'QUANTITY')
         check(type(line['tiers'])==list and 1<=len(line['tiers'])<=20,'TIERS')
@@ -44,16 +44,16 @@ def book(raw):
     return out
 
 
-def subtotal(project,count,prices):
+def subtotal(project,count,prices,models=MODELS):
     grouped={}
     for row in project['rows']:
         k=row['supplier']
-        if k!='UNBOUND':check(MODELS[k]==row['model'],'PART_BINDING')
+        if k!='UNBOUND':check(models[k]==row['model'],'PART_BINDING')
         grouped.setdefault(k,[]).append(row['ref'])
     lines={}
     for k,refs in sorted(grouped.items()):
         need=len(refs)*count
-        entry=lines[k]=dict(refs=sorted(refs),need=need,model=MODELS.get(k),subtotal=None)
+        entry=lines[k]=dict(refs=sorted(refs),need=need,model=models.get(k),subtotal=None)
         if k not in prices:
             entry['reason']='UNBOUND' if k=='UNBOUND' else 'MISSING_PRICE'
             continue
