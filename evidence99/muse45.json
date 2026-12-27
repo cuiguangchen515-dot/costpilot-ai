@@ -1,0 +1,89 @@
+{
+  "sentSHA256": "8b29633c17bf39d66a8c9eb4bf28c674453ec9a41f9f51ae776ee3dc6134c448",
+  "returnedSHA256": "72fe053e506d829cd3263c96b2c4ce4f6832ed70c9a976e09b36d98d1994824f",
+  "manifest": 86,
+  "files": 43,
+  "screenshots": 29,
+  "uniqueScreens": 24,
+  "museOffline": [
+    "MATCH 86 files | release=false",
+    "S40 MATCH | header migration, new pads, endpoint and net audits, stale/duplicate blocked",
+    "S41 MATCH | full BOM, CNY test, missing, stock, tiers, count and scope guards",
+    "S42 MATCH | strict 12/12, reprice -0.43 USD, reopen, edit, 2/3/4 lanes, drift blocked | release=false",
+    "S43 MATCH | CP42 only, 10 malformed/conflicting constraints, stock, exact and over budget, stale",
+    "S44 MATCH | 2/3/4 lanes, +1.0600 functionality, -0.5700 sourcing, 14/14, 28 pins, 8 nets",
+    "S45 MATCH | reprice, reopen, wrong file, 7 altered receipts and price drift blocked | release=false"
+  ],
+  "originalChecker": [
+    "MATCH S45 | both downloads + receipt | 12.6600 -> 13.7200 -> 13.1500 USD | release=false",
+    "MATCH S45 native structure | review DRC, diagrams and tabs separately"
+  ],
+  "project": "CP42_TVL_H_G",
+  "nativeSHA256": "5b5ff70b50286eb3e4bce77af19bae2653c46c4be69c65adeb47956d06491b65",
+  "downloadSHA256": "0939284b57593533b9dc6dc876644ee8aff163ad59d9315fbad6276e2dd1cf55",
+  "beforeSHA256": "e84b1250be47a68779d14a75499bc4328493e8abe3a00c0b0d95aab177453816",
+  "pinChanges": {
+    "C11.1": [
+      "OUT1",
+      "MID1"
+    ],
+    "C12.1": [
+      null,
+      "OUT1"
+    ],
+    "C12.2": [
+      null,
+      "GND"
+    ],
+    "R11.2": [
+      "OUT1",
+      "MID1"
+    ],
+    "R12.1": [
+      null,
+      "MID1"
+    ],
+    "R12.2": [
+      null,
+      "OUT1"
+    ]
+  },
+  "counts": {
+    "parts": 14,
+    "pins": 28,
+    "nets": 8,
+    "tracks": 30,
+    "vias": 3,
+    "pours": 2,
+    "channels": 14
+  },
+  "brandMainland": 14,
+  "boards": 100,
+  "componentsUSD": [
+    "12.6600",
+    "13.7200",
+    "13.1500"
+  ],
+  "sameFunctionDeltaUSD": "-0.5700",
+  "versusOriginalUSD": "+0.4900",
+  "budgetLeftUSD": "0.8500",
+  "pcbDRC": "PASS",
+  "checksEach": 126,
+  "issuesEach": 0,
+  "airwiresEach": 0,
+  "times": {
+    "drc1": "2026-12-27T12:48:36+08:00",
+    "closed": "2026-12-27T12:50:36+08:00",
+    "reopened": "2026-12-27T12:51:35+08:00",
+    "drc_after": "2026-12-27T12:52:41+08:00"
+  },
+  "missing": [
+    "native schematic full view",
+    "native PCB full view",
+    "native schematic check"
+  ],
+  "mechanicalFit": "UNVERIFIED",
+  "boardQuote": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false
+}

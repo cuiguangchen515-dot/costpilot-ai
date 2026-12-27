@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S43–S45 开发版](docs/S45_DEVELOPMENT.md)** · 预算改板、功能与换料差额、导出回执和重开复算。源码独立测试通过，整包回归和新原生工程待 [Muse 联合验收](docs/S43_S44_S45.md)。release=false。
+**[S43–S45 回传复核](docs/S45_REVIEW.md)** · Muse 整包回归、预算改板与回执复算通过。CP42_TVL_H_G 原生双轮 PCB DRC 均 126 项、0 问题、0 飞线。待补[三项原生画面](docs/S45_Muse_Visual_Check.txt)。[开发记录](docs/S45_DEVELOPMENT.md) · release=false。
 
 **[S40–S42 收尾](docs/S42_CLOSEOUT.md)** · CP42_FVL_H_G 原生双轮 DRC 通过。11:07:41 和 11:25:00 各 126 项、0 问题、0 飞线。工程 7 网长度与两轮面板匹配。工作台展开散列截图缺失，整板报价 INCOMPLETE，release=false。
 
