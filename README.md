@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S49–S51 回传复核](docs/S51_REVIEW.md)** · 工作台和 D 版原生双轮 DRC 通过。两轮各 126 项、0 问题。回存工程 8 网连通，原生飞线计数待补。真实报价 INCOMPLETE，release=false。[开发记录](docs/S51_DEVELOPMENT.md)
+**[S49–S51 联合验收收尾](docs/S51_CLOSEOUT.md)** · D 版工作台及原生工程样例通过。PCB 双轮 DRC 各 126 项、0 问题。后续面板显示 8 网、0 飞线，两轮历史飞线读数未记录。真实报价 INCOMPLETE，release=false。[开发记录](docs/S51_DEVELOPMENT.md)
 
 **[S46–S48 联合验收通过](docs/S48_CLOSEOUT.md)** · 整板报价模板、三版同条件试算、缺项拦截和重开复算通过。100 套模拟换料后，元件少 5 元，整板多 3 元。真实报价 INCOMPLETE，release=false。[开发记录](docs/S48_DEVELOPMENT.md) · [Muse 验收步骤](docs/S46_S47_S48.md)
 
