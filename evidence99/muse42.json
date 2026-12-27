@@ -1,0 +1,60 @@
+{
+  "sentSHA256": "9fe5bd010fe6d176b1dbf26b61040e71f105efdbefdec4d85713f184aa30779e",
+  "returnSHA256": "e18b9166e65f7642ab07c44249a4446e9ee8442d5439ea3ed4dd5c13f3361a45",
+  "manifest": 83,
+  "files": 35,
+  "log": {
+    "workbenchScreens": 22,
+    "distinctScreens": 20,
+    "demoCNY": "15.0000",
+    "deltaUSD": "-0.4300",
+    "negativeCases": [
+      "missing header price",
+      "599 of 600",
+      "2331 boards"
+    ],
+    "missNotes": [
+      "checked after clearing DEMO",
+      "Unicode minus versus ASCII hyphen"
+    ],
+    "browserDigestVisible": false
+  },
+  "importSHA256": {
+    "CP33_FVL_Y.epro2": "3b9cadd66d77b4de596ba71983b9fb52c67a36ef2444f3c38842e40678d1e2d6",
+    "CP42_FVL_Y_N.epro2": "e84b1250be47a68779d14a75499bc4328493e8abe3a00c0b0d95aab177453816",
+    "CP42_FVL_H_G.epro2": "16e37d9c63c88adad17cfd9c2e0211d1cdc8e4f502cbf2a93f5b5d032c325d73"
+  },
+  "nativeExportSHA256": "225ba9c7a212e27756385f5a53bf7dc77ca139f62f21d56abccdc80af554a05a",
+  "nets": 7,
+  "pins": 24,
+  "parts": 12,
+  "gndFills": 2,
+  "mainlandByReference": [
+    2,
+    8,
+    12
+  ],
+  "boards": 100,
+  "componentsUSD": [
+    "12.6600",
+    "12.2300"
+  ],
+  "headerUSD": "9.9000",
+  "nativeStructure": "MATCH",
+  "nativeVisualEvidence": "PENDING",
+  "previous391": "NOT_INCLUDED",
+  "museStatementOnly": {
+    "schematicIssues": 0,
+    "pcbTimes": [
+      "10:51:57",
+      "10:53:22"
+    ],
+    "checksEach": 126,
+    "issuesEach": 0,
+    "unrouted": 0
+  },
+  "mechanicalFit": "UNVERIFIED",
+  "verifiedSavings": null,
+  "status": "INCOMPLETE",
+  "release": false
+}
