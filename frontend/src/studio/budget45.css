@@ -1,0 +1,10 @@
+.mx33 .budget45{margin:16px 0;padding:16px;background:#f6faf9;border:1px solid #c7ded8;border-radius:10px;color:#21423d;overflow-wrap:anywhere}
+.mx33 .budget45 p,.mx33 .budget45 span{font-size:14px;line-height:1.55}
+.mx33 .budget45 textarea{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:10px;min-height:60px;border:1px solid #a0bfb6;border-radius:6px;font:inherit;color:inherit;background:white}
+.mx33 .budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:12px}
+.mx33 .budget-grid>div{display:grid;gap:3px;border:1px solid #d5e5df;border-radius:8px;background:white;padding:12px}
+.mx33 .budget-grid strong{font-size:21px;font-variant-numeric:tabular-nums}
+.mx33 .budget-grid small{color:#465d57}
+.mx33 .budget45 .budget-ok,.mx33 .budget-receipt{background:#e1f4ea;color:#105640;border-radius:6px;padding:10px;margin-top:12px}
+.mx33 .budget45 .budget-over,.mx33 .budget45 [role=alert]{background:#fff0e7;color:#8b3218;border-radius:6px;padding:10px}
+.mx33 .budget45 code{display:block;white-space:normal;overflow-wrap:anywhere;font-size:13px;margin:6px 0}

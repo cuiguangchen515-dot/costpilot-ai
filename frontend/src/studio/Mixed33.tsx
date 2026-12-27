@@ -1,3 +1,4 @@
+import {Budget45,type Proof45} from './Budget45'
 import {Header42,type Change42} from './Header42'
 import {useState} from 'react'
 import {Board,type Geometry} from './Board'
@@ -8,7 +9,7 @@ import {Supply39,type Input39,type SupplyProject} from './Supply39'
 import {Native36,OptionPanel,type Review,type Option36} from './Review36'
 type Spec={lanes:string,family:string}
 type Preview={ticket:string,spec:Spec,provider:string,parts:number}
-type Project=Review & SupplyProject & {headerReceipt?:Change42,file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
+type Project=Review & SupplyProject & {proof45?:Proof45,headerReceipt?:Change42,file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
  rows:{ref:string,value:string,model:string,supplier:string}[],counts:Record<string,number>}
 type Line={refs:string[],model:string|null,need:number,orderQty?:number,unit?:number,subtotal:number|null,reason?:string}
 type Total={scenarioBOM?:number|null,sha256:string,lines:Record<string,Line>,pricedSubtotal:number|null}
@@ -82,6 +83,8 @@ export function Mixed33({api,save,online}:Props){
  {p.connectors&&<Header42 key={p.sha256+policy} p={p} api={api} save={save} wait={wait} apply={v=>{
    priceFile(undefined);setInputs([]);selectPolicy('strict');add(v)
  }}/>}
+ {p.connectors?.binding==='CAD_PROFILE'&&<Budget45 key={p.sha256+'-'+index+'-'+!!(book||inputs.length)} p={p} api={api} save={save} wait={wait} custom={!!book||inputs.length>0}
+ apply={(v,n)=>{selectPolicy('strict');count(String(n));add(v)}}/>}
  {p.native&&<Native36 p={p} download={()=>save('S36_'+p.file+'_template.json',new Blob([JSON.stringify(p.quoteTemplate,null,2)],{type:'application/json'}))}/>}
  {lanes(p.spec,old?.spec)}<div className="b30-view"><Sheet d={p.diagram}/><Board key={p.sha256} geometry={p.geometry} width={34} height={p.height}/></div>
  <details><summary>查看 BOM 和工程散列</summary><code>{p.sha256}</code>

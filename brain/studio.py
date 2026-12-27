@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S40-S42',bankOnly=(core.HERE/'BANK30_ONLY').exists())
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S43-S45',bankOnly=(core.HERE/'BANK30_ONLY').exists())
         op=d.get('op')
         if op=='reopen':
             if set(d)!={'op','archive'}:return fail('BAD_REQUEST')
@@ -180,6 +180,9 @@ def handle_reopen(raw):
     try:
         body=strict(raw.decode('utf-8'))
         if not isinstance(body,dict):return fail('BAD_REQUEST')
+        if body.get('op')=='budget45':
+            from budget45 import respond
+            return respond(body)
         if body.get('op')=='header42':
             from header40 import respond
             return respond(body)

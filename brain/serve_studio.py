@@ -38,6 +38,6 @@ if __name__=='__main__':
     if any(not (WEB/name).is_file() for name,_ in ASSETS.values()):
         raise SystemExit('Build first: node frontend/build-studio.cjs')
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
-        print('CostPilot S40-S42 http://127.0.0.1:%d/   live=%s   release=false'%(server.server_port,enabled()),flush=True)
+        print('CostPilot S43-S45 http://127.0.0.1:%d/   live=%s   release=false'%(server.server_port,enabled()),flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
