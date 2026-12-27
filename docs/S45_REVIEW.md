@@ -1,5 +1,7 @@
 # S43–S45 · Muse 回传复核
 
+> 此为首次回传记录。三项补证已齐，最新状态见[联合验收收尾](S45_CLOSEOUT.md)。
+
 2026-12-27　送验基线 3544928　CP42_TVL_H_G　release=false
 
 工作台预算流程、回执复算、原生回存结构、双面 GND 和双轮 PCB DRC 均通过。原生可读性与原理图检查仍缺三项画面，详见 [Muse 补证说明](S45_Muse_Visual_Check.txt)。
