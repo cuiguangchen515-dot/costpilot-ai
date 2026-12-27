@@ -18,8 +18,8 @@ type Total={scenarioBOM?:number|null,sha256:string,lines:Record<string,Line>,pri
 type Quote={option?:Option36,binding?:string,source:string,boards:number,currency:string,current:Total,previous:Total|null,referenceDelta:number|null,
  book:Record<string,{url?:string,approxCacheAge?:string}>,reason:string}
 type Props={api:(obj:object,path?:string)=>Promise<any>,save:(name:string,data:Blob)=>void,online:boolean}
-const starter='设计3.3V三路混合板，CH1一级低通，CH2二分压，CH3红灯，10k电阻用国巨'
-const quad='做3.3V四路混合板，CH1两级低通，CH2红灯，CH3一级低通，CH4二分压，10k电阻用厚声'
+const starter='设计3.3V三路混合板，CH1一级低通，CH2二分压，CH3红灯，10k电阻用富捷'
+const quad='做3.3V四路混合板，CH1两级低通，CH2红灯，CH3一级低通，CH4二分压，10k电阻用富捷'
 const label:Record<string,string>={F:'一级低通 · 1591.549 Hz',T:'两级低通 · 595.620 Hz',V:'二分压 · 0.5 × 输入',L:'红灯 · 阳极测点'}
 const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804',H:'风华高科 C115324',F:'富捷 C2906982'}
 const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价表无效或未填写，未生成报价。请核对含税条件、日期、型号、位号和凭证，或移除模板后重新核价。',COMPARISON_BLOCKED:'两份工程无法安全比较。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33、CP39 或 CP42 工程。',STALE:'请重新预览。'}
@@ -60,7 +60,20 @@ export function Mixed33({api,save,online}:Props){
  }
  const runPrice=(task:()=>Promise<void>)=>{clearQuote();return run(task,setQuoteError)}
  const examples=p?[p.spec.family==='Y'?'10k电阻改用厚声':'10k电阻改用国巨',p.spec.lanes[0]==='T'?'把CH1改成一级低通':'把CH1改成两级低通',p.spec.lanes[1]==='L'?'CH2改为二分压':'CH2改为红灯']:[starter,quad]
- return <div className="bank30 mx33"><fieldset disabled={busy}><section className="b30-panel">
+ return <div className="bank30 mx33"><fieldset disabled={busy}>
+ {!p&&<section className="cp-intro">
+ <div><b>从一块三路混合板开始</b>
+ <p>前两路为一级低通，第三路为红灯指示。打开示例，查看原理图、PCB 和 100 套元件参考价。</p>
+ <small>也可在下方输入自己的需求。刷新前请导出工程，当前版本只在本页保留。</small></div>
+ <button type="button" className="cp-primary" onClick={()=>run(async()=>{
+  const board=await req({sample:'FFL'})
+  const item=board.project as Project
+  const result=await api({op:'review36',archive:item.archive,previous:null,count:100,book:null},'/api/studio/reopen')
+  if(result.quote.current.sha256!==item.sha256)throw Error('示例核价与工程不匹配')
+  add(item,true);selectPolicy('strict');count('100');quote(result.quote)
+ })}>打开三路示例</button>
+ </section>}
+ <section className="b30-panel">
  <div className="b30-bar"><b>{p?'修改混合板 · V'+(index+1):'3.3 V 混合信号板'}</b>
  {p&&<><button disabled={!old} onClick={()=>go(index-1)}>撤销</button><button disabled={!history[index+1]} onClick={()=>go(index+1)}>重做</button>
  <button onClick={()=>{if(confirm('清空当前版本历史？')){record([]);go(-1)}}}>重新设计</button></>}
@@ -85,6 +98,7 @@ export function Mixed33({api,save,online}:Props){
  <button className="cp-primary" onClick={()=>run(async()=>{const response=await req({ticket:plan.ticket});add(response.project)})}>确认生成原理图和 PCB</button></div>}</section>
  {p&&<><section className="b30-panel"><div className="b30-bar"><b>{p.file}</b>
  <button className="cp-primary" onClick={()=>save(p.file,new Blob([Uint8Array.from(atob(p.archive),x=>x.charCodeAt(0))]))}>导出 .epro2</button>
+ {q?.current.scenarioBOM!=null&&<strong className="cp-sum">{q.boards} 套元件参考价 {money(q.current.scenarioBOM)} {q.currency}</strong>}
  <small>34 × {p.height} mm · {p.rows.length} 件 · {p.counts.nets} 网</small></div>
  {p.connectors&&<Header42 key={p.sha256+policy} p={p} api={api} save={save} wait={wait} apply={v=>{
    priceFile(undefined);setInputs([]);selectPolicy('strict');add(v)

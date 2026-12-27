@@ -6,3 +6,11 @@
 .mx33 a{color:#00674e;text-decoration:underline}
 .mx33 table small{font-size:12px;color:#59726c;margin:2px 0}
 .mx33 summary{color:#245f51}
+
+.mx33 .cp-intro{display:flex;gap:18px;align-items:center;justify-content:space-between;margin:6px 0 16px;padding:20px 24px;border:1px solid #b8d9d0;border-radius:12px;background:#ebf6f1;color:#123e35}
+.mx33 .cp-intro b{font-size:19px;line-height:1.5}
+.mx33 .cp-intro p{margin:6px 0;line-height:1.65;color:#2e544d}
+.mx33 .cp-intro small{color:#47675f;line-height:1.5}
+.mx33 .cp-intro button{flex-shrink:0}
+.mx33 .cp-sum{color:#125949;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.mx33 .cp-intro{align-items:stretch;flex-direction:column;padding:16px}}

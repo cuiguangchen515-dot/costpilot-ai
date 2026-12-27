@@ -66,7 +66,7 @@ class Studio:
     def run(self,d):
         if type(d)!=dict:return fail('BAD_REQUEST')
         if d=={'op':'catalog'}:
-            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='S46-S48',bankOnly=(core.HERE/'BANK30_ONLY').exists())
+            return dict(core.list_circuits(),live=enabled(),model='deepseek-flash',version='1.0-preview.1',bankOnly=(core.HERE/'BANK30_ONLY').exists())
         op=d.get('op')
         if op=='reopen':
             if set(d)!={'op','archive'}:return fail('BAD_REQUEST')

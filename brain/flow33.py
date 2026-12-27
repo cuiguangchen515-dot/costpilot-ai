@@ -72,6 +72,11 @@ def respond(body):
         if body['op']=='mix33_import':
             check(set(body)=={'op','archive'},'FIELDS')
             return result('IMPORTED',project=m.recover(body['archive']))
+        if body=={'op':'mix33','sample':'FFL'}:
+            spec=dict(lanes='FFL',family='F',header=m.header40.CODE,limit='C286581')
+            project=m.generate(spec)
+            check(m.recover(project['archive'])==project,'SAMPLE')
+            return result('GENERATED',project=project,provider='local')
         if 'ticket' in body:
             check(set(body)=={'op','ticket'} and type(body['ticket'])==str,'FIELDS')
             with LOCK:item=PREVIEWS.pop(body['ticket'],None)

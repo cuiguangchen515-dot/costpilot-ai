@@ -1,5 +1,7 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[V1.0 发布范围](docs/V1_RELEASE.md)** · S81 收尾，停止扩项。Windows 本地预览包入口为 Start.cmd。
+
 **[S55–S57 联合开发](docs/S57_DEVELOPMENT.md)** · CP42 同功能比价、追加第四路、按通道读图。离线回归通过，浏览器和原生验收待做。[Muse 步骤](docs/S55_S56_S57.md) · release=false。
 
 **[S52–S54 联合验收](docs/S54_CLOSEOUT.md)** · CP42 D → E 样例通过。浏览器和独立双标签复开已补验。双轮 DRC 各 126 项、0 问题、7 网、0 飞线。功能变化暂停降本比较，整板报价 INCOMPLETE，release=false。[首轮复核](docs/S54_REVIEW.md) · [开发记录](docs/S54_DEVELOPMENT.md)
