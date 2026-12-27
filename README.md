@@ -1,5 +1,7 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · 两版工程及本地测试已完成，等待 [Muse 原生验收](docs/S58_S59_S60.md)。release=false。
+
 **[V1.0 发布范围](docs/V1_RELEASE.md)** · S81 收尾，停止扩项。Windows 本地预览包入口为 Start.cmd。
 
 **[S55–S57 联合验收](docs/S57_CLOSEOUT.md)** · 四路 FFLT 样例通过，双轮各 126 项、0 问题、10 网、0 飞线。[开发记录](docs/S57_DEVELOPMENT.md) · release=false。
