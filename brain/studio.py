@@ -180,7 +180,7 @@ def handle_reopen(raw):
     try:
         body=strict(raw.decode('utf-8'))
         if not isinstance(body,dict):return fail('BAD_REQUEST')
-        if body.get('op')=='native54':
+        if body.get('op') in ('native54','native57'):
             from native54 import respond
             return respond(body)
         if body.get('op')=='choice51':

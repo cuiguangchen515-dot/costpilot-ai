@@ -1,0 +1,16 @@
+S57 Muse ZIP SHA256 7626b6d889684a33de3b866f24baf30b5b81e92422f1538fd04ba09703985e2d
+MATCH 114 files | release=false
+Single run interrupted after S50 by host telemetry review.
+Below: four separate isolated runs, Python -I -S -B, no sockets or subprocesses, exit codes 0.
+S46 MATCH | template, three BOMs, date, tax, terms, vendor, SKU, evidence and project guards
+S47 MATCH | DEMO CNY 157 -> 170 -> 173, parts -5, board +3, break-even, missing fees, stock, rounding
+S48 MATCH | export, replay, altered total with refreshed digest, duplicate keys, no release
+S49 MATCH | strict brand, USD cap, one equivalent alternative, 4 refs, DEMO isolation
+S50 MATCH | 173 to 167 CNY, cap, tie, gap, stock, terms, fee, SKU, shared-offer lock
+S51 MATCH | confirmation, stale, refusal, geometry, BOM, nets, archive replay, wrong file, modified total
+S52 MATCH | native return, 28 pins, 8 nets, historical airwires separate, repack, moved trace rejected
+S53 MATCH | cap, no change, stale, 4 BOM refs, 10 pin changes, cost comparison suspended
+S54 MATCH | new CP42 copy, 12 parts, 24 pins, 7 nets, wrong source/target and altered price rejected
+S55 MATCH | native E, 75V keep, 50V scenario, identical nets and geometry, invalid requests blocked
+S56 MATCH | four CH4 modes, 12 added pins, separate costs, stock fallback, cap boundary, stale blocked
+S57 MATCH | FFLT 18 parts 36 pins 10 nets, channel rows, receipt replay, wrong file or amount rejected

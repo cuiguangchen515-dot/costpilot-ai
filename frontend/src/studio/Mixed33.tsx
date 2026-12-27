@@ -1,6 +1,7 @@
 import {Budget45,type Proof45} from './Budget45'
 import {Header42,type Change42} from './Header42'
 import {useState} from 'react'
+import {Channel57} from './Compare57'
 import {Native54,type EditReceipt} from './Native54'
 import {Board,type Geometry} from './Board'
 import {Sheet,type Drawing} from './Sheet18'
@@ -23,7 +24,7 @@ const label:Record<string,string>={F:'一级低通 · 1591.549 Hz',T:'两级低�
 const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804',H:'风华高科 C115324',F:'富捷 C2906982'}
 const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价表无效或未填写，未生成报价。请核对含税条件、日期、型号、位号和凭证，或移除模板后重新核价。',COMPARISON_BLOCKED:'两份工程无法安全比较。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33、CP39 或 CP42 工程。',STALE:'请重新预览。'}
 const money=(n?:number|null)=>n==null?'—':(n/10000).toFixed(4)
-const lanes=(s:Spec,prev?:Spec)=><div className="mx-lanes">{[...s.lanes].map((v,i)=><div key={i} className={prev&&v!==prev.lanes[i]?'mx-change':''}><strong>CH{i+1}</strong>{prev&&v!==prev.lanes[i]&&<del>{label[prev.lanes[i]]}</del>}{label[v]}</div>)}<div><strong>10 kΩ</strong>{prev&&prev.family!==s.family&&<del>{family[prev.family]}</del>}{family[s.family]}</div></div>
+const lanes=(s:Spec,prev?:Spec)=><div className="mx-lanes">{[...s.lanes].map((v,i)=><div key={i} className={prev&&v!==prev.lanes[i]?'mx-change':''}><strong>CH{i+1}</strong>{prev?.lanes[i]&&v!==prev.lanes[i]&&<del>{label[prev.lanes[i]]}</del>}{label[v]}</div>)}<div><strong>10 kΩ</strong>{prev&&prev.family!==s.family&&<del>{family[prev.family]}</del>}{family[s.family]}</div></div>
 
 export function Costs33({q}:{q:Quote}){
  const pub=q.source==='LCSC_PUBLIC_CACHE',a=q.previous,b=q.current
@@ -91,7 +92,7 @@ export function Mixed33({api,save,online}:Props){
  {p.connectors?.binding==='CAD_PROFILE'&&<Budget45 key={p.sha256+'-'+index+'-'+!!(book||inputs.length)} p={p} api={api} save={save} wait={wait} custom={!!book||inputs.length>0}
  apply={(v,n)=>{selectPolicy('strict');count(String(n));add(v)}}/>}
  {p.native&&<Native36 p={p} download={()=>save('S36_'+p.file+'_template.json',new Blob([JSON.stringify(p.quoteTemplate,null,2)],{type:'application/json'}))}/>}
- {lanes(p.spec,old?.spec)}<div className="b30-view"><Sheet d={p.diagram}/><Board key={p.sha256} geometry={p.geometry} width={34} height={p.height}/></div>
+ {lanes(p.spec,old?.spec)}{p.file.startsWith("CP42_")&&<Channel57 key={p.sha256} drawing={p.diagram} rows={p.rows} lanes={p.spec.lanes}/>}<div className="b30-view"><Sheet d={p.diagram}/><Board key={p.sha256} geometry={p.geometry} width={34} height={p.height}/></div>
  <details><summary>查看 BOM 和工程散列</summary><code>{p.sha256}</code>
  {p.rows.map(r=><p key={r.ref}>{r.ref}　{r.value}　{r.model}　{r.supplier}</p>)}</details></section>
  <section className="b30-panel" aria-label="物料核价"><div className="b30-bar"><b>物料核价</b><label>板数 <input aria-label="混合板数量" type="number" min="1" max="10000" value={lot} onChange={e=>{clearQuote();preview(undefined);count(e.target.value)}}/></label>

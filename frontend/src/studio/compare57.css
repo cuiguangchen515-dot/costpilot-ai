@@ -1,0 +1,7 @@
+.mx33 .n57-read{margin:14px 0;border:1px solid #cededc;border-radius:10px;padding:14px;background:#f8fbfa}
+.mx33 .n57-scroll{overflow-x:auto;background:white;margin:12px 0;border-block:1px solid #dde6e3}
+.mx33 .n57-scroll svg{display:block;min-width:960px}
+.mx33 button[aria-pressed=true]{background:#075f50;color:white;border-radius:5px}
+.mx33 .n57-cost{border-block:1px solid #dbe6e2;margin:14px 0;padding:6px 0}
+.mx33 .n57-cost .n57-notice{background:#fff1dc;color:#793e0a;padding:10px;border-radius:6px}
+.mx33 .n54 select{padding:7px;color:#154d46;background:white;border:1px solid #9dbdb5;border-radius:5px}

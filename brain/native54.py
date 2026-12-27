@@ -64,6 +64,8 @@ def inspect(archive):
     info=dict(file=project['file'],inputSHA256=fingerprint,counts=project['counts'],
               lanes=spec['lanes'],discardedFills=len(fills),design='MATCH',requiresRepour=True,
               historical=evidence if evidence.get('afterSHA256')==fingerprint else None)
+    if fingerprint=='ff4544d57bd398931e6f55b41b1a3fc5dad1f9ef9977b2ee5728319d0fe7f0dd':
+        info['s54Original']=True
     return project,info
 
 
@@ -104,12 +106,14 @@ def calculate(src,info,text,count,cap):
 def respond(body):
     from studio import fail
     op=body.get('action')
+    compare=body.get('op')=='native57'
     try:
         fields={'op','action','source'}
         if op=='replay':
             fields.update(('archive','raw'))
         if op in ('preview','confirm'):
             fields.update(('text','boards','capUSD'))
+            if compare: fields.add('minRating')
         if op=='confirm':
             fields.add('ticket')
         check(set(body)==fields and op in ('inspect','preview','confirm','replay'),'FIELDS')
@@ -122,10 +126,16 @@ def respond(body):
             request=saved['report']
         else:
             request=body
-        dst,report=calculate(src,info,request['text'],request['boards'],request['capUSD'])
+        args=(src,info,request['text'],request['boards'],request['capUSD'])
+        if compare:
+            import native57
+            dst,report=native57.compare(*args,request['minRating'])
+        else:
+            dst,report=calculate(*args)
         ticket=digest(report)
         if op=='preview':
             return result('PREVIEW',report=report,ticket=ticket)
+        check(report['decision']!='KEEP','KEEP57')
         check(report['decision']=='READY','BUDGET54')
         if op=='replay':
             opened=m.recover(body['archive'])
@@ -140,7 +150,7 @@ def respond(body):
     except Exception as exc:
         if op=='replay':
             return fail('REPLAY54')
-        known={'FIELDS','ARCHIVE54','PROFILE54','DRIFT54','FILL54','SIZE54','EDIT54','BRAND54',
+        known={'RATING57','KEEP57','NO_OPTION57','EDIT57','RANGE57','DESIGN57','FIELDS','ARCHIVE54','PROFILE54','DRIFT54','FILL54','SIZE54','EDIT54','BRAND54',
                'STALE54','PRICE54','BUDGET54','CAP54','COUNT54','NO_CHANGE','DUPLICATE_OR_RANGE',
                'UNSUPPORTED_TEXT','FAMILY','READBACK54'}
         return fail(str(exc) if str(exc) in known else 'IMPORT54')
