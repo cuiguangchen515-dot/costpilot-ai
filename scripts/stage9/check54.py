@@ -33,9 +33,12 @@ def check(folder,cases=HERE.parents[1]/'cases'):
     assert final['counts']['pins']==24 and final['counts']['nets']==7
     print('MATCH S54 | D return, E copy, edit record, 12 parts, 24 pins, 7 nets | release=false')
     native=folder/'native'
-    if not native.exists():
-        print('PENDING native return, both DRC panels and tabs')
-        return
+    required=('after.epro2','schematic.enet','pcb.enet')
+    missing=[name for name in required if not (native/name).is_file()]
+    if missing:
+        print('PENDING native files: '+', '.join(missing))
+        print('Recheck the final return directory after export. No native result yet.')
+        return False
     verify_one(native,final['spec'])
     doc=m.c.docs(native/'after.epro2')
     assert normalized(doc)==normalized(m.compose(final['spec'])), 'native drift'
@@ -46,8 +49,10 @@ def check(folder,cases=HERE.parents[1]/'cases'):
     assert len(fills)==2 and {areas[json.loads(k)[1]]['layerId'] for k,v in fills
         if v['pourFill'] and areas[json.loads(k)[1]]['netName']=='GND'}=={1,2}
     print('MATCH S54 native structure | review DRC, diagrams and tabs separately')
+    return True
 
 
 if __name__=='__main__':
     if not __debug__: raise SystemExit('No -O')
-    check(*map(Path,sys.argv[1:]))
+    if not check(*map(Path,sys.argv[1:])):
+        raise SystemExit(2)

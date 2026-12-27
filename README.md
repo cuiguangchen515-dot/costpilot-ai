@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S52–S54 嘉立创回存改板开发版](docs/S54_DEVELOPMENT.md)** · 核对 CP42 回存件，预览通道、引脚和预算变化，生成独立副本并复核改板记录。[Muse 验收步骤](docs/S52_S53_S54.md)。E 版原生检查待验，真实整板报价 INCOMPLETE，release=false。
+**[S52–S54 回传复核](docs/S54_REVIEW.md)** · E 版工程、回执和两侧网表匹配。双轮 DRC 各 126 项、0 问题、7 网、0 飞线。浏览器与双标签复开图证待补。真实报价 INCOMPLETE，release=false。[开发记录](docs/S54_DEVELOPMENT.md)
 
 **[S49–S51 联合验收收尾](docs/S51_CLOSEOUT.md)** · D 版工作台及原生工程样例通过。PCB 双轮 DRC 各 126 项、0 问题。后续面板显示 8 网、0 飞线，两轮历史飞线读数未记录。真实报价 INCOMPLETE，release=false。[开发记录](docs/S51_DEVELOPMENT.md)
 
