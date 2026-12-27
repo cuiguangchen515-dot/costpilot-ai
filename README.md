@@ -1,5 +1,7 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[S46–S48 整板核价开发版](docs/S48_DEVELOPMENT.md)** · 按 S45 回执复算三版物料、制板、贴装、物流和其他费用。支持人民币同条件试算、缺项拦截与整板记录复核。[Muse 验收步骤](docs/S46_S47_S48.md)。待浏览器联合验收，真实整板报价 INCOMPLETE，release=false。
+
 **[S43–S45 联合验收通过](docs/S45_CLOSEOUT.md)** · CP42_TVL_H_G 原生图纸、预算回执和 28 脚 8 网均已核实。原理图检查全零，双轮 PCB DRC 各 126 项、0 问题、0 飞线。整板核价 INCOMPLETE，release=false。[开发记录](docs/S45_DEVELOPMENT.md)
 
 **[S40–S42 收尾](docs/S42_CLOSEOUT.md)** · CP42_FVL_H_G 原生双轮 DRC 通过。11:07:41 和 11:25:00 各 126 项、0 问题、0 飞线。工程 7 网长度与两轮面板匹配。工作台展开散列截图缺失，整板报价 INCOMPLETE，release=false。

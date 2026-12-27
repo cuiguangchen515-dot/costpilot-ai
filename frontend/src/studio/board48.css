@@ -1,0 +1,14 @@
+.mx33 .b48{border-top:1px solid #b8d1ca;margin-top:14px;padding-top:12px}
+.mx33 .b48 summary{font-size:15px;font-weight:700;cursor:pointer;color:#065b50}
+.mx33 .b48-caption{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:16px 0 6px}
+.mx33 .b48-caption b{color:#7b4311}
+.mx33 .b48 table{background:white;min-width:590px;font-variant-numeric:tabular-nums}
+.mx33 .b48 table tr>:not(:first-child){text-align:right}
+.mx33 .b48 table tr:last-child td,.mx33 .b48 table tr:last-child th{background:#e4f0ec;color:#154f45;font-weight:700}
+.mx33 .b48 table small{font-weight:400}
+.mx33 .b48-warn,.mx33 .b48-good{padding:12px 14px;border-radius:6px;margin:10px 0}
+.mx33 .b48-warn{background:#fff2df;color:#864300}
+.mx33 .b48-good{background:#e2f5eb;color:#095740}
+.mx33 .b48-warn p,.mx33 .b48-good p{margin:4px 0;color:inherit}
+.mx33 .b48-edit{margin-top:12px}
+.mx33 .b48-edit input{width:120px;background:white;border:1px solid #93afa6;padding:7px;border-radius:5px}

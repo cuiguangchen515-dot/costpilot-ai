@@ -1,5 +1,7 @@
+import {Board48} from './Board48'
 import {useState} from 'react'
 import './budget45.css'
+import './board48.css'
 
 type Report={
  text:string,beforeSHA256:string,finalSHA256:string,finalFile:string,boards:number,budget:number,
@@ -97,5 +99,6 @@ export function Budget45({p,api,apply,save,wait,custom}:Props){
  {pending.report.decision==='READY'&&<button className="cp-primary" onClick={()=>request(pending.ticket)}>确认改板并重新核价</button>}</>}
  </>}
  {err&&<p role="alert">{err}</p>}
+ <Board48 key={p.sha256+(current?.ticket||'')} p={p} proof={current} api={api} wait={wait} save={save}/>
  </section>
 }
