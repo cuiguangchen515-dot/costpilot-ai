@@ -1,5 +1,6 @@
 """Brand origin for the mixed-board picker. Never infer a factory or purchasing channel."""
 from core_tools import check
+import header40
 
 MODES = ("cost", "domestic", "strict", "reliability")
 PARTS = {
@@ -8,10 +9,11 @@ PARTS = {
     "G": ("270","RS-03K2700FT","C286581"),
 }
 EXTRA = {"10k":("C115324","C2906982"),"270":("C286581",)}
-BRANDS = {"C115324":"FH","C2906982":"FOJAN","C286581":"FH"}
+BRANDS = {header40.CODE:"DEALON","C115324":"FH","C2906982":"FOJAN","C286581":"FH"}
 FAMILIES = {"C98220":"Y","C25804":"U","C115324":"H","C2906982":"F"}
 LIMIT = {"C137754":"P","C286581":"G"}
 REGISTRY = {
+    "DEALON": ("MAINLAND","德艺隆",header40.BRAND),
     "FH": ("MAINLAND","风华高科","https://www.fhcomp.com/zh-cn/history/"),
     "FOJAN": ("MAINLAND","富捷","https://www.fojan.cn/AboutStd.html"),
     "KENTO": ("MAINLAND","匡通","https://www.kento-china.com/about"),
@@ -30,7 +32,7 @@ LISTINGS = {
 
 
 def expanded(spec):
-    return spec["family"] in ("H","F") or spec.get("limit")=="C286581"
+    return "header" in spec or spec["family"] in ("H","F") or spec.get("limit")=="C286581"
 
 
 def extend(prices):

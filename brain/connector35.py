@@ -33,18 +33,21 @@ def template(project):
                     multiple=None, tiers=[[None, None]])
     codes = {r["supplier"] for r in project["rows"]} - {"UNBOUND"}
     codes.update(["C25804", "C98220"])
-    return dict(currency="CNY", taxIncluded=False, date="", vendor="", terms="",
+    raw = dict(currency="CNY", taxIncluded=False, date="", vendor="", terms="",
                 offers={k: line(market32.MODELS[k]) for k in sorted(codes)},
                 connector=dict(manufacturer="Harwin", mpn=MPN, code="", reviewSHA256="",
                                refs=sorted(s["ref"] for s in project["connectors"]["sites"]),
                                pinOrderChecked=False, mechanicalChecked=False, offer=line(MPN)))
+    if "header" in project["spec"]:raw.pop("connector")
+    return raw
 
 
 def validate_book(source, projects):
+    installed=any("header" in p["spec"] for p in projects)
     if source is None:
         if any(len(p['spec'])>2 or p['spec']['family'] in ('H','F') for p in projects):
             from catalog37 import prices
-            return prices(True), None
+            return prices(True,installed), None
         return market32.catalog(), None
     check(type(source) is dict, "BOOK")
     book = dict(source)
@@ -53,6 +56,7 @@ def validate_book(source, projects):
     check(date.fromisoformat(book["date"]) <= date.today(), "DATE")
     if "connector" not in source:
         return offers, None
+    check(not installed,"CONNECTOR")
     check(type(binding) is dict and set(binding) == set(template(projects[0])["connector"]), "CONNECTOR")
     code = binding["code"]
     check(binding["manufacturer"] == "Harwin" and binding["mpn"] == MPN and

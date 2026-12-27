@@ -61,7 +61,7 @@ def csv_book(text):
 def read(files,project,expanded=False):
     check(type(files) is list and len(files)<=4, "FILES")
     if not files:
-        prices = catalog37.prices(expanded or catalog37.origin.expanded(project["spec"]))
+        prices = catalog37.prices(expanded or catalog37.origin.expanded(project["spec"]), "header" in project["spec"])
         return [dict(vendor="LCSC",source="LCSC_PUBLIC_CACHE",currency="USD",date=None,
                      terms="MIXED_SNAPSHOT_DATES_TAX_UNKNOWN",code=None,prices=prices,
                      bookSHA256=digest(prices),inputSHA256=None,connectorReview=None)]

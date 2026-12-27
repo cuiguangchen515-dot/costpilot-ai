@@ -3,6 +3,7 @@ from datetime import date
 import hashlib,json,re
 from core_tools import check
 from mixed31 import PARTS
+import header40
 
 # LCSC public listing observations. USD 1/10000 per piece. Snapshot ages differ.
 LISTINGS={
@@ -13,6 +14,9 @@ LISTINGS={
  'C285099':('product-detail/C285099.html?is_substitute=1&original_product_code=C163173&original_unit_price=0.0045',
              '2 months',95800,[(100,70),(1000,57),(4000,46),(8000,41),(48000,37),(100000,35)])}
 MODELS={p[2]:p[1] for p in PARTS.values()}
+
+
+MODELS[header40.CODE]=header40.MODEL
 
 
 def catalog():
@@ -75,12 +79,13 @@ def compare(current,before,count,raw=None):
     prices=book(raw)
     if raw is None and any(p and (len(p['spec'])>2 or p['spec']['family'] in ('H','F')) for p in (current,before)):
         from catalog37 import prices as extended_prices
-        prices=extended_prices(True)
+        prices=extended_prices(True,any(p and 'header' in p['spec'] for p in (current,before)))
     a=subtotal(before,count,prices) if before else None
     b=subtotal(current,count,prices)
     same=bool(a and current['spec']['lanes']==before['spec']['lanes'])
     comparable=bool(same and a['missing']==b['missing']=={'UNBOUND':'UNBOUND'} and
                     a['lines']['UNBOUND']['refs']==b['lines']['UNBOUND']['refs'])
+    if same and a['missing']==b['missing']=={}:comparable=True
     delta=b['pricedSubtotal']-a['pricedSubtotal'] if comparable else None
     source=raw if raw is not None else prices
     digest=hashlib.sha256(json.dumps(source,sort_keys=True,separators=(',',':')).encode()).hexdigest()

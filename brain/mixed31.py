@@ -3,7 +3,7 @@ import base64,hashlib,io,json,re,zipfile
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import evidence34
+import evidence34,header40
 import catalog37
 import bank28 as b
 from bank28 import c,check,items,quality
@@ -20,7 +20,8 @@ FAMILY={'Y':'国巨','U':'厚声','H':'风华高科','F':'富捷'}
 
 
 def validate(spec):
-    check(type(spec)==dict and {'lanes','family'}<=set(spec)<={'lanes','family','cap','limit'},'SPEC')
+    check(type(spec)==dict and {'lanes','family'}<=set(spec)<={'lanes','family','cap','limit','header'},'SPEC')
+    if 'header' in spec:check(spec['header']==header40.CODE,'HEADER')
     check(type(spec['lanes'])==str and re.fullmatch('[FTVL]{2,4}',spec['lanes']),'LANES')
     check(type(spec['family'])==str and spec['family'] in FAMILY and set(spec['lanes'])!={'L'},'FAMILY')
     if 'cap' in spec:check(spec['cap']=='C327204' and set(spec['lanes']) & set('FT'),'CAP')
@@ -30,9 +31,9 @@ def validate(spec):
 
 def title(spec):
     validate(spec)
-    if 'cap' in spec or 'limit' in spec or catalog37.origin.expanded(spec):
+    if 'header' in spec or 'cap' in spec or 'limit' in spec or catalog37.origin.expanded(spec):
         suffix=(('K' if 'cap' in spec else '')+catalog37.origin.LIMIT.get(spec.get('limit'),'')) or 'N'
-        return 'CP39_'+spec['lanes']+'_'+spec['family']+'_'+suffix
+        return ('CP42_' if 'header' in spec else 'CP39_')+spec['lanes']+'_'+spec['family']+'_'+suffix
     return 'CP33_'+spec['lanes']+'_'+spec['family']
 
 
@@ -162,6 +163,7 @@ def compose(spec):
         if t in ('LINE','PAD_NET'):
             field='padNet' if t=='PAD_NET' else 'netName'
             v[field]=rename.get(v[field],v[field])
+    if 'header' in spec:header40.install(d,pins)
     return {k:d[k] for kind in dict.fromkeys(k[0] for k in d) for k in d if k[0]==kind}
 
 
@@ -175,7 +177,7 @@ def generate(spec):
         doc=c.docs(file)
         for pcb in (True,False):b.connectivity(doc,None,pcb,expected=pins)
         b.check_labels(doc)
-        frame=dict(b.native_frame(doc),revision='S33',caption='MIXED I/O')
+        frame=dict(b.native_frame(doc),revision='S42' if 'header' in spec else 'S33',caption='MIXED I/O')
         issues=[]
         layout=quality.board_checks(doc,issues)
         check(not issues,'LAYOUT '+str(issues[:2]))
@@ -194,7 +196,7 @@ def generate(spec):
         import connector35
         raw=file.read_bytes()
         project=dict(file=file.name,native=evidence34.native(raw,file.name),spec=spec,archive=base64.b64encode(raw).decode(),sha256=hashlib.sha256(raw).hexdigest(),
-                    counts=counts,rows=rows,connectors=connector35.inspect(doc,rows,c.pin_map(c.bridge.pcb_of(doc))),geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
+                    counts=counts,rows=rows,connectors=(header40 if 'header' in spec else connector35).inspect(doc,rows,c.pin_map(c.bridge.pcb_of(doc))),geometry=g,diagram=dict(b.sheet18.view(doc),frame=frame),
                     layout=layout,height=len(spec['lanes'])*10+2)
         project['quoteTemplate']=connector35.template(project)
         import supply38
@@ -211,9 +213,10 @@ def recover(archive):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check(len(z.infolist())==2 and all(i.file_size<=3000000 and i.compress_type in (0,8) for i in z.infolist()),'ZIP')
         name=strict(z.read('project2.json'))['title']
-        check(re.fullmatch('CP33_[FTVL]{2,4}_[YU]|CP39_[FTVL]{2,4}_[YUHF]_(?:N|K|P|KP|G|KG)',name),'TITLE')
+        check(re.fullmatch('CP33_[FTVL]{2,4}_[YU]|CP(?:39|42)_[FTVL]{2,4}_[YUHF]_(?:N|K|P|KP|G|KG)',name),'TITLE')
         _,lanes,family,*rest=name.split('_')
         spec=dict(lanes=lanes,family=family)
+        if name.startswith('CP42_'):spec['header']=header40.CODE
         if rest and 'K' in rest[0]:spec['cap']='C327204'
         if rest and 'P' in rest[0]:spec['limit']='C137754'
         if rest and 'G' in rest[0]:spec['limit']='C286581'

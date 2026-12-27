@@ -17,7 +17,7 @@ export function OriginPanel({summary:s,mode,select,download}:{summary:Census,mod
  <div className="o39-dist"><div className="o39-bar" aria-hidden="true">{Array.from({length:s.total},(_,i)=><i key={i} className={i<s.mainland?'o39-cn':i<s.mainland+s.taiwan?'o39-tw':''}/>)}</div>
  <div className="o39-key"><span>大陆 {s.mainland}</span><span>台湾 {s.taiwan}</span><span>待核实 {s.unknown}</span></div></div></div>
  <details><summary>逐位号核对品牌来源</summary>
- <p>按品牌起源统计，分母含所有未绑定接插件。厚声按台湾起源记录。立创料号和报价渠道不能证明生产地，本批生产地和实际采购渠道均未核实。</p>
+ <p>按品牌起源统计，分母包含接插件。厚声按台湾起源记录。立创料号和报价渠道不能证明生产地，本批生产地和实际采购渠道均未核实。</p>
  <div className="rv-scroll"><table><thead><tr><th>位号</th><th>立创编码</th><th>品牌依据</th><th>品牌起源</th><th>生产地</th></tr></thead><tbody>
  {Object.entries(s.byCode).map(([code,x])=><tr key={code}><td>{x.refs.join(' ')}</td><td>{code}</td><td>{x.brandSource?<a href={x.brandSource} target="_blank" rel="noreferrer">{x.brandName} ↗</a>:x.brandName}</td><td>{regionName(x.region)}</td><td>待核实</td></tr>)}</tbody></table></div>
  <button onClick={download}>导出品牌统计</button></details>

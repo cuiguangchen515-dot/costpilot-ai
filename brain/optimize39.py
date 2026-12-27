@@ -15,6 +15,7 @@ def scenarios(project,mode=None):
         changes = [dict(value=g["value"],refs=g["refs"],old=g["current"],new=s["code"])
                    for g,s in zip(groups,selected) if g["current"]!=s["code"]]
         spec = dict(lanes=project["spec"]["lanes"],family=origin.FAMILIES[picks["10k"]["code"]])
+        if "header" in project["spec"]:spec["header"]=project["spec"]["header"]
         if picks.get("10n",{}).get("code")=="C327204":
             spec["cap"]="C327204"
         if picks.get("270",{}).get("code") in origin.LIMIT:
@@ -58,6 +59,8 @@ def compare(project, scenarios_list, count, book, mode=None):
         decision = "LIMITED"
     else:
         decision = "KEEP"
+    if mode=="strict" and candidates and not valid:
+        decision="NO_STOCK_OR_PRICE"
     return dict(book=book,baseline=baseline,candidates=candidates,eligible=len(valid),
                 winner=winner,decision=decision)
 

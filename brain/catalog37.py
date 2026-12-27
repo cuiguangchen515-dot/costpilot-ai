@@ -25,13 +25,14 @@ PRICES = {
 }
 
 
-def prices(expanded=False):
+def prices(expanded=False,header=False):
     import market32
     out = market32.catalog()
     for code,(path,age,stock,tiers) in PRICES.items():
         out[code] = dict(model=market32.MODELS[code],url="https://www.lcsc.com/product-detail/"+path,
                          lookupDate="2026-12-26",approxCacheAge=age,stockSnapshot=stock,
                          moq=100,multiple=100,tiers=tiers)
+    if header:out[origin.header40.CODE]=origin.header40.offer()
     return origin.extend(out) if expanded else out
 
 
@@ -51,12 +52,19 @@ def rows(project,expanded=False):
                         refs=sorted(r["ref"] for r in refs),
                         choices=[dict(code=k,**origin.identity(k),**catalog[k]) for k in codes]))
     check(sum(len(g["refs"]) for g in out)+len(project["connectors"]["sites"]) == len(project["rows"]), "BOM")
+    if "header" in project["spec"]:
+        h=origin.header40
+        refs=sorted(r["ref"] for r in project["rows"] if r["supplier"]==h.CODE)
+        check(refs==sorted(s["ref"] for s in project["connectors"]["sites"]),"HEADER_SCOPE")
+        out.append(dict(value="1x02",rating="排针 · 1×2 立贴 · 2.54 mm",package="SMD",
+                        current=h.CODE,refs=refs,choices=[dict(code=h.CODE,**origin.identity(h.CODE),**h.offer())]))
     return out
 
 
 def carry(old, spec):
     # Natural-language channel edits must not silently discard the user's selected parts.
     result = dict(spec)
+    if old and "header" in old:result["header"]=old["header"]
     for key,mask in (("cap","FT"),("limit","L")):
         if old and key in old and set(mask).intersection(spec["lanes"]):
             result[key] = old[key]

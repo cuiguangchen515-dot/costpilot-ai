@@ -1,3 +1,4 @@
+import {Header42,type Change42} from './Header42'
 import {useState} from 'react'
 import {Board,type Geometry} from './Board'
 import {Sheet,type Drawing} from './Sheet18'
@@ -7,7 +8,7 @@ import {Supply39,type Input39,type SupplyProject} from './Supply39'
 import {Native36,OptionPanel,type Review,type Option36} from './Review36'
 type Spec={lanes:string,family:string}
 type Preview={ticket:string,spec:Spec,provider:string,parts:number}
-type Project=Review & SupplyProject & {file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
+type Project=Review & SupplyProject & {headerReceipt?:Change42,file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
  rows:{ref:string,value:string,model:string,supplier:string}[],counts:Record<string,number>}
 type Line={refs:string[],model:string|null,need:number,orderQty?:number,unit?:number,subtotal:number|null,reason?:string}
 type Total={scenarioBOM?:number|null,sha256:string,lines:Record<string,Line>,pricedSubtotal:number|null}
@@ -18,7 +19,7 @@ const starter='设计3.3V三路混合板，CH1一级低通，CH2二分压，CH3�
 const quad='做3.3V四路混合板，CH1两级低通，CH2红灯，CH3一级低通，CH4二分压，10k电阻用厚声'
 const label:Record<string,string>={F:'一级低通 · 1591.549 Hz',T:'两级低通 · 595.620 Hz',V:'二分压 · 0.5 × 输入',L:'红灯 · 阳极测点'}
 const family:Record<string,string>={Y:'国巨 C98220',U:'厚声 C25804',H:'风华高科 C115324',F:'富捷 C2906982'}
-const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价表无效或未填写，未生成报价。请核对含税条件、日期、型号、位号和凭证，或移除模板后重新核价。',COMPARISON_BLOCKED:'两份工程无法安全比较。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33 或 CP39 工程。',STALE:'请重新预览。'}
+const reasons:Record<string,string>={MODEL_MISMATCH:'模型改动与原文不符，已拒绝。',MODEL_RESPONSE:'模型请求或解析失败，未生成工程。',LIVE_DISABLED:'未启用联网。',NEED_SPEC:'请明确 3.3V、路数、每路功能及 10k 电阻品牌。',DUPLICATE_OR_RANGE:'通道重复或越界。',UNSUPPORTED_TEXT:'未识别指令，请按示例填写，不会忽略多余条件。',NO_CHANGE:'修改前后完全相同。',FAMILY:'请保留至少一路低通或分压。',BAD_QUOTE:'报价表无效或未填写，未生成报价。请核对含税条件、日期、型号、位号和凭证，或移除模板后重新核价。',COMPARISON_BLOCKED:'两份工程无法安全比较。',UNSUPPORTED_IMPORT:'仅支持本模块原样导出的 CP33、CP39 或 CP42 工程。',STALE:'请重新预览。'}
 const money=(n?:number|null)=>n==null?'—':(n/10000).toFixed(4)
 const lanes=(s:Spec,prev?:Spec)=><div className="mx-lanes">{[...s.lanes].map((v,i)=><div key={i} className={prev&&v!==prev.lanes[i]?'mx-change':''}><strong>CH{i+1}</strong>{prev&&v!==prev.lanes[i]&&<del>{label[prev.lanes[i]]}</del>}{label[v]}</div>)}<div><strong>10 kΩ</strong>{prev&&prev.family!==s.family&&<del>{family[prev.family]}</del>}{family[s.family]}</div></div>
 
@@ -27,6 +28,7 @@ export function Costs33({q}:{q:Quote}){
  const keys=[...new Set([...Object.keys(a?.lines||{}),...Object.keys(b.lines)])]
  return <div><h3>{pub?'LCSC 公开参考价':'用户含税报价 · 未独立核验'}　{q.boards} 套 / {q.currency}</h3>
  <p>已计价物料小计　{a&&money(a.pricedSubtotal)+' → '}<b>{money(b.pricedSubtotal)}</b>　{q.referenceDelta!==null?'同电路参考差额 '+money(q.referenceDelta):q.reason==='CIRCUIT_CHANGED'?'电路已变，暂停降本比较':a?'存在缺价或库存不足，暂停比较':'等待修改后对比'}</p>
+ {q.binding==='CAD_PROFILE'&&<p>{b.scenarioBOM!=null?'全部位号已计价 · 元件合计 '+money(b.scenarioBOM)+' '+q.currency:'缺价或库存不足，暂无完整元件合计。'}{a&&a.lines.UNBOUND?' 前版接口未绑定，不计算跨封装差额。':''}</p>}
  {q.binding==='USER_SCENARIO_ONLY'&&<p>接插件按用户提供的料号试算，未修改工程。{b.scenarioBOM!=null?'条件 BOM 合计 '+money(b.scenarioBOM)+' CNY。':'仍有缺价或库存不足。'}凭证真实性未独立核实。</p>}
  <div className="rv-scroll"><table><thead><tr><th>料号 / 来源</th><th>现版位号</th><th>需求 / 计价量</th><th>单价</th><th>前版小计</th><th>现版小计</th></tr></thead><tbody>
  {keys.map(k=>{const l=b.lines[k],old=a?.lines[k],src=pub?q.book[k]:undefined
@@ -59,7 +61,7 @@ export function Mixed33({api,save,online}:Props){
  <div className="b30-bar"><b>{p?'修改混合板 · V'+(index+1):'3.3 V 混合信号板'}</b>
  {p&&<><button disabled={!old} onClick={()=>go(index-1)}>撤销</button><button disabled={!history[index+1]} onClick={()=>go(index+1)}>重做</button>
  <button onClick={()=>{if(confirm('清空当前版本历史？')){record([]);go(-1)}}}>重新设计</button></>}
- <label className="b30-file">重开 CP33 / CP39<input type="file" accept=".epro2" onChange={e=>{
+ <label className="b30-file">重开 CP33 / CP39 / CP42<input type="file" accept=".epro2" onChange={e=>{
  const f=e.target.files?.[0];e.target.value=''
  if(f&&(!p||confirm('导入成功后替换当前历史？')))run(async()=>{if(f.size>800000)throw Error('文件过大')
  let a='';for(const n of new Uint8Array(await f.arrayBuffer()))a+=String.fromCharCode(n)
@@ -77,6 +79,9 @@ export function Mixed33({api,save,online}:Props){
  {p&&<><section className="b30-panel"><div className="b30-bar"><b>{p.file}</b>
  <button className="cp-primary" onClick={()=>save(p.file,new Blob([Uint8Array.from(atob(p.archive),x=>x.charCodeAt(0))]))}>导出 .epro2</button>
  <small>34 × {p.height} mm · {p.rows.length} 件 · {p.counts.nets} 网</small></div>
+ {p.connectors&&<Header42 key={p.sha256+policy} p={p} api={api} save={save} wait={wait} apply={v=>{
+   priceFile(undefined);setInputs([]);selectPolicy('strict');add(v)
+ }}/>}
  {p.native&&<Native36 p={p} download={()=>save('S36_'+p.file+'_template.json',new Blob([JSON.stringify(p.quoteTemplate,null,2)],{type:'application/json'}))}/>}
  {lanes(p.spec,old?.spec)}<div className="b30-view"><Sheet d={p.diagram}/><Board key={p.sha256} geometry={p.geometry} width={34} height={p.height}/></div>
  <details><summary>查看 BOM 和工程散列</summary><code>{p.sha256}</code>

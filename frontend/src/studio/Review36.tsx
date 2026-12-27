@@ -6,7 +6,7 @@ type Site={ref:string,signal:string,returnNet:string,match:boolean,dimensions:nu
 export type Review={
  native:{status:string,reason?:string,exactDownload?:boolean,evidence?:{
    date:string,eda:string,folder:string,rounds:Round[],schematicIssues:number,afterSHA256:string}}
- connectors:{sites:Site[],compatibleDimensions:boolean,drawing:string,mpn:string}
+ connectors:{binding?:string,code?:string,sites:Site[],compatibleDimensions:boolean,drawing:string,mpn:string}
  quoteTemplate:object
 }
 export type Option36={family:string,decision:string,refs:string[],text:string|null,fromCode:string,toCode:string,
@@ -25,14 +25,14 @@ export function Native36({p,download}:{p:Review,download:()=>void}){
    </details>:<div className="rv-pending"><b>原生 DRC 待验</b>
     <span>{n.reason==='NO_RECEIPT'?'当前设计暂无匹配报告。':'验收记录不可用或内容不匹配。'}请在嘉立创中复核。</span></div>}
   <details>
-    <summary>接插件核对 · {c.sites.length} 个未绑定 <span>{c.compatibleDimensions?'焊盘尺寸吻合':'尺寸待复核'} · 引脚顺序和机械配合待确认</span></summary>
-    <p>图纸候选 <a href={c.drawing} rel="noreferrer" target="_blank">Harwin {c.mpn} ↗</a>。尺寸相同不能证明可替换，工程内料号保持 UNBOUND。</p>
+    <summary>{c.code?<span>接插件核对 · {c.sites.length} 个已选型 · 机械配合待核实</span>:<>接插件核对 · {c.sites.length} 个未绑定 <span>{c.compatibleDimensions?'焊盘尺寸吻合':'尺寸待复核'} · 引脚顺序和机械配合待确认</span></>}</summary>
+    {!c.code&&<p>图纸候选 <a href={c.drawing} rel="noreferrer" target="_blank">Harwin {c.mpn} ↗</a>。尺寸相同不能证明可替换，工程内料号保持 UNBOUND。</p>}
     <div className="rv-scroll"><table><thead><tr><th>位号</th><th>1 脚 / 2 脚</th><th>间距 mm</th><th>焊盘 mm</th><th>跨度 mm</th><th>尺寸</th></tr></thead>
     <tbody>{c.sites.map(s=><tr key={s.ref}><td>{s.ref}</td><td>{s.signal} / {s.returnNet}</td>
      <td>{s.dimensions?.pitch}</td><td>{s.dimensions&&s.dimensions.longSide+' × '+s.dimensions.shortSide}</td>
      <td>{s.dimensions?.transverseSpan}</td><td>{s.match?'吻合':'待核'}</td></tr>)}</tbody></table></div>
     <button onClick={download}>下载本工程报价模板</button>
-    <p>仅接受同一日期、供应商和条款的人民币含税表。单价用万分之一元。没有接插件凭证时请删除 connector 整项，保留未绑定状态。填写资料只用于条件试算。</p>
+    <p>仅接受同一日期、供应商和条款的人民币含税表。单价用万分之一元。{c.code?"接插件报价请填入 C5160785 行。":"没有接插件凭证时请删除 connector 整项，保留未绑定状态。"}填写资料只用于条件试算。</p>
   </details></div>
 }
 

@@ -56,7 +56,7 @@ def review(current, previous, count, raw):
                 boards=count, unitScale=10000, currency="CNY" if raw else "USD",
                 source="USER_UNVERIFIED" if raw else "LCSC_PUBLIC_CACHE", book=book, bookSHA256=digest,
                 status="INCOMPLETE", verifiedSavings=None, allowPurchase=False, release=False,
-                binding="USER_SCENARIO_ONLY" if code else "UNBOUND", native=current["native"],
+                binding="USER_SCENARIO_ONLY" if code else current["connectors"]["binding"], native=current["native"],
                 connectors=current["connectors"], option=options(current,count,prices,code,b))
 
 
