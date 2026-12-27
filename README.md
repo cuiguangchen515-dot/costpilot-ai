@@ -1,10 +1,10 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S42 回传复核](docs/S42_REVIEW.md)** · 工作台与原生工程结构通过。12 个位号、24 个引脚、7 个网络及双面 GND 回存匹配。Muse 记录双轮各 126 项、零问题，原生画面待补。[仅补证说明](docs/S42_MUSE_EVIDENCE.md) · release=false。
+**[S42 补证复核](docs/S42_EVIDENCE.md)** · [首轮复核](docs/S42_REVIEW.md)已复跑。七网走线长度与两份 PCB 面板相符。双标签重开后尚缺新一轮 DRC。[Muse 最小任务](docs/S42_Muse_Final_Check.txt) · release=false。
 
 **[S40–S42 联合送验](docs/S40_S41_S42.md)** · 在独立 CP42 副本中采用德艺隆 C5160785，并按实际位号计价。三路示例在项目品牌表内达到大陆品牌 12/12。100 套参考元件小计 12.6600 → 12.2300 USD。封装长边为图纸推算值，机械配合、嘉立创原生双轮 DRC 与真实整板报价待核实。release=false。
 
-**[S39.1 国产化选型复核](docs/S39_1_REVIEW.md)** · 工作台 69/69，CP39_FVL_H_G 原生 PCB 双轮各 126 项、0 问题，重开后飞线 0。原理图重开画面待补。大陆品牌 6/12，另 6 个接插件未核实，纯国产被拦截。整板报价 INCOMPLETE，release=false。[送验步骤](docs/S39_BRAND.md)
+**[S39.1 国产化选型复核](docs/S39_1_REVIEW.md)** · 工作台 69/69，CP39_FVL_H_G 原生 PCB 双轮各 126 项、0 问题，重开后飞线 0。双标签画面已补，原首轮飞线数未知。大陆品牌 6/12，另 6 个接插件未核实，纯国产被拦截。整板报价 INCOMPLETE，release=false。[送验步骤](docs/S39_BRAND.md)
 
 **[S37–S39 联合验收通过](docs/S39_CLOSEOUT.md)** · 工作台首跑 38/40，补核两项后 40/40。CP39_FVL_U_K 原生双轮各 126 项，均 0 问题、0 飞线。已计价小计下降 23.55%，整板核价 INCOMPLETE，release=false。[原送验步骤](docs/S37_S38_S39.md)
 
