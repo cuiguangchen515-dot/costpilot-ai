@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import type {Proof45} from './Budget45'
+import {Choice51,Replay51} from './Choice51'
 import './board48.css'
 
 const steps=['A','B','C'] as const
@@ -94,6 +95,8 @@ export function Board48({p,proof,api,wait,save}:Props){
  }}>重算模拟费用</button><small>{!valid?'请输入非负金额，最多四位小数':dirty?'费用已变，请重算':'留空试验缺项'}</small></div>}
  {packet&&!dirty&&<><Summary packet={packet} matched={matched}/>
  <button onClick={()=>write('record',packet)}>导出整板记录</button>
- <p>记录含报价、条款、预算回执及散列，分享前请核对敏感信息。未独立核验凭证，禁止据此采购。</p></>}
+ <p>记录含报价、条款、预算回执及散列，分享前请核对敏感信息。未独立核验凭证，禁止据此采购。</p>
+ {packet.report.delta&&<Choice51 key={packet.ticket} p={p} api={api} save={save} wait={wait} packet={packet} demo={packet.report.source==='DEMO'}/>}</>}
+ {!packet&&<Replay51 p={p} api={api} wait={wait}/>}
  </details>
 }
