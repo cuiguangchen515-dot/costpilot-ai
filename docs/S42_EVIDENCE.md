@@ -1,5 +1,7 @@
 # CostPilot AI · S40–S42 补证复核
 
+> 历史记录。重开后复检已于 11:25:00 补齐，见[最终收尾](S42_CLOSEOUT.md)。
+
 2026-12-27　CP42_FVL_H_G　双轮验收待补重开后复检　release=false
 
 ## 判定

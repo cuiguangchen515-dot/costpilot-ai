@@ -1,0 +1,31 @@
+{
+  "project": "CP42_FVL_H_G",
+  "eda": "4.1.128",
+  "nativeDoubleDRC": "PASS",
+  "originalSHA256": "e18b9166e65f7642ab07c44249a4446e9ee8442d5439ea3ed4dd5c13f3361a45",
+  "supplementSHA256": "6842fb9a5d4d2f8dd9090735523430034b0874e1db5a4a266c5a597dea9149ce",
+  "afterProjectSHA256": "225ba9c7a212e27756385f5a53bf7dc77ca139f62f21d56abccdc80af554a05a",
+  "finalPDFSHA256": "987109ef32e9fe4dc1a945333d49518f49a4fc92057682526fd82c0fcfa335f9",
+  "chronology": {
+    "firstCheck": "2026-12-27T11:07:41+08:00",
+    "closedCapture": "2026-12-27T11:08:09+08:00",
+    "reopenedCapture": "2026-12-27T11:08:44+08:00",
+    "secondCheck": "2026-12-27T11:25:00+08:00",
+    "finalCapture": "2026-12-27T11:25:04+08:00"
+  },
+  "excludedOldPanel": "2026-12-27T10:53:22+08:00",
+  "perRound": {
+    "items": 126,
+    "problems": 0,
+    "airwires": 0,
+    "nets": 7
+  },
+  "lengthMatchCount": 7,
+  "evidence": "reviewed static captures",
+  "continuousSessionIndependentlyProven": false,
+  "workbenchExpandedHash": "MISSING",
+  "mechanicalFit": "UNVERIFIED",
+  "boardQuote": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false
+}
