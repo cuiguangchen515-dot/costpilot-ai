@@ -1,6 +1,7 @@
 import {Budget45,type Proof45} from './Budget45'
 import {Header42,type Change42} from './Header42'
 import {useState} from 'react'
+import {Native54,type EditReceipt} from './Native54'
 import {Board,type Geometry} from './Board'
 import {Sheet,type Drawing} from './Sheet18'
 import './mixed33.css'
@@ -9,7 +10,7 @@ import {Supply39,type Input39,type SupplyProject} from './Supply39'
 import {Native36,OptionPanel,type Review,type Option36} from './Review36'
 type Spec={lanes:string,family:string}
 type Preview={ticket:string,spec:Spec,provider:string,parts:number}
-type Project=Review & SupplyProject & {proof45?:Proof45,headerReceipt?:Change42,file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
+type Project=Review & SupplyProject & {edit54?:EditReceipt,proof45?:Proof45,headerReceipt?:Change42,file:string,sha256:string,archive:string,spec:Spec,height:number,geometry:Geometry,diagram:Drawing,
  rows:{ref:string,value:string,model:string,supplier:string}[],counts:Record<string,number>}
 type Line={refs:string[],model:string|null,need:number,orderQty?:number,unit?:number,subtotal:number|null,reason?:string}
 type Total={scenarioBOM?:number|null,sha256:string,lines:Record<string,Line>,pricedSubtotal:number|null}
@@ -67,6 +68,10 @@ export function Mixed33({api,save,online}:Props){
  if(f&&(!p||confirm('导入成功后替换当前历史？')))run(async()=>{if(f.size>800000)throw Error('文件过大')
  let a='';for(const n of new Uint8Array(await f.arrayBuffer()))a+=String.fromCharCode(n)
  add((await api({op:'mix33_import',archive:btoa(a)},'/api/studio/reopen')).project,true)})}}/></label></div>
+ <Native54<Project> key={index+'-'+p?.sha256} p={p} api={api} save={save} wait={wait} apply={(a,b,n)=>{
+  const h=[...history.slice(0,index+1),a,b].slice(-30)
+  priceFile(undefined);setInputs([]);selectPolicy('strict');count(String(n));record(h);go(h.length-1)
+ }}/>
  <p>2–4 路共地，至少保留一路低通或分压。低通每级 10 kΩ + 10 nF，分压用两颗 10 kΩ。红灯串 270 Ω，TAP 为阳极测点。只按空载或高阻输入估算。</p>
  <div className="b30-bar">{examples.map((x,i)=><button key={x} onClick={()=>change(x)}>{p?x:i?'四路示例':'三路示例'}</button>)}</div>
  <textarea aria-label="混合板需求" rows={2} maxLength={240} value={text} placeholder={examples[0]} onChange={e=>change(e.target.value)}/>

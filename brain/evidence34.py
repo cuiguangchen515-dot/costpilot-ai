@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 REGISTRY = Path(__file__).with_name("receipts34.json")
-PIN = "02bd7882fe7679d4e3e6d9a9d9758e9234ed30ddc83a4e31dd482a73c86fe5e7"
+PIN = "78b8e98bb35f9a32f2a722746debe4aa76d75349dfc8fa0140c8fe1e47ac3105"
 
 
 def sha(raw):

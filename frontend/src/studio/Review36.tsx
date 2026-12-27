@@ -1,11 +1,11 @@
 import './review36.css'
 
-type Round={time:string,checks:number,issues:number,airwires:number,sha256:string}
+type Round={time:string,checks:number,issues:number,airwires:number|null,sha256:string}
 type Site={ref:string,signal:string,returnNet:string,match:boolean,dimensions:null|{
  pitch:number,longSide:number,shortSide:number,transverseSpan:number}}
 export type Review={
  native:{status:string,reason?:string,exactDownload?:boolean,evidence?:{
-   date:string,eda:string,folder:string,rounds:Round[],schematicIssues:number,afterSHA256:string}}
+   supplement?:{airwires:number,nets:number,createdCN:string},date:string,eda:string,folder:string,rounds:Round[],schematicIssues:number,afterSHA256:string}}
  connectors:{binding?:string,code?:string,sites:Site[],compatibleDimensions:boolean,drawing:string,mpn:string}
  quoteTemplate:object
 }
@@ -16,11 +16,12 @@ export function Native36({p,download}:{p:Review,download:()=>void}){
  const n=p.native,e=n.status==='ARCHIVED_MATCH'?n.evidence:undefined,c=p.connectors
  return <div className="rv36">
   {e?<details className="rv-pass">
-    <summary>原生 DRC · 历史双轮通过 <span>{e.date}　每轮 {e.rounds[0].checks} 项 · 0 问题 · 0 飞线</span></summary>
+    <summary>原生 DRC · 历史双轮通过 <span>{e.date}　每轮 {e.rounds[0].checks} 项 · 0 问题{e.supplement?' · 后续补证 0 飞线':' · 0 飞线'}</span></summary>
     <p>当前工程内容与归档样例一致。{n.exactDownload?'下载文件逐字节一致。':'两个工程文件内容一致，压缩包字节不同。'}本次未运行嘉立创。</p>
     <p>嘉立创专业版 {e.eda}　原理图 {e.schematicIssues} 问题　归档目录 {e.folder}</p>
     {e.rounds.map((r,i)=><div key={r.time}><b>{i?'关标签重开后':'双面重铺后'}　{r.time}</b>
-     <p>{r.checks} 项 · {r.issues} 问题 · {r.airwires} 飞线</p><code>PDF SHA-256　{r.sha256}</code></div>)}
+     <p>{r.checks} 项 · {r.issues} 问题 · {r.airwires===null?'飞线未记录':r.airwires+' 飞线'}</p><code>PDF SHA-256　{r.sha256}</code></div>)}
+    {e.supplement&&<p>后续补证 · {e.supplement.nets} 网 · {e.supplement.airwires} 飞线　PDF 创建于 {e.supplement.createdCN}</p>}
     <p>回存件 SHA-256</p><code>{e.afterSHA256}</code>
    </details>:<div className="rv-pending"><b>原生 DRC 待验</b>
     <span>{n.reason==='NO_RECEIPT'?'当前设计暂无匹配报告。':'验收记录不可用或内容不匹配。'}请在嘉立创中复核。</span></div>}

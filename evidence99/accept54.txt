@@ -1,0 +1,10 @@
+MATCH 109 files | release=false
+S46 MATCH | template, three BOMs, date, tax, terms, vendor, SKU, evidence and project guards
+S47 MATCH | DEMO CNY 157 -> 170 -> 173, parts -5, board +3, break-even, missing fees, stock, rounding
+S48 MATCH | export, replay, altered total with refreshed digest, duplicate keys, no release
+S49 MATCH | strict brand, USD cap, one equivalent alternative, 4 refs, DEMO isolation
+S50 MATCH | 173 to 167 CNY, cap, tie, gap, stock, terms, fee, SKU, shared-offer lock
+S51 MATCH | confirmation, stale, refusal, geometry, BOM, nets, archive replay, wrong file, modified total
+S52 MATCH | native return, 28 pins, 8 nets, historical airwires separate, repack, moved trace rejected
+S53 MATCH | cap, no change, stale, 4 BOM refs, 10 pin changes, cost comparison suspended
+S54 MATCH | new CP42 copy, 12 parts, 24 pins, 7 nets, wrong source/target and altered price rejected
