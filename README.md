@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · [R1 两次 PCB DRC 各 126 项、零问题，工程和网表匹配](docs/S60_R1_REVIEW.md) · [仅待双标签补证](docs/S60_R1_Muse_Tabs.txt)。release=false。
+**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · [R1 样例验收通过](docs/S60_CLOSEOUT.md) · 双标签关闭重开后再次检查 126 项、0 问题、0 飞线。整板报价仍不完整。release=false。
 
 **[V1.0 发布范围](docs/V1_RELEASE.md)** · S81 收尾，停止扩项。Windows 本地预览包入口为 Start.cmd。
 
