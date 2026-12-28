@@ -1,0 +1,73 @@
+{
+  "status": "PARTIAL",
+  "release": false,
+  "board": "CP60_SIGNAL_R1_G3",
+  "inputSHA256": "7bc8bcf968bac80da9d558b5d1a97133686e900c6f6ca560911fdc7a1fd5811f",
+  "native": [
+    "MATCH S60 exports | 2 archives and receipts, G2 to G3, release=false",
+    "POUR / POURED 2 2",
+    "MATCH S60 native structure | 25 parts, 55 pins, 15 nets. Review both DRC rounds and screenshots separately."
+  ],
+  "parts": 25,
+  "pins": 55,
+  "nets": 15,
+  "tracks": 89,
+  "vias": 19,
+  "schematicErrors": 0,
+  "pcbCheckTimes": [
+    "2026-12-28T09:19:47+08:00",
+    "2026-12-28T09:20:50+08:00"
+  ],
+  "checksEach": 126,
+  "issuesEach": 0,
+  "airwiresEach": 0,
+  "captured": {
+    "closed": "2026-12-28T09:20:32+08:00",
+    "drc1": "2026-12-28T09:19:51+08:00",
+    "drc_after": "2026-12-28T09:20:53+08:00",
+    "pcb": "2026-12-28T09:19:29+08:00",
+    "reopened": "2026-12-28T09:20:44+08:00",
+    "schematic": "2026-12-28T09:18:30+08:00",
+    "schematic_drc": "2026-12-28T09:18:50+08:00"
+  },
+  "tabEvidence": "SCHEMATIC_STILL_VISIBLE_IN_CLOSED_PDF",
+  "missing": "Independent evidence of closing both tabs and reopening both",
+  "quotes": {
+    "G2": {
+      "sets": 100,
+      "partialUSD": 14.64,
+      "missing": 6
+    },
+    "G3": {
+      "sets": 100,
+      "partialUSD": 14.28,
+      "missing": 7
+    }
+  },
+  "boardQuote": "INCOMPLETE",
+  "files": {
+    "shots/00_home.png": "9dcf943cfe39763ec06a5c32008e3101c3af127de627b9219821e73b686e34bc",
+    "shots/01_active_board.png": "1f231fd810013a0444564bd0ee38bb60d4dca36007be7ac5d40de79fc38b29ef",
+    "shots/02_G2_preview.png": "419d67c1a5886585af85d0e853a7a2f131cf2659e413e0512aef87b301109217",
+    "shots/03_G2_confirmed.png": "9cbc442822ac9b05abbc71e8e2c8138c03fdcc13eb4655f82df3ad3fe29b9fad",
+    "shots/04_G3_preview.png": "e8be163978fd236237c21e74fab7f1879f83147e6706291e01b3b48810c51f6c",
+    "shots/05_G3_overview.png": "7598c4c302cf0c03ea10ebca47fcc0ac42a9c6e4a5603d389367caa522a70921",
+    "shots/06_G3_exported.png": "7598c4c302cf0c03ea10ebca47fcc0ac42a9c6e4a5603d389367caa522a70921",
+    "CP60_SIGNAL_R1_G2.epro2": "3182bfb8a5798f1e81bcd8e6ed26c1736c308a94d85fe45ceb3b0989b19f3009",
+    "CP60_SIGNAL_R1_G2.epro2.json": "4ee2c13b45b30c6b01eea5cec545e652a8f6f0e43a8d2591741bcac84ea30861",
+    "CP60_SIGNAL_R1_G3.epro2": "ac042841a8aa0fd3dcded95e2914f8852329cebe150809b2b6ae6ebe263d4381",
+    "CP60_SIGNAL_R1_G3.epro2.json": "472933876d8f9fbabfd4bfa7bacc27b98d3d65952b739480c1340e135656fcd2",
+    "test.log": "7398723cb4760bbe2f31dc420d32800490bf93bf85097cd3a28bb38001386e94",
+    "check60.log": "49b6331424fb2c9befcd680701ae4ee9876c559443fd69bdccf0f162d0cc1990",
+    "native/schematic.pdf": "e2628525114d05778ddd628b9e8a5256f31f9637b23c8a08ba2779bebae30488",
+    "native/schematic_drc.pdf": "124130c24ad5e40c49f504e9a54f6edbbe6728893a3aa26080d483f8e68fdf0e",
+    "native/pcb.pdf": "1aa3a1ab7805e1dbc38b091d7fcb034a0f13290f9283fd159ce211cb5ff33cd7",
+    "native/drc1.pdf": "474da0f539f7ee9eee57c05c6d86fafc64be7c038153d2a045477443e219a2f4",
+    "native/closed.pdf": "72062039a25d859daa873c5c19dc4a9b242c27ac25111aafae6f9e03f1221e14",
+    "native/reopened.pdf": "6aa758d8de8d5367ad7d34fac8e123c2c3b878ac76ebc4ea92752a533f0aab0a",
+    "native/drc_after.pdf": "83f267433910036eec4067fe933f42f0f398d0d38acf74d9e8181fe6354afdf1",
+    "native/after.epro2": "ffc107f741d91b2465dfbfac714d80c8d071fdea234ba59471cfb6d21388c3b0",
+    "native/pcb.enet": "dc818515b947e691e3b9f7e1f1a418fd00f9eb3a3151abba0b95753bf9cf4c84",
+    "native/schematic.enet": "ffc66746d88bf0370f018120e82d7c3d03257e9d18f706a5a0a056360d31aad0"
+  }
+}
