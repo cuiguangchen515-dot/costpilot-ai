@@ -202,7 +202,7 @@ def pad_rows(doc):
             name=ref+'.'+pad['num']
             yield [name,pins[name],round(x*.0254,4),round(-y*.0254,4),round(w,4),round(h,4)]
 
-def audit_links(doc,variant):
+def audit_links(doc,variant,*,layers=(1,2)):
     pc=c.bridge.pcb_of(doc)
     table=c.attrs(pc)
     check(set(table)=={row[0] for row in parts(variant)},'PARTS')
@@ -223,7 +223,7 @@ def audit_links(doc,variant):
             dx=abs(x-via['centerX']*.0254)-w/2
             dy=abs(y+via['centerY']*.0254)-h/2
             check(max(dx,dy)-via['viaDiameter']*.0127>=.18,'VIA_PAD '+name)
-    return native.audit_board(doc,variant,contract(variant),ACTIVE,bom,WIDTH,HEIGHT,8)
+    return native.audit_board(doc,variant,contract(variant),ACTIVE,bom,WIDTH,HEIGHT,8,layers=layers)
 
 def generate(variant,boards):
     p=native.build(variant,boards,PREFIX,compose,contract(variant),audit_links,'S63',

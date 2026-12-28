@@ -302,7 +302,7 @@ def audit_links(doc,variant):
     return audit_board(doc,variant,contract(),ACTIVE,bom,WIDTH,HEIGHT,19)
 
 
-def audit_board(doc,variant,expected,active,lookup,width,height,via_count):
+def audit_board(doc,variant,expected,active,lookup,width,height,via_count,*,layers=(1,2)):
     from itertools import combinations
     sch,pcb=c.page(doc),c.bridge.pcb_of(doc)
     check(c.pin_map(pcb)==expected,'PAD_MAP')
@@ -375,7 +375,7 @@ def audit_board(doc,variant,expected,active,lookup,width,height,via_count):
         net,layer=l['netName'],l['layerId']
         a=point(layer,l['startX'],l['startY'])
         z=point(layer,l['endX'],l['endY'])
-        check(layer in (1,2) and ((a[1]==z[1])!=(a[2]==z[2])) and l['width']*.0254>=.2,'TRACK')
+        check(layer in layers and ((a[1]==z[1])!=(a[2]==z[2])) and l['width']*.0254>=.2,'TRACK')
         link(copper[net],a,z)
         rect(layer,net,*a[1:],*z[1:],l['width']*.0254,l['width']*.0254)
     # CP73 templates store the inner and annular radii in mil. Check both
@@ -383,7 +383,7 @@ def audit_board(doc,variant,expected,active,lookup,width,height,via_count):
     rule,=[v['ruleContext'] for k,v in items(pcb,'RULE') if json.loads(k)[1:]==['RADIUS','viaSize']]
     pours=items(pcb,'POUR')
     selectors=items(pcb,'RULE_SELECTOR')
-    check(len(pours)==len(selectors)==2 and
+    check(len(pours)==len(selectors)==len(layers) and
           {k for k,v in selectors if v['ruleKeyValue']=={'COPPER':'copper0'}}==
           {json.dumps(['RULE_SELECTOR',['POUR',pid]],separators=(',',':')) for pid,_ in pours},'POUR_BINDING')
     check(len(items(pcb,'VIA'))==via_count,'VIA_COUNT')
@@ -393,8 +393,8 @@ def audit_board(doc,variant,expected,active,lookup,width,height,via_count):
               2*rule['minRadius']<=outer-hole<=2*rule['maxRadius'],'VIA_RULE')
         _,x,y=point(1,v['centerX'],v['centerY'])
         net=v['netName']
-        link(copper[net],(1,x,y),(2,x,y))
-        for layer in (1,2):rect(layer,net,x,y,x,y,v['viaDiameter']*.0254,v['viaDiameter']*.0254)
+        for other in layers[1:]:link(copper[net],(1,x,y),(other,x,y))
+        for layer in layers:rect(layer,net,x,y,x,y,v['viaDiameter']*.0254,v['viaDiameter']*.0254)
     check(sum(len(v) for v in lands.values())==len(expected) and set(copper)==set(lands),'LANDS')
     for net,pins in lands.items():
         check(set(pins)<=set(copper[net]),'ENDPOINT '+net+' '+str(set(pins)-set(copper[net])))

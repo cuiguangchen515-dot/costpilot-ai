@@ -1,5 +1,7 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[S64–S66 布局与四层工程](docs/S66_DEVELOPMENT.md)** · CP66 两版离线通过，待 [Muse 与原生验收](docs/S64_S65_S66.md)。release=false。
+
 **[S61–S63 MCU 最小系统](docs/S63_CLOSEOUT.md)** · LED 原生复核及工作台五项高亮补验通过。release=false。
 
 **[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · [R1 样例验收通过](docs/S60_CLOSEOUT.md) · 双标签关闭重开后再次检查 126 项、0 问题、0 飞线。整板报价仍不完整。release=false。

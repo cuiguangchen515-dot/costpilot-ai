@@ -7,14 +7,14 @@ export type Geometry = {
   vias:[number,number,number,string][]
   refs:[string,number,number][]
 }
-export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:Geometry,width:number,height:number,staticView?:boolean}){
+export function Board({geometry:g,width:w,height:h,staticView=false,layerName}:{layerName?:string,geometry?:Geometry,width:number,height:number,staticView?:boolean}){
   const [focus,select]=useState('')
   const nets=g ? Array.from(new Set([...g.lines.map(l=>l[5]),...g.vias.map(v=>v[3])])).sort() : []
   const spread=g && g.refs.length<=5 && g.refs.every(([,x,y])=>x>0&&x<w&&y>h*.30&&y<h*.74)
   const sorted=spread?[...g.refs].sort((a,b)=>a[1]-b[1]):[]
   return <section className="cp-board">
     <div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>
-      {g&&staticView?<code>{nets.join(" · ")}</code>:g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
+      {g&&layerName&&!g.lines.length?<code>无独立走线</code>:g&&staticView?<code>{nets.join(" · ")}</code>:g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
     {g ? <svg viewBox={[-1,-1,w+2,h+2].join(' ')} className={spread?"cp-diagram cp-spread":"cp-diagram"} aria-label="工程线段和过孔坐标">
       <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
       {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
@@ -47,6 +47,6 @@ export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:
         <g fontSize="10" fill="#aed5c3" stroke="none" textAnchor="middle"><text x="169" y="81">U1</text><text x="110" y="54">C1</text><text x="233" y="111">C2</text></g>
         {[4,335].map(x=><g key={x}>{[49,97].map(y=><circle key={y} cx={x} cy={y} r="3.5" fill="#183532"/>)}</g>)}
       </g></svg>}
-    <div className="cp-board-note">{g?w+' × '+h+' mm · '+(g.pads?'焊盘、走线、过孔与位号 · 铺铜待原生重建':'仅显示走线、过孔与位号'):'生成后可按网络查看实际走线'}</div>
+    <div className="cp-board-note">{layerName?layerName+' · 走线与通孔 · 覆铜待原生重建':g?w+' × '+h+' mm · '+(g.pads?'焊盘、走线、过孔与位号 · 铺铜待原生重建':'仅显示走线、过孔与位号'):'生成后可按网络查看实际走线'}</div>
   </section>
 }

@@ -69,7 +69,7 @@ function Estimate({q}:{q:Quote}){
     <small>来源 {q.priceSource==='NONE'||!q.priceSource?'未提供':q.priceSource} · {q.priceAsOf==='UNKNOWN'||!q.priceAsOf?'日期未知':q.priceAsOf} · 时效未核验。仅估算物料，不含制板、装配、运输。禁止据此下单。</small></div>
 }
 export default function Studio({integrated=false}:{integrated?:boolean}){
-  const [mode,setMode]=useState('mcu')
+  const [mode,setMode]=useState('route')
   const bank=mode!=='classic'
   const [catalog,setCatalog]=useState<Catalog>()
   const [turns,setTurns]=useState<{text:string,r:Turn}[]>([])
@@ -261,9 +261,10 @@ export default function Studio({integrated=false}:{integrated?:boolean}){
       <button className="cp-outline" disabled={!!busy} onClick={()=>act('reset')}><Icon path="M12 5v14M5 12h14"/>新对话</button></>}
     </div></header>
     <main className="cp-wrap cp-main">
-      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S63 · MCU 最小系统送验</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
-      <div className="cp-tags">{[['mcu','MCU 最小系统'],['active','有源信号板'],['mixed','混合信号板'],['bank','多路 RC'],...(!catalog||catalog.bankOnly?[]:[['classic','经典工作台']])].map(([id,v])=>
+      <div className="cp-head"><h1>电路设计工作台</h1><span className="cp-chip">S66 · 布局布线送验</span><div className="cp-flex"/><span className="cp-small cp-mode"><i/>{bank?(catalog?.live?'可选 DeepSeek':'本地规则'):(catalog?(live?'DeepSeek · 联网':'Mock · 本地离线'):'等待连接')}</span></div>
+      <div className="cp-tags">{[['route','布局布线'],['mcu','MCU 最小系统'],['active','有源信号板'],['mixed','混合信号板'],['bank','多路 RC'],...(!catalog||catalog.bankOnly?[]:[['classic','经典工作台']])].map(([id,v])=>
         <button key={id} aria-pressed={mode===id} className={mode===id?'cp-primary':'cp-outline'} onClick={()=>setMode(id)}>{v}</button>)}</div>
+      <div hidden={mode!=='route'}><Active60 route api={api} save={save}/></div>
       <div hidden={mode!=='mcu'}><Active60 mcu api={api} save={save}/></div>
       <div hidden={mode!=='active'}><Active60 api={api} save={save}/></div>
       <div hidden={mode!=='mixed'}><Mixed33 api={api} save={save} online={!!catalog?.live}/></div>
