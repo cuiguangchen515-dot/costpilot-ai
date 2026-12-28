@@ -1,0 +1,76 @@
+{
+  "stage": "S76-S78",
+  "baseline": "5f73a0f801bb8b51bf0e247e9c332f3c7099c761",
+  "status": "LOCAL_MATCH_MUSE_PENDING",
+  "release": false,
+  "liveCalls": 0,
+  "localComponent": "MATCH",
+  "legacySuite": "UNCONFIRMED",
+  "browser": "PENDING",
+  "newNativeDRC": "NOT_RUN",
+  "originalS63Return": "47d2720c2ff62ccbb9ead51fbe4525112ddd2aa1a689632aa7700b9e82431fa8",
+  "s63InputMembers": {
+    "ADC": {
+      "project2.json": "82d44295e6dec340302caddc068a2022cdd22ebebda406f3cc642ff9cc1974e9",
+      "CP63_MCU_ADC.epru": "87a79dd1aa937eac387d6f85972843f3b3c0c03aff2c017488145fd530634021"
+    },
+    "LED": {
+      "project2.json": "12a9a404caa0304ac73e0e5aa4f4f60489ed9a71294e7747c8d79bad020b2bef",
+      "CP63_MCU_LED.epru": "7642ee1be3fdb8db6b4069c3a8c30ab66f40fc7d1529dc0d413552b3bcaff28b"
+    }
+  },
+  "historicalNativeScope": "LED_ONLY",
+  "verifiedSavings": null,
+  "boardQuote": "INCOMPLETE",
+  "rejectedReports": 9,
+  "localTrialSHA256": {
+    "adc.epro2": "388ba5574c8e95e2082769969dd4444a3547df1e83aec3866cc9da59d28e398b",
+    "adc.json": "93de36cddfb464a93c551a0c4687d04b2894b6b83c6f61d6c8ad47ad5dd4d354",
+    "led-design.json": "cc2994f492f323831a766374c5eaa3915e7e8fa361ba76f0c4534663404460df",
+    "led.csv": "8ceafad94a960a4e3d2491122da5e84225bac85ba542137ce711e5e899d99437",
+    "led.epro2": "20b7bcc5c52e5131f9e4db2ba315bdfdda18e691b21050c97a676f4a09ca50ec",
+    "led.json": "5daf4840cad5b8a5be90ed85c9b8bd95d0605cea560000619607a97c9f6820d2",
+    "led200.epro2": "20b7bcc5c52e5131f9e4db2ba315bdfdda18e691b21050c97a676f4a09ca50ec",
+    "led200.json": "96c946455f9da6033b365146bd18f0f76b73918945ea4eb1d0411710367d8b3d",
+    "reopened.epro2": "20b7bcc5c52e5131f9e4db2ba315bdfdda18e691b21050c97a676f4a09ca50ec",
+    "reopened.json": "15cfe9c94b3509ac39c62b34425feedb4a2eecc485215001ca2fff7be1639c51"
+  },
+  "webSHA256": {
+    "web/studio.js": "13aa8c149dbdd33e1dbe25e864c4189c8446819fc75afef2952173fa6bf03e10",
+    "web/studio.css": "e833e8b29491e999a2d4fe7d13a7607ab22b3d87539fcf6af5cfd12dbbe8ce19"
+  },
+  "referenceUSD10000": {
+    "adc": [
+      347800,
+      339500,
+      349000,
+      340700,
+      351800,
+      343500
+    ],
+    "led": [
+      336600,
+      328300,
+      337800,
+      329500,
+      340600,
+      332300
+    ],
+    "reopened": [
+      336600,
+      328300,
+      337800,
+      329500,
+      340600,
+      332300
+    ],
+    "led200": [
+      599600,
+      583000,
+      602000,
+      585400,
+      607600,
+      591000
+    ]
+  }
+}

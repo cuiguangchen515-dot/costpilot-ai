@@ -11,3 +11,5 @@
 
 .cp .rt66 .rt66-layers button[aria-pressed=true]:not(:disabled):hover{background:#074f44;color:#fff}
 .cp .rt66 .rt66-layers button:focus-visible{outline:3px solid #08786a;outline-offset:2px}
+/* Reserve a second line for the bottom layer note, without clipping wrapped text. */
+.cp .iv75 .rt66-layers + p{min-height:2lh}

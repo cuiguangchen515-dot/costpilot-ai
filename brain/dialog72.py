@@ -45,8 +45,8 @@ def parse(family, text, base):
     if family=='CP63' and s=='PA2同时接ADC和LED':
         mcu63.parse(s)
     # Separate a leading or trailing quantity without dropping unrecognised constraints.
-    s = re.sub(r'^((?:请)?(?:帮我|给我)?(?:先)?(?:做|生成|要)?[0-9]+套)(?=[双两二四24A状指L])',r'\1,',s)
-    s = re.sub(r'(?<=[板层灯倍])(?:共|做|需要)?([0-9]+套)$',r',\1',s)
+    s = re.sub(r'^((?:请)?(?:帮我|给我)?(?:先)?(?:做|生成|要)?[0-9]+套)(?=[双两二四24A状指L模增三3]|PA2|U1\.3)',r'\1,',s)
+    s = re.sub(r'(?:(?<=[板层灯倍入样益局线])|(?<=[24]L)|(?<=ADC)|(?<=LED)|(?<=PCB))(?:共|做|需要)?([0-9]+套)$',r',\1',s)
     clauses = re.split(r'[,、;]|然后|并且|同时', s)
     target = count = None
     for clause in clauses:

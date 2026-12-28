@@ -11,3 +11,6 @@
 .p69 .rv-scroll{margin-bottom:16px;overflow:auto}
 .p69 details{margin-top:14px}
 .p69 input{max-width:100%}
+.p78{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0}
+.p78 small{flex:1 1 280px;overflow-wrap:anywhere}
+.p69 .p78-pass{background:#e6f5ec;color:#0d5737;border-left:3px solid #18785d;padding:10px 14px;line-height:1.6}

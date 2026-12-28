@@ -183,6 +183,9 @@ def handle_reopen(raw):
         if body.get('op')=='dialog72':
             from dialog72 import respond
             return respond(body)
+        if body.get('op')=='compare78':
+            from compare78 import respond
+            return respond(body)
         if body.get('op')=='parts69':
             from procure69 import respond
             return respond(body)

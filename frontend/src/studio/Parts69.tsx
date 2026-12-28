@@ -12,6 +12,10 @@ type Data={file:string,sha256:string,boards:number,count:number,options:Choice[]
  lowest:string|null,mainlandLowest:string|null,book:{mode:string,currency:string,date:string|null,vendor:string,terms:string,offers:Record<string,Offer>}}
 const money=(n?:number|null)=>n==null?'—':(n/10000).toFixed(4)
 const errors:Record<string,string>={
+ REPORT_FORMAT:'请选择本工作台导出的完整核价报告 JSON。',REPORT_SOURCE:'只支持公开参考价报告。含税报价请用原 CSV 重新核价。',
+ REPORT_COUNT:'报告套数与当前套数不同，请核对套数。',REPORT_PROJECT:'工程文件不匹配，请重开导出这份报告时使用的原件。',
+ REPORT_BOOK:'价格快照不同，请重新加载公开参考价。',REPORT_DIFF:'报告内容与本次复算不一致，请重新导出。',
+ REPORT_CHOICE:'报告中的候选方案不在本次核价范围内。',
  TAX:'必须逐行声明含税 true。',MIXED_TERMS:'供应商、日期、条款或币种不同，无法合并。',DATE:'请使用有效的非未来日期 YYYY-MM-DD。',
  PART_BINDING:'料号或型号与工程及候选库不符。',TIERS:'请核对起订量、倍数和正数单价，阶梯需严格递增并覆盖起订量。',
  EVIDENCE:'缺少有效的凭证 SHA-256 格式。',TERMS:'请填写供应商、条款和 CNY。',CSV_SIZE:'CSV 为空或过大。',
@@ -25,14 +29,31 @@ function reviewCSV(o:Choice,d:Data){
 export function Parts69({api,save,archive,family,sha,boards}:Props){
  const [res,set]=useState<{report:Data,template:string}>()
  const [selected,pick]=useState(0)
+ const [matched,mark]=useState('')
  const [busy,wait]=useState(false)
  const [error,warn]=useState('')
  const d=res?.report,o=d?.options[selected],book=d?.book
  const name=family+'_'+boards+'_'+sha.slice(0,8)
  const output=(suffix:string,text:string)=>save(name+suffix,new Blob([text],{type:suffix.endsWith('.csv')?'text/csv;charset=utf-8':'application/json'}))
+ async function compare(file:File){
+  if(busy)return
+  wait(true);warn('');mark('')
+  try{
+   if(file.size>120000||file.size===0)throw Error('REPORT_FORMAT')
+   const saved=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+   const r=await api({op:'compare78',family,archive,boards,saved},'/api/studio/reopen')
+   if(r.status!=='MATCHED'||r.report.sha256!==sha||r.report.boards!==boards||r.report.book.mode!=='REFERENCE')throw Error('REPORT_DIFF')
+   const index=r.report.options.findIndex((v:Choice)=>v.id===r.selected)
+   if(index<0)throw Error('REPORT_CHOICE')
+   set(r);pick(index);mark(r.selected)
+  }catch(e){
+   const k=e instanceof Error?e.message:''
+   warn((errors[k]||'对照失败，请检查报告和本地服务。')+' 未写入旧报告，当前工程和核价结果未变。')
+  }finally{wait(false)}
+ }
  async function load(file?:File){
   if(busy)return
-  wait(true);set(undefined);pick(0);warn('')
+  wait(true);set(undefined);pick(0);warn('');mark('')
   try{
    if(file&&file.size>160000)throw Error('CSV_SIZE')
    const csv=file?new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()):null
@@ -46,12 +67,19 @@ export function Parts69({api,save,archive,family,sha,boards}:Props){
  <div className="b30-bar"><b>品牌与替代料 · {boards} 套</b>
  <button disabled={busy} className="cp-primary" onClick={()=>load()}>{d?'重新加载公开参考价':'核对品牌与用料'}</button>
  {busy&&<span role="status">正在核对工程与阶梯价…</span>}</div>
+ <div className="p78">
+  <label className="b30-file">对照上次核价报告<input type="file" accept=".json" aria-label="对照上次核价报告" disabled={busy} onChange={e=>{
+   const file=e.target.files?.[0];e.target.value='';if(file)return compare(file)
+  }}/></label>
+  <small>工程 {sha.slice(0,12)} · 选取公开参考价 JSON。通过后用本次复算结果替换当前显示，恢复报告所选方案。</small>
+ </div>
+ {matched&&d&&<p role="status" className="p78-pass">复算一致 · 工程、{boards} 套、价格快照及 {d.options.length} 个方案均匹配。{o?.id===matched?'当前为报告所选方案。':'当前已切换方案。'}仅核对数据一致性，未验证实际报价。</p>}
  {error&&<p role="alert">{error}</p>}
  {res&&d&&o&&book?<><div className="p69-note">
  <b>{book.mode==='REFERENCE'?'公开参考 · USD · 2026-12-28 查阅，缓存日期不同，税费未知':(book.mode==='DEMO'?'模拟测试，禁止采购':'自报含税，凭证未验')+' · CNY · '+book.date+' · '+book.vendor+' · '+book.terms}</b>
  <p>仅计算元件，未含制板、贴装及运费。整板报价未齐，差额不能作为实际节省。品牌按发源地归类，生产地均未核实。</p></div>
  <div className="p69-grid">{d.options.map((v,i)=>
- <button key={v.id} aria-pressed={selected===i} onClick={()=>pick(i)}>
+ <button key={v.id} disabled={busy} aria-pressed={selected===i} onClick={()=>pick(i)}>
  <span>{i===0?'原方案':Object.values(v.changes).map(k=>d.parts[k].label+' '+k).join(' + ')}</span>
  <strong>{v.amount==null?'未齐':money(v.amount)+' '+book.currency}</strong>
  <span>大陆品牌 {v.mainland}/{d.count} 位号 {i!==0&&v.delta!=null?' · 差额 '+(v.delta>0?'+':'')+money(v.delta):''}</span>
