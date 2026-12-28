@@ -1,5 +1,7 @@
 # CostPilot AI · S58–S60 有源信号板
 
+首版历史记录。原生验收阻断与新版使用说明见 [S60_R1.md](S60_R1.md)。
+
 2026-12-28　基线 5243fe9　分支 develop/s58-60　开发自检通过　Muse 原生验收待完成　release=false
 
 ## 使用边界

@@ -30,7 +30,7 @@ def tests(out=None):
     block(rpc('confirm',**dict(req,boards=99),ticket=p['ticket']))
     g=rpc('confirm',**req,ticket=p['ticket'])
     x=g['project']
-    assert x['file']=='CP60_SIGNAL_G2.epro2'
+    assert x['file']=='CP60_SIGNAL_R1_G2.epro2'
     assert x['counts']==dict(parts=25,pins=55,nets=15,tracks=89,vias=19,pours=2,channels=25)
     assert x['proof']['minBoxGapMM']>=.18 and x['proof']['labels']==85
     assert len(x['quote']['missing'])==6 and x['quote']['pricedSubtotal']==146400
@@ -40,11 +40,15 @@ def tests(out=None):
       'U2.5':'V33','Q1.1':'GATE','Q1.2':'GND','Q1.3':'SW'}
     print('S58 MATCH | power, amplifier, MOS, 25 BOM refs, pricing gaps, stale and bad requests',flush=True)
     doc=a.compose('G2')
-    for test in ('broken','via','pad','wire','bad_bom','pin'):
+    for test in ('broken','via','pad','wire','bad_bom','pin','hole','ring','orphan','rule'):
         d=deepcopy(doc)
         pc=a.c.bridge.pcb_of(d)
         sch=a.c.page(d)
         if test=='broken':a.items(pc,'LINE')[0][1]['startX']+=1
+        if test=='hole':a.items(pc,'VIA')[0][1].update(holeDiameter=a.b.mil(.3),viaDiameter=a.b.mil(.65))
+        if test=='ring':a.items(pc,'VIA')[0][1].update(viaDiameter=a.b.mil(.7))
+        if test=='orphan':pc.remove(next(t for t in pc if t[0]=='RULE_SELECTOR'))
+        if test=='rule':next(v for k,v in a.items(pc,'RULE') if 'viaSize' in k)['ruleContext']['minInner']=11
         if test=='via':a.items(pc,'VIA')[0][1]['centerX']+=1
         if test=='pad':a.items(pc,'PAD_NET')[0][1]['padNet']='GND'
         if test=='wire':a.items(sch,'LINE')[0][1]['startX']+=10
@@ -55,7 +59,7 @@ def tests(out=None):
         try:a.audit_links(d,'G2')
         except ValueError:pass
         else:raise AssertionError(test)
-    print('S59 MATCH | both layers, 55 pins, 15 connected nets, 89 tracks, 19 vias, 6 negative cases',flush=True)
+    print('S59 MATCH | both layers, 55 pins, 15 connected nets, 89 tracks, 19 vias, 10 negative cases',flush=True)
     req2=dict(req,before=x['archive'],text='增益改成三倍')
     block(rpc('preview',**dict(req2,text='增益改成两倍')))
     h=rpc('preview',**req2)

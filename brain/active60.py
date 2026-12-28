@@ -85,14 +85,14 @@ def active_symbol(sym,fp,ref):
 
 def compose(variant):
     check(variant in ('G2','G3'),'GAIN')
-    title='CP60_SIGNAL_'+variant
+    title='CP60_SIGNAL_R1_'+variant
     src=m.compose(dict(lanes='VFL',family='F',limit='C286581',header=m.header40.CODE))
     amp=c.docs(AMP)
     doc=deepcopy(src)
     page,pcb=c.page(doc),c.bridge.pcb_of(doc)
     old,board=c.page(src),c.bridge.pcb_of(src)
     page[:]=[(t,i,v) for t,i,v in page if t in ('CANVAS','META') or i=='ie0' or v.get('parentId')=='ie0']
-    pcb[:]=[(t,i,v) for t,i,v in pcb if t not in ('COMPONENT','ATTR','PAD_NET','LINE','NET','VIA','POUR','POLY')]
+    pcb[:]=[(t,i,v) for t,i,v in pcb if t not in ('COMPONENT','ATTR','PAD_NET','LINE','NET','VIA','POUR','POLY','POURED')]
     for (kind,_),rec in doc.items():
         if kind in ('BOARD','PCB','SCH','SCH_PAGE'):items(rec,'META')[0][1]['title']=title
     sheet,sym,dev=b.rc_sheet.frame(doc)
@@ -169,10 +169,16 @@ def compose(variant):
     def outline(offset):
         a,x,y=map(b.mil,[offset,WIDTH-offset,HEIGHT-offset])
         return [a,-a,'L',x,-a,x,-y,a,-y,a,-a]
-    for _,v in items(board,'POUR'):add(pcb,'POUR',dict(v,path=[outline(.5)]))
+    # Never carry over selectors that still reference template pour IDs.
+    fills=[add(pcb,'POUR',dict(v,path=[outline(.5)])) for _,v in items(board,'POUR')]
     add(pcb,'POLY',dict(items(board,'POLY')[0][1],path=outline(0)))
     schematic(page,old,add,variant)
     route(pcb,board,add)
+    pcb[:]=[row for row in pcb if row[0]!='RULE_SELECTOR']
+    for pid in fills:
+        key=json.dumps(['RULE_SELECTOR',['POUR',pid]],separators=(',',':'))
+        pcb.append(('RULE_SELECTOR',key,dict(ruleOrder=2,ruleKeyValue={'COPPER':'copper0'},
+                                             copperValue=None,innerPlaneValue=None)))
     used={c.children(page,i)['Device'] for i,_ in items(page,'COMPONENT')}
     symbols={c.children(page,i)['Symbol'] for i,_ in items(page,'COMPONENT')}
     footprints={a['Footprint'] for _,a in c.attrs(pcb).values()}
@@ -233,7 +239,7 @@ def route(pcb,board,add):
                 startY=b.mil(-y),endX=b.mil(u),endY=b.mil(-v),width=b.mil(.32 if net in ('GND','VIN5','V33') else .24)))
     def via(net,x,y):
         add(pcb,'VIA',dict(items(board,'VIA')[0][1],netName=net,centerX=b.mil(x),centerY=b.mil(-y),
-                           holeDiameter=b.mil(.3),viaDiameter=b.mil(.65)))
+                           holeDiameter=b.mil(.52),viaDiameter=b.mil(.86)))
     line('VIN5',(3.05,6),(10,6),(12.8625,6))
     line('V33',(15.1375,5.05),(18,5.05),(21,5.05),(25.175,5.05))
     line('PLED',(26.825,5.05),(31,5.05))
@@ -361,7 +367,19 @@ def audit_links(doc,variant):
         check(layer in (1,2) and ((a[1]==z[1])!=(a[2]==z[2])) and l['width']*.0254>=.2,'TRACK')
         link(copper[net],a,z)
         rect(layer,net,*a[1:],*z[1:],l['width']*.0254,l['width']*.0254)
+    # CP73 templates store the inner and annular radii in mil. Check both
+    # against actual embedded rules before building the connectivity graph.
+    rule,=[v['ruleContext'] for k,v in items(pcb,'RULE') if json.loads(k)[1:]==['RADIUS','viaSize']]
+    pours=items(pcb,'POUR')
+    selectors=items(pcb,'RULE_SELECTOR')
+    check(len(pours)==len(selectors)==2 and
+          {k for k,v in selectors if v['ruleKeyValue']=={'COPPER':'copper0'}}==
+          {json.dumps(['RULE_SELECTOR',['POUR',pid]],separators=(',',':')) for pid,_ in pours},'POUR_BINDING')
+    check(len(items(pcb,'VIA'))==19,'VIA_COUNT')
     for _,v in items(pcb,'VIA'):
+        hole,outer=v['holeDiameter'],v['viaDiameter']
+        check(2*rule['minInner']<=hole<=2*rule['maxInner'] and
+              2*rule['minRadius']<=outer-hole<=2*rule['maxRadius'],'VIA_RULE')
         _,x,y=point(1,v['centerX'],v['centerY'])
         net=v['netName']
         link(copper[net],(1,x,y),(2,x,y))
@@ -382,7 +400,7 @@ def generate(variant,boards):
     import studio,market32
     check(type(boards) is int and 1<=boards<=10000,'COUNT')
     with TemporaryDirectory() as root:
-        file=Path(root)/('CP60_SIGNAL_'+variant+'.epro2')
+        file=Path(root)/('CP60_SIGNAL_R1_'+variant+'.epro2')
         b.encode(compose(variant),file)
         doc=c.docs(file)
         counts=c.audit(file,contract())
@@ -413,7 +431,7 @@ def recover(raw,count):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check(len(z.infolist())==2 and all(i.file_size<=3000000 and i.compress_type in (0,8) for i in z.infolist()),'FILE')
         title=strict(z.read('project2.json'))['title']
-        check(title in ('CP60_SIGNAL_G2','CP60_SIGNAL_G3'),'FILE')
+        check(title in ('CP60_SIGNAL_R1_G2','CP60_SIGNAL_R1_G3'),'FILE')
         p=generate(title[-2:],count)
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(p['archive']))) as ref:
             check(sorted(z.namelist())==sorted(ref.namelist()) and all(z.read(k)==ref.read(k) for k in ref.namelist()),'DRIFT')

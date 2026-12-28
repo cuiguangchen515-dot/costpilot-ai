@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · 两版工程及本地测试已完成，等待 [Muse 原生验收](docs/S58_S59_S60.md)。release=false。
+**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · 首轮 PCB 两次显示 19 条过孔尺寸错误。[R1 修复记录](docs/S60_R1.md) · 待 [Muse 原生复验](docs/S58_S59_S60.md)。release=false。
 
 **[V1.0 发布范围](docs/V1_RELEASE.md)** · S81 收尾，停止扩项。Windows 本地预览包入口为 Start.cmd。
 

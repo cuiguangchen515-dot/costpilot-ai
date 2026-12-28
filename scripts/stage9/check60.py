@@ -11,7 +11,7 @@ from reentry22 import normalized
 def audit(folder):
     prev=None
     for variant,cmd in [('G2','标准增益两倍'),('G3','增益改成三倍')]:
-        name='CP60_SIGNAL_'+variant+'.epro2'
+        name='CP60_SIGNAL_R1_'+variant+'.epro2'
         required=[folder/name,folder/(name+'.json')]
         missing=[f.name for f in required if not f.is_file()]
         if missing:
@@ -34,15 +34,31 @@ def audit(folder):
     path=native/'after.epro2'
     with zipfile.ZipFile(path) as z:
         assert len(z.namelist())==len(set(z.namelist()))<=20 and sum(i.file_size for i in z.infolist())<24000000
-        assert strict(z.read('project2.json'))['title']=='CP60_SIGNAL_G3'
-        assert [n for n in z.namelist() if n.endswith('.epru')]==['CP60_SIGNAL_G3.epru']
+        assert strict(z.read('project2.json'))['title']=='CP60_SIGNAL_R1_G3'
+        assert [n for n in z.namelist() if n.endswith('.epru')]==['CP60_SIGNAL_R1_G3.epru']
     d=a.c.docs(path)
-    assert normalized(d)==normalized(a.compose('G3')),'native drift'
+    ref=a.compose('G3')
+    # Viewing top vs bottom is UI state only. No relaxation of geometry or rule comparison.
+    def active(doc):
+        layer,=a.items(a.c.bridge.pcb_of(doc),'ACTIVE_LAYER')
+        assert layer[1]['layerId'] in (1,2)
+        return layer[1]
+    active(d)['layerId']=active(ref)['layerId']
+    actual,expected=normalized(d),normalized(ref)
+    if actual!=expected:
+        for key in actual.keys() | expected.keys():
+            if key not in actual or key not in expected:print('DOCUMENT MISSING OR EXTRA',key[0])
+            elif actual[key]!=expected[key]:
+                for label,rows in [('missing',expected[key]-actual[key]),('extra',actual[key]-expected[key])]:
+                    print(key[0],label,[(kind,uid) for kind,uid,_ in rows][:12])
+        raise ValueError('native drift')
     a.audit_links(d,'G3')
     pcb=a.c.bridge.pcb_of(d)
     areas=dict(a.items(pcb,'POUR'))
     fills=a.items(pcb,'POURED')
-    assert len(fills)==2 and {areas[json.loads(k)[1]]['layerId'] for k,v in fills
+    print('POUR / POURED',len(areas),len(fills))
+    assert len(fills)==2 and {json.loads(k)[1] for k,v in fills}==set(areas),'missing or orphan pour caches'
+    assert {areas[json.loads(k)[1]]['layerId'] for k,v in fills
         if v['pourFill'] and areas[json.loads(k)[1]]['netName']=='GND'}=={1,2}
     expected=a.c.attrs(pcb)
     projects=set()

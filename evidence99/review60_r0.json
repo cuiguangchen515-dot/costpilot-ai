@@ -1,0 +1,31 @@
+{
+  "returnSHA256": "a76918114c557830075d0b3a1a55e4127cc40d43c8f8ed058b904b16cf8a1758",
+  "status": "BLOCKED",
+  "release": false,
+  "r1Native": "NOT_RUN",
+  "G2": {
+    "archiveSHA256": "efdb7eab280b9d8f14c7b29543f12feb53de7efdbeb1ec8199e4ac488cd1ef0e",
+    "innerDiameterMinMM": 0.50038,
+    "originalViaFailures": 19,
+    "r1OfflineViaFailures": 0
+  },
+  "G3": {
+    "archiveSHA256": "37eac35a1d757f9e5a218e9e3faac624370697c614ecf3ef047cf763634fc46c",
+    "innerDiameterMinMM": 0.50038,
+    "originalViaFailures": 19,
+    "r1OfflineViaFailures": 0
+  },
+  "enetPinsPerSide": 55,
+  "nets": 15,
+  "parts": 25,
+  "unboundCaches": 2,
+  "nativePDFs": {
+    "schematic": "cc8020e311c3491bb9a6f331dcf71cdda0b9326c6b896e689109e1bd3f4cfb17",
+    "schematic_drc": "0113665500054d2b19c37038c36d7c16164680f98d9602fb83364a8d7e8ec216",
+    "pcb": "d7954e5d34544ca59b1bbd90172b3191bd0815232124c8d07f26d2d29cba17c8",
+    "drc1": "34eb486d6655c472ad3057d34a2f0ede8c07643f67ad888a0d3ccfecb64a9c42",
+    "closed": "fd82309cf1c9a9c33da273f5ef9d8e83811ba8657fb5035bbd84e2ae23268096",
+    "reopened": "b757ff4a1197d4497840a8c09c9946a0ca4b2f8d45e4446c70d212acc0f81eaa",
+    "drc_after": "b38cfce95ea9f7c681ac55b8492d9bff20391e3034a3b5ed59f767760dfe5c4e"
+  }
+}
