@@ -1,0 +1,95 @@
+{
+  "status": "PASS_OFFLINE_BROWSER",
+  "release": false,
+  "liveDeepSeek": "PENDING",
+  "liveCalls": 0,
+  "newNativeDRC": "NOT_RUN",
+  "verifiedSavings": null,
+  "returnSHA256": "447b12a935d297af0a6754fbb8105421edd906ec7c1fd1d41a0f7a82849090b4",
+  "files": 35,
+  "browser": "151.0.7922.34",
+  "shots": [
+    "00_home",
+    "01_clarify",
+    "02_two_preview",
+    "03_two_confirmed",
+    "04_four200_preview",
+    "05_four200_confirmed",
+    "06_quantity_preview",
+    "07_brand",
+    "08_undo2",
+    "09_redo2",
+    "10_six_blocked",
+    "11_swap_preview",
+    "12_cancelled",
+    "13_mcu_adc_preview",
+    "14_mcu_adc_confirmed",
+    "15_mcu_conflict_u13",
+    "16_mcu_conflict_u17",
+    "17_mcu_led_preview",
+    "18_mcu_led_confirmed",
+    "20_mcu_undo_adc",
+    "21_amp_g2_preview",
+    "22_amp_g2_confirmed",
+    "23_amp_g3_preview",
+    "24_amp_g3_confirmed",
+    "25_amp_undo"
+  ],
+  "history": {
+    "undo1": "四层板 · 200 套",
+    "undo2": "双层板 · 100 套",
+    "redo1": "四层板 · 200 套",
+    "redo2": "四层板 · 100 套"
+  },
+  "exports": {
+    "two": {
+      "variant": "2L",
+      "boards": 100,
+      "referenceUSD10000": 336600,
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 45,
+        "vias": 8,
+        "pours": 2,
+        "channels": 11
+      },
+      "sha256": "36e4fd2830ecc0e14ed64bb53864581d166870d13b217d501bf3ac96a658984e"
+    },
+    "four": {
+      "variant": "4L",
+      "boards": 200,
+      "referenceUSD10000": 599600,
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 45,
+        "vias": 8,
+        "pours": 4,
+        "channels": 11
+      },
+      "sha256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    },
+    "quantity": {
+      "variant": "4L",
+      "boards": 100,
+      "referenceUSD10000": 336600,
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 45,
+        "vias": 8,
+        "pours": 4,
+        "channels": 11
+      },
+      "sha256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    }
+  },
+  "observations": [
+    "BROKEN_PIPE_ON_RESPONSE_REQUEST_UNKNOWN",
+    "HOVER_NOT_INDEPENDENTLY_VERIFIED"
+  ]
+}
