@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S64–S66 布局与四层工程](docs/S66_REVIEW.md)** · 原生结构与双轮 DRC 通过，待补 [四张原生单层图](docs/S66_MUSE_LAYERS.md)。release=false。
+**[S64–S66 布局与四层工程](docs/S66_CLOSEOUT.md)** · CP66 四层样例原生结构、双轮 DRC 和四张单层图均通过。release=false。
 
 **[S61–S63 MCU 最小系统](docs/S63_CLOSEOUT.md)** · LED 原生复核及工作台五项高亮补验通过。release=false。
 
