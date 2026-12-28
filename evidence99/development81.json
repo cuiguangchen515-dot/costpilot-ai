@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0-rc.1",
+  "date": "2026-12-29",
+  "status": "RC1_PENDING_MUSE",
+  "release": false,
+  "baselineS78": "2d5cee5aa9f8938cd5b222e0558ffed2631ec20a",
+  "artifacts": {
+    "CostPilot_AI_v1.0_RC1_Windows.zip": {
+      "size": 587391,
+      "sha256": "bf1f2cfee6bcd9453837b2a554850ede7263e8a0c0556ee12952d6d68873a31f"
+    },
+    "CostPilot_S81_Muse.zip": {
+      "size": 599872,
+      "sha256": "071eba4a333a595d589a1d37b754e37bd5b2a6aefb0ceb1e6c686463eb9578e1"
+    }
+  },
+  "launcher": {
+    "command": "Start.cmd --check",
+    "platform": "win32",
+    "python": "3.12.8",
+    "path": "fresh extraction, spaces and Chinese characters",
+    "verifiedFiles": 93,
+    "offlineCheck": "MATCH",
+    "invalidCopiesRejected": 7
+  },
+  "ui": {
+    "studioEntryTypes": "MATCH",
+    "reactGuide": "MATCH",
+    "browser": "PENDING_MUSE"
+  },
+  "handlers": "MATCH_IN_MEMORY",
+  "historyReplay": {
+    "exports": "S78 MATCH",
+    "native": "S63 LED structure and ENET MATCH",
+    "newDRC": false
+  },
+  "pending": [
+    "independent Windows launch and restart",
+    "RC1 browser workflow and fresh exports",
+    "native project, schematic, two DRC rounds, airwires, tab close and reopen, ENET"
+  ],
+  "liveDeepSeek": "DISABLED",
+  "verifiedSavings": null,
+  "boardQuote": "INCOMPLETE",
+  "physicalTests": "NOT_RUN"
+}

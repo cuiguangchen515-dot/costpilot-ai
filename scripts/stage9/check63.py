@@ -26,7 +26,12 @@ def audit(folder):
         assert a.digest(expect)==a.digest(saved),'Record does not match '+name
         prev=project['archive']
     print('MATCH S63 exports | 2 archives and receipts, ADC to LED, release=false')
-    native=folder/'native'
+    return audit_native(folder/'native')
+
+
+def audit_native(native):
+    if not __debug__:
+        raise ValueError('Disable -O')
     missing=[x for x in ('after.epro2','schematic.enet','pcb.enet') if not (native/x).is_file()]
     if missing:
         print('PENDING native files:',missing)

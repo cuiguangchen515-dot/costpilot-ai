@@ -1,0 +1,11 @@
+.cp .guide81{width:min(570px,94vw);max-width:94vw;max-height:88dvh;margin:auto;padding:22px 26px;overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 60px #092c2730}
+.guide81 .cp-rail{display:flex;justify-content:space-between;color:var(--green);margin-bottom:12px}
+.guide81 h2{font-size:22px;line-height:1.4}
+.guide81 ol{list-style:none;padding:0;margin:18px 0;counter-reset:step}
+.guide81 li{position:relative;padding-left:38px;line-height:1.65;margin:14px 0;counter-increment:step}
+.guide81 li::before{position:absolute;top:0;left:0;content:counter(step);font-weight:700;text-align:center;line-height:26px;width:26px;border-radius:50%;background:#ddf2e9;color:#09624d}
+.guide81 b{display:block}
+.cp .guide81 code{display:inline;padding:2px 4px;color:#055d4c;border-radius:4px;background:#eaf3ef;font-family:inherit;font-size:14px;overflow-wrap:anywhere}
+.guide81 aside{padding:12px 14px;border-radius:8px;background:#fff5e4;color:#74420d;font-size:13px;line-height:1.6}
+.guide81-end{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:520px){.cp .guide81{padding:16px}.guide81 h2{font-size:19px}.guide81-end button{width:100%}.cp .cp-head{flex-wrap:wrap}}
