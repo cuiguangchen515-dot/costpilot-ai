@@ -1,0 +1,30 @@
+{
+  "status": "S76_S78_OFFLINE_MUSE_PASS",
+  "release": false,
+  "original": "f67c42f52d25e2df31fef4ff6cf23224ae586bddabae89b55c5b379a656b9979",
+  "r1": "7d44aa083d3ab82e4fa6731af1f347159c9956ed33766965996ce2430c36eb0b",
+  "shots": {
+    "A": "67dffa290c3077a07321d1edb7aa99b0aed15e2b2c064e4c943fba4a1a23a08d",
+    "B": "cb93e4130eb161f1ce32ab69e5e62a5a270176c5017bac5ea335084101c53399",
+    "C": "92d22a3c0fe176af32aedc37c32a294b1f9a223bff514a9fa171c986e3bfedae"
+  },
+  "internalScrollOffsets": {
+    "A": [
+      777,
+      563
+    ],
+    "B": [
+      1013,
+      731
+    ]
+  },
+  "retaken": [
+    "A",
+    "B"
+  ],
+  "visualReview": "docs/S78_CLOSEOUT.md",
+  "newNativeDRC": "NOT_RUN",
+  "liveDeepSeek": "NOT_RUN",
+  "verifiedSavings": null,
+  "boardQuote": "INCOMPLETE"
+}
