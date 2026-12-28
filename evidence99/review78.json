@@ -1,0 +1,49 @@
+{
+  "stage": "S76-S78",
+  "status": "EXPORTS_MATCH_VISUAL_R1_PENDING",
+  "release": false,
+  "build": "1d750cfe9c30fec017fab3cb5d24bcce5b89c9ec",
+  "returnSHA256": "f67c42f52d25e2df31fef4ff6cf23224ae586bddabae89b55c5b379a656b9979",
+  "exports": {
+    "adc.epro2": "bf5667eaee19bfd6d7e262d97a9df0ffcf3677d5762f9092d1563d77dfd125e2",
+    "adc.json": "c31398618aa70c9acbb6ffd798d2f285e5bd493a0bb2c2f77a3bbf5bce98620c",
+    "led-design.json": "82fd299ab8eeabb6be85ee611f9ddc2717f1411d2b2bf2a30c1a1787eec100a1",
+    "led.csv": "52a969455d4b480390ec4c27627de9afad6511f5a0f686d1d3b5bf70c7eea537",
+    "led.epro2": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+    "led.json": "8da4297995ad859b2da1909d5fe307ce1e9db848dbce2c482832cc6754e718f5",
+    "led200.epro2": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+    "led200.json": "ad37fee3586945e68a73175371c5099e8e04b5b4559a8a54338c452fea457e0a",
+    "reopened.epro2": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+    "reopened.json": "8da4297995ad859b2da1909d5fe307ce1e9db848dbce2c482832cc6754e718f5"
+  },
+  "files": 40,
+  "localReplay": "CHECK_LOG_MATCH",
+  "museTest": "MATCH",
+  "museLegacy": "MATCH",
+  "reportedPasses": 26,
+  "layoutFirstAttempt": "CONTROLS_NOT_READY",
+  "layoutRerun": "MATCH",
+  "reportedCanvas": [
+    167,
+    721,
+    1106,
+    779
+  ],
+  "screenshots": 25,
+  "distinctScreenshots": 24,
+  "missingVisual": [
+    "U1.3_PA2_8x",
+    "U1.3_pad_8x",
+    "REPORT_COUNT_200"
+  ],
+  "duplicate": [
+    18,
+    19
+  ],
+  "referenceDeltaUSD10000": -8300,
+  "verifiedSavings": null,
+  "boardQuote": "INCOMPLETE",
+  "liveDeepSeek": "NOT_RUN",
+  "historicalS63Inputs": "BYTE_MATCH",
+  "newNativeDRC": "NOT_RUN"
+}
