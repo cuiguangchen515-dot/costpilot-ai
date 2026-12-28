@@ -33,10 +33,13 @@ export function Active60({api,save,mcu=false,route=false}:Props){
  const [plan,show]=useState<{info:Plan,ticket:string}>()
  const [busy,wait]=useState(false)
  const [error,warn]=useState('')
+ // Opening identical bytes at the same quantity still starts a new quote session.
+ const [quoteSession,newQuoteSession]=useState(0)
  const p=stack[idx]
  const call=(q:object)=>api({op:route?'layout66':mcu?'mcu63':'active60',...q},'/api/studio/reopen')
  const reset=()=>{show(undefined);warn('')}
  function go(i:number,h=stack){
+  newQuoteSession(quoteSession+1)
   reset();setIdx(i);write(route?(h[i].variant==='2L'?'改为四层板':'改回双层板'):mcu?mcuCommands[h[i].variant==='ADC'?1:0]:h[i].variant==='G2'?'增益改成三倍':'增益改成两倍');count(String(h[i].quote.boards))
  }
  function push(v:Item){
@@ -94,7 +97,7 @@ export function Active60({api,save,mcu=false,route=false}:Props){
  <p className="a60-warn">内部连通性已检查 · 嘉立创原生 DRC 待验。请在原生工程中{route?'重铺全部覆铜区':'重铺双面 GND'}，核查网表和飞线。</p>
  {mcu&&p.pins&&<Pins63 pins={p.pins}/>}{p.routes&&<RouteInfo routes={p.routes}/>}<Sheet d={p.diagram}/>{p.routes?<RouteBoard key={p.sha256} routes={p.routes} geometry={p.geometry}/>:<Board key={p.sha256} geometry={p.geometry} width={mcu?42:58} height={mcu?29:45}/>}
  </section>
- {valid&&(route||mcu)&&<Parts69 key={p.sha256+'_'+qty} sha={p.sha256} family={code} archive={p.archive} boards={Number(qty)} api={api} save={save}/>}
+ {valid&&(route||mcu)&&<Parts69 key={p.sha256+'_'+qty+'_'+quoteSession} sha={p.sha256} family={code} archive={p.archive} boards={Number(qty)} api={api} save={save}/>}
  <section className="b30-panel"><details open={!(route||mcu)}><summary>{route||mcu?'查看历史核价与原始 BOM':'物料与核价'}</summary><div className="b30-bar"><b>{route||mcu?'设计记录 · 历史局部快照':'物料与核价'}</b>
  <button disabled={!valid} onClick={()=>run(async()=>{
  const res=await call({action:'open',archive:p.archive,boards:Number(qty)})

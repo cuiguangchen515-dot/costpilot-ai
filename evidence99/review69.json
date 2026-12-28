@@ -1,0 +1,22 @@
+{
+  "inputSHA256": "01e2db11339aaf4237934919de7218f7a57f9e43cf029e17d9652f193e831219",
+  "projectSHA256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4",
+  "identicalExports": true,
+  "screenshotCount": 16,
+  "templateMatch": true,
+  "reference100USD10000": [
+    336600,
+    329500
+  ],
+  "reference200USD10000": [
+    599600,
+    585400
+  ],
+  "demo100CNY10000": 385200,
+  "firstReopen": "TIMEOUT",
+  "retry": "RECALCULATED",
+  "r1Browser": "PENDING_MUSE",
+  "boardQuote": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false
+}

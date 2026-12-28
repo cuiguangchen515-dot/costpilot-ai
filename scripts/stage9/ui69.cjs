@@ -38,6 +38,11 @@ let saved
 const save=(name,blob)=>{saved={name,blob}}
 async function api(q,url){
  assert.equal(url,'/api/studio/reopen')
+ if(q.op==='layout66'){
+  assert.equal(q.action,'open')
+  if(q.archive!==p.archive)throw Error('ROUTE_BLOCKED')
+  return {status:'IMPORTED',project:p}
+ }
  assert.equal(q.op,'parts69')
  assert.equal(q.family,'CP66')
  assert.equal(q.boards,100)
@@ -79,8 +84,27 @@ async function test(){
  await upload('invalid');shows('必须逐行声明含税')
  assert(!find(root(),'导出核价报告'))
  await click('核对品牌与用料');shows('公开参考')
+ // Same SHA and quantity must still reset the quote on successful reopen.
+ const open=blob=>find(outer(),'重开 CP66').props.onChange({target:{files:[blob]}})
+ const board=new Blob([Buffer.from(p.archive,'base64')])
+ let key=panel.key
+ await open(new Blob(['invalid']))
+ assert.equal(find(outer(),Parts69).key,key,'failed import should preserve active quote')
+ for(let i=0;i<14;i++){
+  await open(board)
+  const next=find(outer(),Parts69).key
+  assert.notEqual(next,key,'stale quote on same-file reopen '+i)
+  key=next
+ }
+ for(const label of ['撤销','重做']){
+  find(outer(),label).props.onClick()
+  const next=find(outer(),Parts69).key
+  assert.notEqual(next,key,'history should reset quote')
+  key=next
+ }
+ console.log('MATCH same-file reopen x14, undo, redo, failed import')
  find(outer(),'布局套数').props.onChange({target:{value:'200'}})
- assert.notEqual(find(outer(),Parts69).key,panel.key)
+ assert.notEqual(find(outer(),Parts69).key,key)
  find(outer(),'布局套数').props.onChange({target:{value:'0'}})
  assert(!find(outer(),Parts69))
  console.log('MATCH React S69 | compare, source switch, report, BOM, template, invalidation')
