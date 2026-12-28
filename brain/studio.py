@@ -180,6 +180,9 @@ def handle_reopen(raw):
     try:
         body=strict(raw.decode('utf-8'))
         if not isinstance(body,dict):return fail('BAD_REQUEST')
+        if body.get('op')=='dialog72':
+            from dialog72 import respond
+            return respond(body)
         if body.get('op')=='parts69':
             from procure69 import respond
             return respond(body)
