@@ -46,7 +46,8 @@ export function Inspect75({project:p,previous}:{project:Project,previous?:Projec
  const [pcb,switchTo]=useState(false)
  const {net,refId,pin}=selection
  const pick:Probe['pick']=(net,refId='',pin='')=>set({net,refId,pin})
- const probe={net,refId,pin,pick,zoom}
+ const [locate,recenter]=useState(0)
+ const probe={net,refId,pin,pick,zoom,locate}
  const nets=Array.from(new Set(pads.map(row=>row[1]))).sort(order)
  const parts=[...p.rows].sort((a,b)=>order(a.ref,b.ref))
  const part=parts.find(r=>r.ref===refId)
@@ -74,6 +75,7 @@ export function Inspect75({project:p,previous}:{project:Project,previous?:Projec
    <label>位号<select aria-label="定位位号" value={refId} onChange={e=>pick('',e.target.value)}>
     <option value="">全部位号</option>{partList}</select></label>
    <button type="button" onClick={()=>{pick('');scale(1)}}>复位</button>
+   {zoom>1&&<button type="button" className="cp-outline" onClick={()=>recenter(v=>v+1)}>重新定位</button>}
    <div className="iv75-tabs iv75-zoom">{[1,2,4,8].map(z=><button type="button" key={z}
     aria-pressed={zoom===z} onClick={()=>scale(z)}>{z===1?'适配':z+'×'}</button>)}</div>
   </div>

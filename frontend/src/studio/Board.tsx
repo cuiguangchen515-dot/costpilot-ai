@@ -13,11 +13,12 @@ export function Board({geometry:g,width:w,height:h,staticView=false,layerName,pr
   const focus=probe?probe.net:local
   const target=g?.pads?.filter(([id,n])=>probe?.pin?id===probe.pin:focus?n===focus:probe?.refId&&id.startsWith(probe.refId+'.'))??[]
   const trace=focus&&g?.lines.find(l=>l[5]===focus)
+  const via=focus&&g?.vias.find(v=>v[3]===focus)
   const anchor=target.length?[2,3].map((i,j)=>(1+target.reduce((s,t)=>s+Number(t[i]),0)/target.length)/((j?h:w)+2)):
-   trace?[(1+trace[0])/(w+2),(1+trace[1])/(h+2)]:undefined
+   trace?[(1+trace[0])/(w+2),(1+trace[1])/(h+2)]:via?[(1+via[0])/(w+2),(1+via[1])/(h+2)]:undefined
   const wrap=(svg:JSX.Element)=>probe?<Canvas75 probe={probe} board anchor={anchor}>{svg}</Canvas75>:svg
   const nets=g ? Array.from(new Set([...g.lines.map(l=>l[5]),...g.vias.map(v=>v[3])])).sort() : []
-  const spread=g && g.refs.length<=5 && g.refs.every(([,x,y])=>x>0&&x<w&&y>h*.30&&y<h*.74)
+  const spread=g && !probe && g.refs.length>0 && g.refs.length<=5 && g.refs.every(([,x,y])=>x>0&&x<w&&y>h*.30&&y<h*.74)
   const sorted=spread?[...g.refs].sort((a,b)=>a[1]-b[1]):[]
   return <section className="cp-board">
     {!probe&&<div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>

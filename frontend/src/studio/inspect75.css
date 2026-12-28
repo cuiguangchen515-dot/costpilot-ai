@@ -17,7 +17,7 @@
 .iv75-diff span,.cp .iv75-pins button{font-size:13px;font-weight:550;background:#fff;border:1px solid #bfd8d0;padding:5px 10px;border-radius:6px}
 .iv75-diff span{border-color:#cfdfeb}
 .iv75-readout>div+div,.iv75-diff>div{margin-top:8px}
-.iv75-canvas{overflow:auto;max-width:100%;border-radius:10px;background:#fffdf7;border:1px solid #d7dccc}
+.iv75-canvas{overflow:auto;overflow-anchor:none;scroll-behavior:auto;max-width:100%;border-radius:10px;background:#fffdf7;border:1px solid #d7dccc}
 .iv75-canvas:not(.z1){max-height:68vh}
 .iv75-canvas.z2>div{width:200%}
 .iv75-canvas.z4>div{width:400%}

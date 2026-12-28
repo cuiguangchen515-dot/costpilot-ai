@@ -1,0 +1,28 @@
+{
+  "status": "CORE_MATCH_R1_VISUAL_PENDING",
+  "release": false,
+  "returnSHA256": "9a3303dc94211950ffe2019afdcc08bdf6b163ec2a09b2fc57104edb8f1db846",
+  "originalCommit": "41785cf7b17b8926d5b516ad350bccaff1f91032",
+  "files": 36,
+  "screenshots": 26,
+  "browserLogPasses": 51,
+  "projects": {
+    "two": "36e4fd2830ecc0e14ed64bb53864581d166870d13b217d501bf3ac96a658984e",
+    "inspected": "36e4fd2830ecc0e14ed64bb53864581d166870d13b217d501bf3ac96a658984e",
+    "four": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4",
+    "led": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+    "gain3": "ac042841a8aa0fd3dcded95e2914f8852329cebe150809b2b6ae6ebe263d4381"
+  },
+  "brokenPipe": 1,
+  "http404": 1,
+  "manuallyScrolled": [
+    3,
+    13
+  ],
+  "reviewFrames": [
+    4,
+    10,
+    11
+  ],
+  "newNativeDRC": "NOT_RUN"
+}

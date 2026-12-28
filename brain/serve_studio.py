@@ -1,5 +1,5 @@
 """Only serve the workbench and its JSON endpoint on loopback."""
-import argparse, json
+import argparse, json, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from studio import enabled, handle, local, handle_reopen
@@ -10,16 +10,24 @@ ASSETS={'/':('index.html','text/html; charset=utf-8'),'/studio.js':('studio.js',
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def send(self,code,content=b'',mime='text/plain'):
-        self.send_response(code)
-        self.send_header('Content-Type',mime)
-        self.send_header('Content-Length',str(len(content)))
-        self.send_header('Cache-Control','no-store')
-        self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Referrer-Policy','no-referrer')
-        self.send_header('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
-        self.end_headers()
-        self.wfile.write(content)
+        try:
+            self.send_response(code)
+            self.send_header('Content-Type',mime)
+            self.send_header('Content-Length',str(len(content)))
+            self.send_header('Cache-Control','no-store')
+            self.send_header('X-Content-Type-Options','nosniff')
+            self.send_header('Referrer-Policy','no-referrer')
+            self.send_header('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+            self.end_headers()
+            if content:
+                self.wfile.write(content)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # A disconnect can follow a successful confirm. Never repeat the operation.
+            self.close_connection=True
+            endpoint=self.path if self.path in ('/api/studio','/api/studio/reopen') else 'asset'
+            print('RESPONSE_DISCONNECTED',self.command,endpoint,code,file=sys.stderr,flush=True)
     def do_GET(self):
+        if self.path=='/favicon.ico':return self.send(204)
         if self.path not in ASSETS:return self.send(404)
         path,mime=ASSETS[self.path]
         self.send(200,(WEB/path).read_bytes(),mime)
