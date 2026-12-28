@@ -1,8 +1,10 @@
 """Assemble a verification kit around the unmodified Windows candidate."""
 from pathlib import Path
 import sys
-from build import HERE, ROOT, NAME, write, sha, sums
 import zipfile
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from build import HERE, ROOT, NAME, write, sha, sums
 
 
 def kit(out):
