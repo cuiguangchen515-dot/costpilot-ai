@@ -1,0 +1,54 @@
+{
+  "status": "S73_S75_MUSE_R1_MATCH",
+  "release": false,
+  "firstReturn": "9a3303dc94211950ffe2019afdcc08bdf6b163ec2a09b2fc57104edb8f1db846",
+  "r1Return": "5f55ac8810f86b33f0dcc71604b3889855c248b0db332c181f5fff6b936c959f",
+  "testedCommit": "aa732c647efa03a6ac33c496070a41e40aafe96d",
+  "browser": "browser Chromium 151.0.7922.34",
+  "screenshotSHA256": {
+    "A": "36f387a532341fde05a87caea07e4c5ceff9a704c4cb25815cd2a972e1464b3c",
+    "B": "c5fc9d33d121eee693a834ce43971ac9aea28b3a08b990b064e2f55a5f550245",
+    "C": "305a21543e6f210d1301fabe51832a565ec17662a59746a2066ce580573775db",
+    "D": "205ae63202cce6d3a94fe1df7b08fbacf2301dc0c7654a40f4a096e520c5617c",
+    "D2": "e73958c807ab251a6a8a0706e038b40788a16fab65a5631b3ba110daa4e49784",
+    "D3": "205ae63202cce6d3a94fe1df7b08fbacf2301dc0c7654a40f4a096e520c5617c",
+    "E": "a23ace508da6b8f7229baeaf869720a28ea3ff23a36106809b4da801d10c740a",
+    "F": "a4711c46780031cd409f34c14adc953b2c6a9fe7bbbac0f7ebc9ff21796201ac",
+    "G": "4f2a0312ab350b1decf864c7c945112a8f7b3395442e0fcf51f2166c0ff78f34"
+  },
+  "relocationIdentical": true,
+  "focus": [
+    "U1.3",
+    "PA2",
+    "LED_IO"
+  ],
+  "padMM": [
+    18.3,
+    15.635
+  ],
+  "estimatedCanvasOffsetPx": [
+    -0.252,
+    -0.045
+  ],
+  "canvasPx": [
+    1106,
+    779
+  ],
+  "viewBox": [
+    -1,
+    -1,
+    44,
+    31
+  ],
+  "v33AllInner2Bottom": [
+    11,
+    4,
+    0
+  ],
+  "v33Vias": 3,
+  "v33Pads": 6,
+  "v33LengthMM": 54.45,
+  "visualReview": "docs/S75_CLOSEOUT.md",
+  "newNativeDRC": "NOT_RUN",
+  "liveDeepSeek": "NOT_RUN"
+}
