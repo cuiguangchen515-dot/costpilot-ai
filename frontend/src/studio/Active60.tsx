@@ -1,3 +1,4 @@
+import {Parts69} from './Parts69'
 import {useState} from 'react'
 import {Board,type Geometry} from './Board'
 import {Sheet,type Drawing} from './Sheet18'
@@ -82,6 +83,7 @@ export function Active60({api,save,mcu=false,route=false}:Props){
  {mcu&&plan.info.pins&&<Pins63 pins={plan.info.pins}/>}
  {route&&plan.info.routes?<RouteInfo routes={plan.info.routes}/>:<p>{mcu&&plan.info.changed.length?
  '移除 '+plan.info.removed?.join('、')+'，新增 '+plan.info.added?.join('、')+'。仅 U1.3 切换用途，同步更新原理图与 PCB。功能改变，暂停降本比较。':plan.info.changed.length?'仅更改 R3，网络与布线保持不变。功能改变，暂停降本比较。':'生成独立的嘉立创原理图和 PCB。'}</p>}
+ {(route||mcu)&&<small>设计预览沿用历史局部价格。确认后请到「品牌与替代料」查看完整元件估算。</small>}
  <Price q={plan.info.quote}/><button className="cp-primary" onClick={()=>design(true)}>{'确认生成'+kind}</button></div>}
  </section>
  {p&&<><section className="b30-panel">
@@ -92,7 +94,8 @@ export function Active60({api,save,mcu=false,route=false}:Props){
  <p className="a60-warn">内部连通性已检查 · 嘉立创原生 DRC 待验。请在原生工程中{route?'重铺全部覆铜区':'重铺双面 GND'}，核查网表和飞线。</p>
  {mcu&&p.pins&&<Pins63 pins={p.pins}/>}{p.routes&&<RouteInfo routes={p.routes}/>}<Sheet d={p.diagram}/>{p.routes?<RouteBoard key={p.sha256} routes={p.routes} geometry={p.geometry}/>:<Board key={p.sha256} geometry={p.geometry} width={mcu?42:58} height={mcu?29:45}/>}
  </section>
- <section className="b30-panel"><div className="b30-bar"><b>物料与核价</b>
+ {valid&&(route||mcu)&&<Parts69 key={p.sha256+'_'+qty} sha={p.sha256} family={code} archive={p.archive} boards={Number(qty)} api={api} save={save}/>}
+ <section className="b30-panel"><details open={!(route||mcu)}><summary>{route||mcu?'查看历史核价与原始 BOM':'物料与核价'}</summary><div className="b30-bar"><b>{route||mcu?'设计记录 · 历史局部快照':'物料与核价'}</b>
  <button disabled={!valid} onClick={()=>run(async()=>{
  const res=await call({action:'open',archive:p.archive,boards:Number(qty)})
  if(res.project.sha256!==p.sha256)throw Error('STALE')
@@ -102,7 +105,7 @@ export function Active60({api,save,mcu=false,route=false}:Props){
  <details><summary>查看 {p.rows.length} 个位号的物料表</summary>
  <div className="rv-scroll"><table><thead><tr><th>位号</th><th>标称</th><th>型号</th><th>料号</th><th>报价状态</th></tr></thead>
  <tbody>{p.rows.map(v=><tr key={v.ref}><th>{v.ref}</th><td>{v.value}</td><td>{v.model}</td><td>{v.supplier}</td><td>{p.quote.missing[v.supplier]?'未计价':'已计价'}</td></tr>)}</tbody></table></div></details>
- <small>设计记录保留生成时的套数。重新核价只更新本页。刷新前请导出工程。</small>
+ <small>设计记录保留生成时的套数。重新核价只更新本页。刷新前请导出工程。</small></details>
  </section></>}
  </fieldset></div>
 }
