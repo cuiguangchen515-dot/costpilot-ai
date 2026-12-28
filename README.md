@@ -1,6 +1,6 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-**[S61–S63 MCU 最小系统](docs/S63_DEVELOPMENT.md)** · ADC 与状态灯两版已通过本地测试，[Muse 原生验收待回传](docs/S61_S62_S63.md)。release=false。
+**[S61–S63 MCU 最小系统](docs/S63_REVIEW.md)** · LED 原生复核通过，待补五张工作台网络高亮画面。release=false。
 
 **[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · [R1 样例验收通过](docs/S60_CLOSEOUT.md) · 双标签关闭重开后再次检查 126 项、0 问题、0 飞线。整板报价仍不完整。release=false。
 
