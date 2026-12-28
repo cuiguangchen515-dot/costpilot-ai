@@ -85,9 +85,18 @@ def active_symbol(sym,fp,ref):
 
 def compose(variant):
     check(variant in ('G2','G3'),'GAIN')
-    title='CP60_SIGNAL_R1_'+variant
+    def adapt(sym,fp,ref):
+        active_symbol(sym,fp,ref)
+        return b.digest('CP60_sot'+str(len(ACTIVE[ref]))),'CostPilot:S60_SOT'+str(len(ACTIVE[ref]))
+    return assemble(variant,'CP60_SIGNAL_R1_'+variant,'Signal / 5V / '+variant,'S60',PARTS,contract(),
+                    ACTIVE,AMP,adapt,bom,{'U1':180,'R8':180,'C4':90},WIDTH,HEIGHT,schematic,route)
+
+
+def assemble(variant,title,caption,revision,parts,nets_by_pin,active,template,adapt,lookup,angles,
+             width,height,draw,tracks,*,symbol_offset=43,silk_offsets=None):
+    """Build linked native records for fixed boards. Pin mapping is checked on readback."""
     src=m.compose(dict(lanes='VFL',family='F',limit='C286581',header=m.header40.CODE))
-    amp=c.docs(AMP)
+    amp=c.docs(template)
     doc=deepcopy(src)
     page,pcb=c.page(doc),c.bridge.pcb_of(doc)
     old,board=c.page(src),c.bridge.pcb_of(src)
@@ -96,7 +105,7 @@ def compose(variant):
     for (kind,_),rec in doc.items():
         if kind in ('BOARD','PCB','SCH','SCH_PAGE'):items(rec,'META')[0][1]['title']=title
     sheet,sym,dev=b.rc_sheet.frame(doc)
-    for k,v in [('Title','Signal / 5V / '+variant),('Rev','S60'),('File',title)]:
+    for k,v in [('Title',caption),('Rev',revision),('File',title)]:
         sheet[k]['value']=sym[k]['value']=v
         dev[k]=' '+v
     def add(group,t,v):
@@ -105,10 +114,10 @@ def compose(variant):
         i='ie'+str(idx)
         group.append((t,i,v))
         return i
-    for net in sorted(set(contract().values())):
+    for net in sorted(set(nets_by_pin.values())):
         pcb.append(('NET',json.dumps(['NET',net],separators=(',',':')),deepcopy(items(board,'NET')[0][1])))
-    for seq,(ref,seed,x,y,u,v,nets) in enumerate(PARTS,2):
-        lib=amp if ref in ACTIVE else src
+    for seq,(ref,seed,x,y,u,v,nets) in enumerate(parts,2):
+        lib=amp if ref in active else src
         sch,pc=c.page(lib),c.bridge.pcb_of(lib)
         ss=next(k for k,_ in items(sch,'COMPONENT') if c.children(sch,k).get('Designator')==seed)
         pp=next(k for k,_ in items(pc,'COMPONENT') if c.children(pc,k).get('Designator')==seed)
@@ -118,14 +127,13 @@ def compose(variant):
         meta=items(dev,'META')[0][1]
         prop=meta['attributes']
         fp=deepcopy(lib['FOOTPRINT',prop['Footprint']])
-        val,model,code=bom(ref,variant)
-        name='CP60_'+ref+'_'+val
+        val,model,code=lookup(ref,variant)
+        name='CP'+revision[1:]+'_'+ref+'_'+val
         did,sid,uid=[b.digest(tag+name) for tag in ('dev','sym','uid')]
-        if ref in ACTIVE:
-            active_symbol(sym,fp,ref)
-            fid=b.digest('CP60_sot'+str(len(ACTIVE[ref])))
+        if ref in active:
+            fid,origin=adapt(sym,fp,ref)
             prop['Footprint']=fid
-            prop['Origin Footprint']='CostPilot:S60_SOT'+str(len(ACTIVE[ref]))
+            prop['Origin Footprint']=origin
             doc['FOOTPRINT',fid]=fp
         meta['title']=items(sym,'META')[0][1]['title']=name
         prop.update(Symbol=sid,Name=name,Nominal=val,Value=model,Supplier=code,Designator=ref[0]+'?')
@@ -144,14 +152,13 @@ def compose(variant):
             if q.get('x') is not None:q.update(x=x,y=y)
             if key in ('Designator','Nominal'):
                 dy=1 if key=='Nominal' else -1
-                dist=43 if ref in ACTIVE or ref[0]=='J' else 20
+                dist=symbol_offset if ref in active else 43 if ref[0]=='J' else 20
                 if seed in ('C21','R13','D31'):q.update(x=x+30,y=y+dy*10)
                 else:q.update(x=x,y=y+dist*dy)
                 q.update(fontSize=11,align='CENTER_MIDDLE',valueVisible=True)
             add(page,'ATTR',q)
         placed=dict(dict(items(pc,'COMPONENT'))[pp],x=b.mil(u),y=b.mil(-v),attrs={'Unique ID':uid,'Channel ID':'$1ie'+str(seq)})
-        if ref in ('U1','R8'):placed['angle']=180
-        if ref=='C4':placed['angle']=90
+        if ref in angles:placed['angle']=angles[ref]
         pi=add(pcb,'COMPONENT',placed)
         for _,a in items(pc,'ATTR'):
             if a['parentId']!=pp:continue
@@ -159,7 +166,8 @@ def compose(variant):
             q=dict(a,parentId=pi,value=fields[key])
             if key not in ('Device','Footprint'):q.update(x=placed['x'],y=placed['y'])
             if key=='Designator':
-                off=3.65 if ref[0]=='J' else 2.65 if ref in ACTIVE or seed in ('C21','R13','D31') else 1.7
+                off=3.65 if ref[0]=='J' else 2.65 if ref in active or seed in ('C21','R13','D31') else 1.7
+                off=(silk_offsets or {}).get(ref,off)
                 q.update(y=b.mil(-v+off),angle=0,fontSize=b.mil(.85),valueVisible=True)
             add(pcb,'ATTR',q)
         for pid,pad in items(fp,'PAD'):
@@ -167,13 +175,13 @@ def compose(variant):
             key=json.dumps(['PAD_NET',pi,num,pid],separators=(',',':'))
             pcb.append(('PAD_NET',key,dict(items(board,'PAD_NET')[0][1],padNet=nets.split()[int(num)-1])))
     def outline(offset):
-        a,x,y=map(b.mil,[offset,WIDTH-offset,HEIGHT-offset])
+        a,x,y=map(b.mil,[offset,width-offset,height-offset])
         return [a,-a,'L',x,-a,x,-y,a,-y,a,-a]
     # Never carry over selectors that still reference template pour IDs.
     fills=[add(pcb,'POUR',dict(v,path=[outline(.5)])) for _,v in items(board,'POUR')]
     add(pcb,'POLY',dict(items(board,'POLY')[0][1],path=outline(0)))
-    schematic(page,old,add,variant)
-    route(pcb,board,add)
+    draw(page,old,add,variant)
+    tracks(pcb,board,add)
     pcb[:]=[row for row in pcb if row[0]!='RULE_SELECTOR']
     for pid in fills:
         key=json.dumps(['RULE_SELECTOR',['POUR',pid]],separators=(',',':'))
@@ -291,8 +299,11 @@ def route(pcb,board,add):
     line('GND',*[(2,y) for y in sorted(rows)],layer=2)
 
 def audit_links(doc,variant):
+    return audit_board(doc,variant,contract(),ACTIVE,bom,WIDTH,HEIGHT,19)
+
+
+def audit_board(doc,variant,expected,active,lookup,width,height,via_count):
     from itertools import combinations
-    expected=contract()
     sch,pcb=c.page(doc),c.bridge.pcb_of(doc)
     check(c.pin_map(pcb)==expected,'PAD_MAP')
     def link(graph,a,b):
@@ -317,7 +328,7 @@ def audit_links(doc,variant):
         return l,round(.0254*x,4),round(.0254*y,4)
     def rect(layer,net,x,y,u,v,w,h):
         box=(min(x,u)-w/2,min(y,v)-h/2,max(x,u)+w/2,max(y,v)+h/2)
-        if layer:check(box[0]>.4 and box[2]<WIDTH-.4 and box[1]>-HEIGHT+.4 and box[3]<-.4,'EDGE')
+        if layer:check(box[0]>.4 and box[2]<width-.4 and box[1]>-height+.4 and box[3]<-.4,'EDGE')
         boxes.append((layer,net,box))
     for i,inst in items(sch,'COMPONENT'):
         a=c.children(sch,i)
@@ -329,7 +340,7 @@ def audit_links(doc,variant):
         for k,p in items(sym,'PIN'):
             pin=c.children(sym,k)
             key=ref+'.'+pin['Pin Number']
-            if ref in ACTIVE:check(pin['Pin Name']==ACTIVE[ref][int(pin['Pin Number'])-1][2],'PIN_ID')
+            if ref in active:check(pin['Pin Name']==active[ref][int(pin['Pin Number'])-1][2],'PIN_ID')
             page_pins[key]=(inst['x']+p['x'],inst['y']+p['y'])
     check(set(page_pins)==set(expected) and len(set(page_pins.values()))==len(expected),'SCH_PINS')
     for i,v in items(sch,'LINE'):
@@ -351,7 +362,7 @@ def audit_links(doc,variant):
     for ref,(part,attrs) in c.attrs(pcb).items():
         props=items(doc['DEVICE',attrs['Device']],'META')[0][1]['attributes']
         for a in [props,refs[ref],dict({'Value':props['Value']},**attrs)]:
-            check(tuple(a[k] for k in ('Nominal','Value','Supplier'))==bom(ref,variant),'BOM '+ref)
+            check(tuple(a[k] for k in ('Nominal','Value','Supplier'))==lookup(ref,variant),'BOM '+ref)
         check(props['Footprint']==attrs['Footprint'] and props['Symbol']==refs[ref]['Symbol'],'LIB')
         for _,p in items(doc['FOOTPRINT',attrs['Footprint']],'PAD'):
             key=ref+'.'+p['num']
@@ -375,7 +386,7 @@ def audit_links(doc,variant):
     check(len(pours)==len(selectors)==2 and
           {k for k,v in selectors if v['ruleKeyValue']=={'COPPER':'copper0'}}==
           {json.dumps(['RULE_SELECTOR',['POUR',pid]],separators=(',',':')) for pid,_ in pours},'POUR_BINDING')
-    check(len(items(pcb,'VIA'))==19,'VIA_COUNT')
+    check(len(items(pcb,'VIA'))==via_count,'VIA_COUNT')
     for _,v in items(pcb,'VIA'):
         hole,outer=v['holeDiameter'],v['viaDiameter']
         check(2*rule['minInner']<=hole<=2*rule['maxInner'] and
@@ -384,7 +395,7 @@ def audit_links(doc,variant):
         net=v['netName']
         link(copper[net],(1,x,y),(2,x,y))
         for layer in (1,2):rect(layer,net,x,y,x,y,v['viaDiameter']*.0254,v['viaDiameter']*.0254)
-    check(sum(len(v) for v in lands.values())==55 and set(copper)==set(lands),'LANDS')
+    check(sum(len(v) for v in lands.values())==len(expected) and set(copper)==set(lands),'LANDS')
     for net,pins in lands.items():
         check(set(pins)<=set(copper[net]),'ENDPOINT '+net+' '+str(set(pins)-set(copper[net])))
         reach(copper[net],pins)
@@ -397,16 +408,20 @@ def audit_links(doc,variant):
     return dict(pinCount=len(seen),connected=len(lands),minBoxGapMM=round(gap,4))
 
 def generate(variant,boards):
+    return build(variant,boards,'CP60_SIGNAL_R1_',compose,contract(),audit_links,'S60','SIGNAL / '+variant,PARTS,bom)
+
+
+def build(variant,boards,prefix,make,expected,audit,revision,caption,parts,lookup):
     import studio,market32
     check(type(boards) is int and 1<=boards<=10000,'COUNT')
     with TemporaryDirectory() as root:
-        file=Path(root)/('CP60_SIGNAL_R1_'+variant+'.epro2')
-        b.encode(compose(variant),file)
+        file=Path(root)/(prefix+variant+'.epro2')
+        b.encode(make(variant),file)
         doc=c.docs(file)
-        counts=c.audit(file,contract())
-        proof=audit_links(doc,variant)
+        counts=c.audit(file,expected)
+        proof=audit(doc,variant)
         proof['labels']=b.check_labels(doc)
-        frame=dict(b.native_frame(doc),revision='S60',caption='SIGNAL / '+variant)
+        frame=dict(b.native_frame(doc),revision=revision,caption=caption)
         issues=[]
         layout=quality.board_checks(doc,issues)
         check(not issues,'SILK')
@@ -414,7 +429,7 @@ def generate(variant,boards):
         geom['silks']=b.native25.silk_positions(doc)
         diagram=dict(b.sheet18.view(doc),frame=frame)
         raw=file.read_bytes()
-        rows=[dict(ref=r,value=v,model=model,supplier=code) for r,*_ in PARTS for v,model,code in [bom(r,variant)]]
+        rows=[dict(ref=r,value=v,model=model,supplier=code) for r,*_ in parts for v,model,code in [lookup(r,variant)]]
         prices=m.catalog37.prices(True,True)
         models={x['supplier']:x['model'] for x in rows}
         check(all(code not in prices or model==prices[code]['model'] for code,model in models.items()),'MODEL')
@@ -426,13 +441,17 @@ def generate(variant,boards):
                     sha256=hashlib.sha256(raw).hexdigest(),nativeStatus='NOT_RUN',release=False)
 
 def recover(raw,count):
+    return restore(raw,count,{'CP60_SIGNAL_R1_'+g:g for g in ('G2','G3')},generate)
+
+
+def restore(raw,count,variants,make):
     check(type(raw) is str and len(raw)<=500000,'SIZE')
     data=base64.b64decode(raw,validate=True)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check(len(z.infolist())==2 and all(i.file_size<=3000000 and i.compress_type in (0,8) for i in z.infolist()),'FILE')
         title=strict(z.read('project2.json'))['title']
-        check(title in ('CP60_SIGNAL_R1_G2','CP60_SIGNAL_R1_G3'),'FILE')
-        p=generate(title[-2:],count)
+        check(title in variants,'FILE')
+        p=make(variants[title],count)
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(p['archive']))) as ref:
             check(sorted(z.namelist())==sorted(ref.namelist()) and all(z.read(k)==ref.read(k) for k in ref.namelist()),'DRIFT')
     p.update(archive=raw,sha256=hashlib.sha256(data).hexdigest())

@@ -1,5 +1,6 @@
 import {useState} from 'react'
 export type Geometry = {
+  pads?:[string,string,number,number,number,number][]
   silks?:[string,number,number,number][]
   schematic?:import('./RcSheet').Sheet
   lines:[number,number,number,number,number,string,number][]
@@ -18,6 +19,11 @@ export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:
       <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
       {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
       {g.vias.map(([x,y,r,n],i)=><circle key={i} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
+      {g.pads?.map(([id,net,x,y,pw,ph])=><g key={id} opacity={!focus||net===focus?1:.15}>
+       <title>{id+' · '+net}</title>
+       <rect x={x-pw/2} y={y-ph/2} width={pw} height={ph} fill="#f7c277" stroke="#ffe1a9" strokeWidth=".04"/>
+       {id==='U1.1'&&<path d={`M${x-.4} ${y-.9}h.55v-.55z`} fill="white"/>}
+      </g>)}
       {g.silks?g.silks.map(([ref,x,y,size])=><text key={ref} x={x} y={y} fontSize={size}
         textAnchor="middle" dominantBaseline="central" fill="#fff7d8" stroke="#143e3c" strokeWidth=".1" paintOrder="stroke">{ref}</text>):spread?sorted.map(([k,x,y],i)=>{
         const lx=(i+0.5)*w/sorted.length
@@ -41,6 +47,6 @@ export function Board({geometry:g,width:w,height:h,staticView=false}:{geometry?:
         <g fontSize="10" fill="#aed5c3" stroke="none" textAnchor="middle"><text x="169" y="81">U1</text><text x="110" y="54">C1</text><text x="233" y="111">C2</text></g>
         {[4,335].map(x=><g key={x}>{[49,97].map(y=><circle key={y} cx={x} cy={y} r="3.5" fill="#183532"/>)}</g>)}
       </g></svg>}
-    <div className="cp-board-note">{g?w+' × '+h+' mm · 仅显示走线、过孔与位号':'生成后可按网络查看实际走线'}</div>
+    <div className="cp-board-note">{g?w+' × '+h+' mm · '+(g.pads?'焊盘、走线、过孔与位号 · 铺铜待原生重建':'仅显示走线、过孔与位号'):'生成后可按网络查看实际走线'}</div>
   </section>
 }
