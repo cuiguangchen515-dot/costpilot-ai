@@ -68,7 +68,11 @@ async function test(){
   await click('导出布局工程')
   assert.equal(Buffer.from(await saved.blob.arrayBuffer()).toString('base64'),data[key].project.archive)
  }
- const props=find(root(),RouteBoard).props
+ const {Inspect75}=req('./src/studio/Inspect75.tsx')
+ const overview=()=>hooks(view,()=>Inspect75(find(root(),Inspect75).props))
+ const view=[]
+ find(overview(),'PCB').props.onClick()
+ const props=find(overview(),RouteBoard).props
  const board=()=>hooks(layer,()=>RouteBoard(props))
  for(const [i,net,tracks] of [[1,'GND',33],[2,'GND',8],[3,'V33',4],[4,'GND',0]]){
   const btn=board().props.children[0].props.children[1][i-1]

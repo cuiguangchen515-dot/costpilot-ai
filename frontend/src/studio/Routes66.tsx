@@ -1,3 +1,4 @@
+import type {Probe} from './Canvas75'
 import {useState} from 'react'
 import {Board,type Geometry} from './Board'
 import './routes66.css'
@@ -17,7 +18,7 @@ export function RouteInfo({routes:r}:{routes:Routes}){
   <small>仅比较工程中的走线中心线长度，不计铺铜和过孔。板层变化需另外核价。</small>
  </section>
 }
-export function RouteBoard({routes,geometry:g}:{routes:Routes,geometry:Geometry}){
+export function RouteBoard({routes,geometry:g,probe}:{routes:Routes,geometry:Geometry,probe?:Probe}){
  const [layer,pick]=useState(0)
  const selected=routes.stack.find(s=>s.id===layer)
  const view:Geometry=selected?{...g,lines:g.lines.filter(l=>l[6]===layer),
@@ -28,7 +29,7 @@ export function RouteBoard({routes,geometry:g}:{routes:Routes,geometry:Geometry}
    {routes.stack.map(s=><button type="button" key={s.id} aria-pressed={layer===s.id} onClick={()=>pick(s.id)}>
     {names[s.id]} · {s.net}<small>{s.mm.toFixed(3)} mm</small></button>)}
   </div>
-  <p aria-live="polite">{selected?names[layer]+' · '+selected.net+' 铺铜区 · '+view.lines.length+' 段线':'全部铜层 · 按网络查看走线'} · {view.vias.length} 个通孔。{selected?.mm===0?'本层仅有覆铜区和过孔。':''}铺铜区未渲染，须在嘉立创重铺确认。</p>
-  <Board key={layer} geometry={view} width={42} height={29} layerName={selected?names[layer]:undefined}/>
+  <p aria-live="polite">{selected?names[layer]+' · '+selected.net+' 铺铜区 · '+view.lines.length+' 段线':'全部铜层 · 按网络查看走线'} · {view.vias.length} 个通孔。{selected?.mm===0?'本层仅有覆铜区和过孔。':''}{probe?.net&&<strong>当前视图 · {probe.net} · {view.lines.filter(l=>l[5]===probe.net).length} 段走线 · {view.vias.filter(v=>v[3]===probe.net).length} 个过孔。 </strong>}{probe&&selected&&layer!==1?'位号与表贴焊盘仅在顶层和全部层显示。':''}铺铜区未渲染，须在嘉立创重铺确认。</p>
+  <Board probe={probe} key={layer} geometry={view} width={42} height={29} layerName={selected?names[layer]:undefined}/>
  </section>
 }

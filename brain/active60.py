@@ -407,6 +407,18 @@ def audit_board(doc,variant,expected,active,lookup,width,height,via_count,*,laye
         if l:gap=min(gap,dist)
     return dict(pinCount=len(seen),connected=len(lands),minBoxGapMM=round(gap,4))
 
+def pad_rows(doc):
+    pcb=c.bridge.pcb_of(doc)
+    pins=c.pin_map(pcb)
+    for ref,(part,attrs) in c.attrs(pcb).items():
+        for _,pad in items(doc['FOOTPRINT',attrs['Footprint']],'PAD'):
+            x,y=quality.shift(part,pad['centerX'],pad['centerY'])
+            w,h=[pad['defaultPad'][k]*.0254 for k in ('width','height')]
+            if part['angle']%180:w,h=h,w
+            name=ref+'.'+pad['num']
+            yield [name,pins[name],round(x*.0254,4),round(-y*.0254,4),round(w,4),round(h,4)]
+
+
 def generate(variant,boards):
     return build(variant,boards,'CP60_SIGNAL_R1_',compose,contract(),audit_links,'S60','SIGNAL / '+variant,PARTS,bom)
 
@@ -427,7 +439,11 @@ def build(variant,boards,prefix,make,expected,audit,revision,caption,parts,looku
         check(not issues,'SILK')
         geom=studio.geometry(file)
         geom['silks']=b.native25.silk_positions(doc)
-        diagram=dict(b.sheet18.view(doc),frame=frame)
+        geom['pads']=list(pad_rows(doc))
+        diagram=dict(b.sheet18.view(doc,inspect=True),frame=frame)
+        check({x[0]:x[1] for x in diagram['terminals']}==expected and
+              {x[0]:x[1] for x in geom['pads']}==expected and
+              set(diagram['wireNets'].values())==set(expected.values()),'INSPECT_MAP')
         raw=file.read_bytes()
         rows=[dict(ref=r,value=v,model=model,supplier=code) for r,*_ in parts for v,model,code in [lookup(r,variant)]]
         prices=m.catalog37.prices(True,True)

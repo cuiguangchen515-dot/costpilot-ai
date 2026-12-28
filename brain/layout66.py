@@ -159,7 +159,6 @@ def _generated(mode,count):
         path=Path(tmp)/p['file']
         path.write_bytes(base64.b64decode(p['archive']))
         doc=c.docs(path)
-        p['geometry']['pads']=list(m.pad_rows(doc))
         page=c.page(doc)
         uid,inst=next((k,v) for k,v in items(page,'COMPONENT') if c.children(page,k).get('Designator')=='U1')
         sym=doc['SYMBOL',c.children(page,uid)['Symbol']]

@@ -1,10 +1,11 @@
 import {Dialog72} from './Dialog72'
 import {Parts69} from './Parts69'
 import {useState} from 'react'
-import {Board,type Geometry} from './Board'
-import {Sheet,type Drawing} from './Sheet18'
+import {Inspect75} from './Inspect75'
+import type {Geometry} from './Board'
+import type {Drawing} from './Sheet18'
 import './active60.css'
-import {RouteInfo,RouteBoard,type Routes} from './Routes66'
+import {RouteInfo,type Routes} from './Routes66'
 import {McuIntro,Pins63,mcuCommands,mcuReason,type Pin63,type Delta63} from './Mcu63'
 
 type Quote={boards:number,pricedSubtotal:number|null,missing:Record<string,string>,lines:Record<string,{refs:string[],subtotal:number|null,reason?:string}>}
@@ -100,7 +101,7 @@ export function Active60({api,save,live=false,mcu=false,route=false}:Props){
  {p.receipt&&<button onClick={()=>save(p.file+'.json',new Blob([JSON.stringify(p.receipt,null,2)],{type:'application/json'}))}>导出设计记录</button>}</div>
  <p>{p.counts.parts} 件 · {p.counts.pins} 脚 · {p.counts.nets} 网 · {p.counts.tracks} 段走线 · {p.counts.vias} 个过孔</p>
  <p className="a60-warn">内部连通性已检查 · 嘉立创原生 DRC 待验。请在原生工程中{route?'重铺全部覆铜区':'重铺双面 GND'}，核查网表和飞线。</p>
- {mcu&&p.pins&&<Pins63 pins={p.pins}/>}{p.routes&&<RouteInfo routes={p.routes}/>}<Sheet d={p.diagram}/>{p.routes?<RouteBoard key={p.sha256} routes={p.routes} geometry={p.geometry}/>:<Board key={p.sha256} geometry={p.geometry} width={mcu?42:58} height={mcu?29:45}/>}
+ {mcu&&p.pins&&<Pins63 pins={p.pins}/>}{p.routes&&<RouteInfo routes={p.routes}/>}<Inspect75 key={quoteSession} project={p} previous={stack[idx-1]}/>
  </section>
  {valid&&(route||mcu)&&<Parts69 key={p.sha256+'_'+qty+'_'+quoteSession} sha={p.sha256} family={code} archive={p.archive} boards={Number(qty)} api={api} save={save}/>}
  <section className="b30-panel"><details open={!(route||mcu)}><summary>{route||mcu?'查看历史核价与原始 BOM':'物料与核价'}</summary><div className="b30-bar"><b>{route||mcu?'设计记录 · 历史局部快照':'物料与核价'}</b>

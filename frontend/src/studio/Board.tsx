@@ -1,3 +1,4 @@
+import {Canvas75,type Probe} from './Canvas75'
 import {useState} from 'react'
 export type Geometry = {
   pads?:[string,string,number,number,number,number][]
@@ -7,25 +8,35 @@ export type Geometry = {
   vias:[number,number,number,string][]
   refs:[string,number,number][]
 }
-export function Board({geometry:g,width:w,height:h,staticView=false,layerName}:{layerName?:string,geometry?:Geometry,width:number,height:number,staticView?:boolean}){
-  const [focus,select]=useState('')
+export function Board({geometry:g,width:w,height:h,staticView=false,layerName,probe}:{probe?:Probe,layerName?:string,geometry?:Geometry,width:number,height:number,staticView?:boolean}){
+  const [local,select]=useState('')
+  const focus=probe?probe.net:local
+  const target=g?.pads?.filter(([id,n])=>probe?.pin?id===probe.pin:focus?n===focus:probe?.refId&&id.startsWith(probe.refId+'.'))??[]
+  const trace=focus&&g?.lines.find(l=>l[5]===focus)
+  const anchor=target.length?[2,3].map((i,j)=>(1+target.reduce((s,t)=>s+Number(t[i]),0)/target.length)/((j?h:w)+2)):
+   trace?[(1+trace[0])/(w+2),(1+trace[1])/(h+2)]:undefined
+  const wrap=(svg:JSX.Element)=>probe?<Canvas75 probe={probe} board anchor={anchor}>{svg}</Canvas75>:svg
   const nets=g ? Array.from(new Set([...g.lines.map(l=>l[5]),...g.vias.map(v=>v[3])])).sort() : []
   const spread=g && g.refs.length<=5 && g.refs.every(([,x,y])=>x>0&&x<w&&y>h*.30&&y<h*.74)
   const sorted=spread?[...g.refs].sort((a,b)=>a[1]-b[1]):[]
   return <section className="cp-board">
-    <div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>
-      {g&&layerName&&!g.lines.length?<code>无独立走线</code>:g&&staticView?<code>{nets.join(" · ")}</code>:g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>
-    {g ? <svg viewBox={[-1,-1,w+2,h+2].join(' ')} className={spread?"cp-diagram cp-spread":"cp-diagram"} aria-label="工程线段和过孔坐标">
+    {!probe&&<div className="cp-rail"><span><i/> {g?'走线回读':'工程预览'}</span>
+      {g&&layerName&&!g.lines.length?<code>无独立走线</code>:g&&staticView?<code>{nets.join(" · ")}</code>:g?<select aria-label="高亮网络" value={focus} onChange={e=>select(e.target.value)}><option value="">全部网络</option>{nets.map(n=><option key={n}>{n}</option>)}</select>:<code>PCB · 示意图</code>}</div>}
+    {g ? wrap(<svg viewBox={[-1,-1,w+2,h+2].join(' ')} className={spread?"cp-diagram cp-spread":"cp-diagram"} aria-label="工程线段和过孔坐标">
       <rect width={w} height={h} fill="#143e3c" stroke="#79ad97" strokeWidth=".14"/>
-      {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
-      {g.vias.map(([x,y,r,n],i)=><circle key={i} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
-      {g.pads?.map(([id,net,x,y,pw,ph])=><g key={id} opacity={!focus||net===focus?1:.15}>
+      {g.lines.map(([x,y,u,v,a,n,l],i)=><line key={i} data-net={probe?n:undefined} onClick={probe?()=>probe.pick(n):undefined} x1={x} y1={y} x2={u} y2={v} strokeWidth={a} strokeLinecap="round" stroke={l===1?'#94efc6':l===2?'#e5b977':'#a7cfff'} opacity={!focus||n===focus?1:.12}/>)}
+      {g.vias.map(([x,y,r,n],i)=><circle key={i} data-net={probe?n:undefined} onClick={probe?()=>probe.pick(n):undefined} cx={x} cy={y} r={r/2} fill="#122829" stroke="#ffc982" strokeWidth=".18" opacity={!focus||n===focus?1:.12}/>)}
+      {g.pads?.map(([id,net,x,y,pw,ph])=><g key={id} data-pin={probe?id:undefined} onClick={probe?()=>probe.pick(net,id.split('.')[0],id):undefined}
+       opacity={focus?(net===focus?1:.15):probe?.refId&&!id.startsWith(probe.refId+'.') ? .25 : 1}>
+       {probe&&(id===probe.pin||(!focus&&probe.refId&&id.startsWith(probe.refId+'.')))&&
+        <rect x={x-pw/2-.15} y={y-ph/2-.15} width={pw+.3} height={ph+.3} fill="none" stroke="white" strokeWidth=".12"/>}
        <title>{id+' · '+net}</title>
        <rect x={x-pw/2} y={y-ph/2} width={pw} height={ph} fill="#f7c277" stroke="#ffe1a9" strokeWidth=".04"/>
        {id==='U1.1'&&<path d={`M${x-.4} ${y-.9}h.55v-.55z`} fill="white"/>}
       </g>)}
-      {g.silks?g.silks.map(([ref,x,y,size])=><text key={ref} x={x} y={y} fontSize={size}
-        textAnchor="middle" dominantBaseline="central" fill="#fff7d8" stroke="#143e3c" strokeWidth=".1" paintOrder="stroke">{ref}</text>):spread?sorted.map(([k,x,y],i)=>{
+      {g.silks?g.silks.map(([ref,x,y,size])=><text key={ref} x={x} y={y} fontSize={size} data-ref={probe?ref:undefined}
+        onClick={probe?()=>probe.pick('',ref):undefined} fontWeight={ref===probe?.refId?800:undefined}
+        textAnchor="middle" dominantBaseline="central" fill={ref===probe?.refId?'#ffda39':'#fff7d8'} stroke="#143e3c" strokeWidth=".1" paintOrder="stroke">{ref}</text>):spread?sorted.map(([k,x,y],i)=>{
         const lx=(i+0.5)*w/sorted.length
         return <g key={k}>
           <path d={`M${lx},${h*.23} L${x},${y-.32}`} fill="none" stroke="#a3c6c0" strokeWidth={w/440}/>
@@ -33,7 +44,7 @@ export function Board({geometry:g,width:w,height:h,staticView=false,layerName}:{
           <text x={lx} y={h*.19} textAnchor="middle" fontWeight="600" fontSize={w/21} fill="white">{k}</text>
         </g>
       }):g.refs.map(([k,x,y])=><text key={k} x={x} y={y} textAnchor="middle" fontSize={w/33} fill="#fff" stroke="#102929" strokeWidth={w/115} paintOrder="stroke">{k}</text>)}
-      </svg> : <svg viewBox="0 0 410 174" className="cp-diagram" aria-label="示意电路板，等待生成">
+      </svg>) : <svg viewBox="0 0 410 174" className="cp-diagram" aria-label="示意电路板，等待生成">
       <g transform="translate(35 12)" fill="none" stroke="#6fc8a8" strokeWidth="1.4" strokeLinejoin="round">
         <rect x="37" y="8" width="266" height="137" rx="10" fill="#153f39" stroke="#72b79d"/>
         {[[50,21],[290,21],[50,132],[290,132]].map(([x,y])=><circle key={x+','+y} cx={x} cy={y} r="4" stroke="#9bcbaf"/>)}
@@ -47,6 +58,6 @@ export function Board({geometry:g,width:w,height:h,staticView=false,layerName}:{
         <g fontSize="10" fill="#aed5c3" stroke="none" textAnchor="middle"><text x="169" y="81">U1</text><text x="110" y="54">C1</text><text x="233" y="111">C2</text></g>
         {[4,335].map(x=><g key={x}>{[49,97].map(y=><circle key={y} cx={x} cy={y} r="3.5" fill="#183532"/>)}</g>)}
       </g></svg>}
-    <div className="cp-board-note">{layerName?layerName+' · 走线与通孔 · 覆铜待原生重建':g?w+' × '+h+' mm · '+(g.pads?'焊盘、走线、过孔与位号 · 铺铜待原生重建':'仅显示走线、过孔与位号'):'生成后可按网络查看实际走线'}</div>
+    {!probe&&<div className="cp-board-note">{layerName?layerName+' · 走线与通孔 · 覆铜待原生重建':g?w+' × '+h+' mm · '+(g.pads?'焊盘、走线、过孔与位号 · 铺铜待原生重建':'仅显示走线、过孔与位号'):'生成后可按网络查看实际走线'}</div>}
   </section>
 }

@@ -191,16 +191,7 @@ def compose(variant):
         WIDTH,HEIGHT,schematic,lambda *args:route(*args,variant),symbol_offset=90,
         silk_offsets={'U1':3.5,'C1':-2.8,'D1':5.6,'C2':-3.4,'J2':3.6,'R2':-5.5,'R1':3.6})
 
-def pad_rows(doc):
-    pcb=c.bridge.pcb_of(doc)
-    pins=c.pin_map(pcb)
-    for ref,(part,attrs) in c.attrs(pcb).items():
-        for _,pad in items(doc['FOOTPRINT',attrs['Footprint']],'PAD'):
-            x,y=native.quality.shift(part,pad['centerX'],pad['centerY'])
-            w,h=[pad['defaultPad'][k]*.0254 for k in ('width','height')]
-            if part['angle']%180:w,h=h,w
-            name=ref+'.'+pad['num']
-            yield [name,pins[name],round(x*.0254,4),round(-y*.0254,4),round(w,4),round(h,4)]
+pad_rows = native.pad_rows
 
 def audit_links(doc,variant,*,layers=(1,2)):
     pc=c.bridge.pcb_of(doc)
@@ -232,7 +223,6 @@ def generate(variant,boards):
         path=Path(tmp)/p['file']
         path.write_bytes(base64.b64decode(p['archive']))
         doc=c.docs(path)
-        p['geometry']['pads']=list(pad_rows(doc))
         page=c.page(doc)
         uid,inst=next((k,v) for k,v in items(page,'COMPONENT') if c.children(page,k).get('Designator')=='U1')
         sym=doc['SYMBOL',c.children(page,uid)['Symbol']]
