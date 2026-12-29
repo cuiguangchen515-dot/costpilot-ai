@@ -134,6 +134,9 @@ def assist(text, consent, client=None):
 
 def action(body):
     op=body.get('op')
+    if op=='pcb':
+        from pcb_design import run
+        return run(body)
     if op=='schematic':
         from sheet_native import run
         return run(body)

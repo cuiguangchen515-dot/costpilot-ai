@@ -37,6 +37,15 @@ global.fetch=async (pathURL,init)=>{
  const op=JSON.parse(init.body).op
  assert.notEqual(op,'assist')
  operations.push(op)
+ if(process.argv[3]==='--pipe'){
+   fs.writeSync(1,'RPC '+init.body+'\n')
+   let buf='',read=Buffer.alloc(8192)
+   while(!buf.endsWith('\n')){
+     let n=fs.readSync(0,read,0,read.length,null);if(!n)throw Error('backend closed')
+     buf+=read.toString('ascii',0,n)
+   }
+   return {ok:true,json:async()=>JSON.parse(buf)}
+ }
  const r=spawnSync('python',['-I','-S','-B','-X','utf8','-c',
    "import sys,json;sys.path.insert(0,sys.argv[1]);import intake;print(json.dumps(intake.handle(sys.stdin.buffer.read())))",
    path.join(root,'brain')],{input:init.body,encoding:'utf8'})

@@ -26,7 +26,7 @@ def test(package):
                 assert '校验失败' in str(e)
                 return
             raise AssertionError('Broken install accepted')
-        for name in ['web/studio.js','brain/intake.py','brain/planning.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/pdf_reader.zip','brain/intake_ocr.ps1','Start_AI.cmd','VERSION.json','samples/led.json']:
+        for name in ['web/studio.js','brain/intake.py','brain/planning.py','brain/pcb_router.py','brain/pcb_design.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/pdf_reader.zip','brain/intake_ocr.ps1','Start_AI.cmd','VERSION.json','samples/led.json']:
             target=root/name
             saved=target.read_bytes()
             target.write_bytes(saved+b'!')
@@ -45,7 +45,7 @@ def test(package):
         launcher.verify()
         (root/'scripts/stale.py').write_bytes(b'')
         reject()
-        print('INTEGRITY MATCH | 14 invalid installations rejected | clean copy restored before stale-file test')
+        print('INTEGRITY MATCH | 16 invalid installations rejected | clean copy restored before stale-file test')
 
 
 if __name__=='__main__':

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import './planner.css'
+import {CircuitPCB} from './CircuitPCB'
 import {Schematic} from './Schematic'
 
 type Edit=string|{sku:string,fen:number}
@@ -10,7 +11,7 @@ type Plan={design:{name:string,requirements:Record<string,string>,sourceDigest:s
 type Props={incoming?:object,save:(n:string,b:Blob)=>void,back:()=>void}
 const money=(v:number|null)=>v===null?'待询价':'¥'+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
 const describe=(v:Edit)=>typeof v==='string'?v:v.sku+' 单价 '+money(v.fen)
-const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图']
+const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图','PCB 布局布线']
 function Matrix({v}:{v:Variant}){
   const branches=Object.keys(v.groups).filter(k=>k!=='主控'&&k!=='输入电源')
   return <section className="pl-matrix">
@@ -32,6 +33,7 @@ function Price({row,edit}:{row:Part,edit:(e:Edit)=>void}){
 export function Planner({save,incoming,back}:Props){
   const [plan,P]=useState<Plan>(),[text,X]=useState(''),[tab,T]=useState(0),[busy,B]=useState(false)
   const [notice,M]=useState(''),[error,E]=useState(''),[dirty,D]=useState(false)
+  const baseline=useRef('')
   const ref=useRef<HTMLInputElement>(null),seq=useRef(0)
   const current=plan?.alternatives[plan.state.tier]
   async function run(body:object,replace=false,opened=''){
@@ -58,17 +60,23 @@ export function Planner({save,incoming,back}:Props){
         const change=old===next.state.qty?'':'数量 '+old+' → '+next.state.qty+' 套。'
         M(change+(chosen.missing||current.missing?'缺少单价，不比较差价。':'单板估算变化 '+(delta>0?'+':'')+money(delta)+'，整批变化 '+money(chosen.batch-current.batch)+'。')+' 原需求文件保持不变。')
       }
-      P(next);X('');D(!('saved' in body))
+      if(replace)baseline.current=opened?next.digest:''
+      P(next);X('');D(baseline.current!==next.digest)
     }catch(e){if(id===seq.current)E((e as Error).message+(plan?' 仍显示上一次成功的方案。':''))}
     finally{if(id===seq.current)B(false)}
   }
-  function canReplace(){return !dirty||window.confirm('替换当前方案会丢失未保存的修改，继续吗？')}
+  function canReplace(){
+    return (!dirty&&!text.trim())||window.confirm('替换当前方案会丢失未保存的修改和输入，继续吗？')
+  }
   useEffect(()=>{if(incoming){if(canReplace())void run({design:incoming},true);else E('已保留原方案，未加载新需求。')}},[incoming])
   useEffect(()=>{if(!dirty)return
     const fn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''}
     window.addEventListener('beforeunload',fn);return()=>window.removeEventListener('beforeunload',fn)},[dirty])
   async function open(f:File){
-    if(!canReplace())return
+    if(!canReplace()){
+      M('');E('已取消打开 '+f.name+'，仍保留 '+(plan?.design.name||'当前方案')+' · '+(plan?.selected||'')+'。')
+      return
+    }
     E('');M('');B(true)
     try{
       if(f.size>24000000)throw Error()
@@ -82,23 +90,24 @@ export function Planner({save,incoming,back}:Props){
   function download(csv=false){
     if(!plan||!current)return
     E('');M('')
+    const snapshot=name+'_'+plan.selected+'_'+plan.digest.slice(0,12).toUpperCase()+'.plan.json'
     if(csv){
       const rows=[['用途','候选物料','原位号','品牌线索','每板用量','整批用量','单价 CNY','每板小计 CNY','依据','备注','状态'],
         ...current.lines.map(x=>[x.group,x.model,x.ref,x.brand,x.units||'待定',x.units?x.units*plan.state.qty:'待定',x.unitFen===null?'':(x.unitFen/100).toFixed(2),x.subtotal===null||!x.units?'':(x.subtotal/100).toFixed(2),x.basis,x.note,'规划估算 · 禁止直接下单'])]
       const data=rows.map(r=>r.map(x=>'"'+String(x).replace(/^[\s\u0000-\u001f]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"').join(',')).join('\r\n')
       save(name+'_'+current.title+'_BOM.csv',new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}))
     }else{
-      save(name+'.plan.json',new Blob([JSON.stringify(plan)],{type:'application/json'}))
-      D(false)
+      save(snapshot,new Blob([JSON.stringify(plan)],{type:'application/json'}))
+      baseline.current=plan.digest;D(false)
     }
-    const file=csv?name+'_'+current.title+'_BOM.csv':name+'.plan.json'
+    const file=csv?name+'_'+current.title+'_BOM.csv':snapshot
     M('已请求下载 '+file+'。'+(text.trim()?'未应用的输入不包含在文件中。':'')+(csv?'':'文件含完整需求和修改记录，请本机保管。'))
   }
   const st=plan?.state,r=plan?.design.requirements
   const blockers=current?.issues.filter(x=>x.level==='BLOCK')||[]
   return <section className="pl">
     <div className="pl-top"><div><h2>{plan?.design.name||'电路方案设计'}</h2>
-    <p>{plan?'独立方案快照 · 需求指纹 '+plan.design.sourceDigest.slice(0,10)+' · 修改 '+plan.history.length+' 次':'从确认过的项目需求开始，比较架构、物料与连接。'}</p></div>
+    <p>{plan?'独立方案快照 · 需求指纹 '+plan.design.sourceDigest.slice(0,10)+' · 修改 '+plan.history.length+' 次 · '+plan.selected+' · '+plan.digest.slice(0,8):'从确认过的项目需求开始，比较架构、物料与连接。'}</p></div>
     <div className="pl-actions"><input type="file" accept=".plan.json,.design.json,.json" hidden aria-label="导入设计或方案" ref={ref} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/>
       <button className="cp-outline" disabled={busy} onClick={()=>ref.current?.click()}>打开设计 / 方案</button>
       {plan&&<button className="cp-primary" disabled={busy} onClick={()=>download()}>保存方案{dirty?' ·':''}</button>}</div></div>
@@ -118,6 +127,7 @@ export function Planner({save,incoming,back}:Props){
         <p>{blockers[0]?.text||'未完成封装、负载、原理图、布线和 DRC 验证，不可直接投板。'}</p></div><button onClick={()=>T(3)}>查看检查结果 →</button></div>
       <div className="pl-panel">
         <nav>{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>T(i)}>{label}{i===3?' ('+current.issues.length+')':''}</button>)}</nav>
+        {tab===6&&<CircuitPCB key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/>}
         {tab===5&&<Schematic key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/> }
         {tab===0&&<><Matrix v={current}/><p className="pl-meta">模块分组示意，信号关系见「引脚与连接」。结构要求　{r.placement||'未指定'}</p></>}
         {tab===1&&<><div className="pl-top"><p>大陆品牌线索 {current.originCount} / {current.lines.length} 行，按候选行计数，非制造地认定。修改单价会同步各档同一物料。</p><button className="cp-outline" onClick={()=>download(true)}>下载 BOM</button></div>

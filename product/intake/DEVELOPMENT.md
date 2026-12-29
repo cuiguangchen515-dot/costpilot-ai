@@ -1,53 +1,57 @@
-# 资料与电路方案工作台 · 开发与复测
+# CostPilot AI 1.4.0-pcb.2 · 开发和复测
 
-预览版 1.3.0-sch.2。S81 基线 388d4fc 用 Development/schematic-from-s81.patch，方案 R1 基线 267888e 用 Development/schematic-from-planner-r1.patch。已使用原理图首版 87a79b2 时选 Development/schematic-R1-only.patch。三选一，在干净分支执行。其他基线先检查差异。当前源码分支使用 product/intake/build.py 构建，原 product/rc1 构建清单仅适用于原 S81 提交。
+本次代码包含资料、方案、原理图和 PCB 工作台。仅作软件评审，release=false。普通用户直接打开 CostPilot/Start.cmd。以下命令从仓库根目录运行，$pkg 指向完整解压目录的绝对路径，$archive 指向交付 ZIP 的绝对路径。
 
-## 使用同包内源码
+## 还原源码
 
-正常体验只需解压后打开 CostPilot/Start.cmd。Development 供复测与恢复源码使用。若仓库尚未包含本功能，请在干净的基线新分支中执行以下命令，路径换成解压后的实际位置。已应用源码的工作区跳过这两行。
+在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 pcb-from-s81.patch。已有原理图 R1 提交 e1850a891fb0a056a9a6562fe17934729c1470c8 使用 pcb-from-schematic-r1.patch。两份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
 
-    git apply --check <解压位置>/Development/schematic-from-s81.patch
-    git apply <解压位置>/Development/schematic-from-s81.patch
+    $patch = Join-Path $pkg 'Development/pcb-from-s81.patch'
+    git apply --check $patch
+    if ($LASTEXITCODE -eq 0) { git apply $patch }
 
-补丁包含 Python 与 React 源码、测试资料与两份演示设计输入、构建脚本和测试。第三方 pypdf 6.21.4 未写入补丁，可从解压包的 CostPilot/brain/pdf_reader.zip 拷贝到仓库 brain/pdf_reader.zip，或在构建时传入含该版本及许可证的 site-packages 目录。不要将客户资料、密钥或项目快照提交至公开仓库。
+补丁含 Python 和 React 源码、示例、测试和构建脚本。第三方 PDF 依赖单独提供。请保留许可证，避免将客户资料、密钥和实际项目快照提交到公开仓库。
 
-## 对解压包复测
+## 构建
 
-第一项运行自检，第二项测试安装清单和损坏副本，第三项做数据与接口测试。以下均在仓库根目录执行。路径含空格请加引号。
+使用 Python 3.11+、Node 24。依赖安装需要包源或现有缓存。在新工作树中执行，输出目录使用空目录。若已有依赖和前端 node_modules，可跳过相应安装步骤。product/rc1 为 S81 历史构建入口。
 
-    python -I -B -S -X utf8 <解压位置>/CostPilot/start.py --check
-    python -I -B -S -X utf8 product/intake/test_install.py <原ZIP路径>
-    python -I -B -S -X utf8 product/intake/test_intake.py <解压位置>/CostPilot
-    python -I -B -S -X utf8 product/intake/test_plan.py <解压位置>/CostPilot
+    Copy-Item -LiteralPath "$pkg/CostPilot/brain/pdf_reader.zip" -Destination brain/pdf_reader.zip
+    npm ci --prefix frontend
+    node frontend/node_modules/typescript/bin/tsc -p frontend --noEmit
+    node frontend/build-studio.cjs
+    python -I -S -B -X utf8 product/intake/build.py ../output .
 
-安装 frontend 锁文件依赖后，可执行组件测试。该测试模拟 React 状态和下载，实际调用解压包的 Python 接口，不启动浏览器，模型调用使用测试替身。
+预置 pdf_reader.zip 内含 pypdf 6.21.4，缺失时将最后一个参数替换为含该版本及许可证的 site-packages 目录。构建器只生成运行包，交付包另含两份参考工程、方案、报告与补丁。
 
-    node product/intake/ui.cjs <解压位置>/CostPilot
+## 复测
 
-方案组件采用已打包的 Python 引擎录制 9 次调用，再用 React 组件逐次比对请求并回放响应。测试数据路径使用临时目录。
+    $app = Join-Path $pkg 'CostPilot'
+    python -I -S -B -X utf8 "$app/start.py" --check
+    python -I -S -B -X utf8 product/intake/test_install.py $archive
+    foreach ($suite in 'intake','plan','sheet','pcb') {
+        python -I -S -B -X utf8 "product/intake/test_$suite.py" $app
+        if ($LASTEXITCODE) { throw $suite }
+    }
+    python -I -S -B -X utf8 product/intake/intake_offline.py $app
+    $repo = (Get-Location).Path
+    $tmp = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+    foreach ($suite in 'plan','sheet','pcb') {
+        python -I -S -B -X utf8 "product/intake/${suite}_ui_fixture.py" $app "$tmp/$suite.json"
+        if ($LASTEXITCODE) { throw $suite }
+        node --permission "--allow-fs-read=$repo" "--allow-fs-read=$tmp" -r ./product/intake/offline.cjs "product/intake/${suite}_ui.cjs" "$tmp/$suite.json"
+        if ($LASTEXITCODE) { throw $suite }
+    }
 
-    python -I -B -S -X utf8 product/intake/plan_ui_fixture.py <解压位置>/CostPilot <临时目录>/cases.json
-    node product/intake/plan_ui.cjs <临时目录>/cases.json
+组件测试用真实打包引擎录制响应，校验请求、React 渲染状态和下载内容。确认弹窗使用测试替身。方案回放含 13 次调用，覆盖两档指纹、取消和确认两条路径。实际浏览器和专业版手测见包根目录。
 
-    python -I -B -S -X utf8 product/intake/test_sheet.py <解压位置>/CostPilot
-    python -I -B -S -X utf8 product/intake/sheet_ui_fixture.py <解压位置>/CostPilot <临时目录>/sheet.json
-    node product/intake/sheet_ui.cjs <临时目录>/sheet.json
+## PCB 接口
+
+同源 POST /api/intake，op 为 pcb，saved 为完整方案。服务端重算候选方案，校验约束，生成关联原理图与双层 PCB，回读后返回 board 和 Base64 archive。带 archive、expected 时只核对工作台原件，expected 为生成时的 SHA-256。编辑器另存会改变字节，不应用该接口判定另存版的电气等价性。报告 nativeDRC 仅描述本地生成时点，后续桌面检查单列于验证记录。
 
 ## 原理图接口
 
 同源 POST /api/intake，op 为 schematic，saved 为本次复算后的完整方案。可传 archive（Base64 的 .epro2）做只读比对，返回 checked。省略时生成 sheet 和 archive。后端忽略任何外部输入的原理图指令，先用已确认的需求和历史重算，比较缓存内容后才组装图纸。库符号使用内部编号，核对程序从压缩包读回引脚位置、器件属性和带网络名的线段再逐端比对。复核不会验证所有图形、注释和电气特性，不能替代编辑器或工程师审查。
-
-## 从源码重建
-
-在仓库根目录使用 Python 3.11+ 与项目已有的 Node 环境。确保 PATH 可找到 python。输出目录中不要已有同名 ZIP。第一行仅在未装前端依赖时需要。
-
-    npm ci --prefix frontend
-    node frontend/node_modules/typescript/bin/tsc --noEmit -p frontend/tsconfig.json
-    node frontend/build-studio.cjs
-    node product/rc1/ui81.cjs
-    python -I -B -S -X utf8 product/intake/build.py <空输出目录> <site-packages路径>
-
-重建脚本生成包含 CostPilot 运行目录的 Windows 包。交付时另附的 Development 及验收记录不参与应用启动。压缩字节可能随环境不同。请校验 SHA256SUMS，并运行自检。
 
 ## 数据契约
 
