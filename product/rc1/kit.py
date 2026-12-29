@@ -45,11 +45,25 @@ def developer(out):
 
 def rebuild(out):
     manifest=(HERE/'installed-SHA256SUMS').read_bytes()
+    if sha(manifest)!='e432de9ddd6c3a79ce8e4e39823b592544d5c22079af7447a6fa650260e68105':
+        raise ValueError('Expected the original 93-file RC1 manifest')
     payload={}
     for line in manifest.decode().splitlines():
         pin,name=line.split('  ',1)
-        path=(HERE if name in ('Start.cmd','README.txt','start.py','VERSION.json') else ROOT)/name
+        if name in ('Start.cmd','README.txt','start.py','VERSION.json'):
+            path=HERE/name
+        elif name in ('brain/BANK30_ONLY','brain/OFFLINE_ONLY','samples/led.epro2',
+                      'samples/led.json','samples/four.epro2') and (HERE/'inputs').is_dir():
+            # A source checkout must not switch the development server to offline mode.
+            # S81 developer archives store these five files at the archive root instead.
+            path=HERE/'inputs'/name
+        else:
+            path=ROOT/name
+        if name.startswith('web/') and not path.is_file():
+            raise FileNotFoundError('Run node frontend/build-studio.cjs first')
         data=path.read_bytes()
+        if name in ('Start.cmd','README.txt'):
+            data=data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
         if sha(data)!=pin:
             raise ValueError('Changed candidate file: '+name)
         payload['CostPilot/'+name]=data

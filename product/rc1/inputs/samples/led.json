@@ -1,0 +1,1604 @@
+{
+  "selected": "C23162_C6119883",
+  "report": {
+    "schema": "CP69.1",
+    "file": "CP63_MCU_LED.epro2",
+    "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+    "boards": 100,
+    "count": 11,
+    "parts": {
+      "C115325": {
+        "model": "RS-03K1001FT",
+        "brand": "FH",
+        "label": "风华高科",
+        "region": "MAINLAND",
+        "brandSource": "https://www.fhcomp.com/zh-cn/gsjs/",
+        "factory": null,
+        "kind": "R",
+        "package": "0603",
+        "spec": {
+          "ohms": 1000,
+          "pct": 1,
+          "mW": 100,
+          "V": 75,
+          "ppm": 100,
+          "film": "thick",
+          "low": -55,
+          "high": 155
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C115325.html"
+      },
+      "C116693": {
+        "model": "RS-03K4701FT",
+        "brand": "FH",
+        "label": "风华高科",
+        "region": "MAINLAND",
+        "brandSource": "https://www.fhcomp.com/zh-cn/gsjs/",
+        "factory": null,
+        "kind": "R",
+        "package": "0603",
+        "spec": {
+          "ohms": 4700,
+          "pct": 1,
+          "mW": 100,
+          "V": 75,
+          "ppm": 100,
+          "film": "thick",
+          "low": -55,
+          "high": 155
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C116693.html"
+      },
+      "C2286": {
+        "model": "KT-0603R",
+        "brand": "KENTO",
+        "label": "匡通",
+        "region": "MAINLAND",
+        "brandSource": "https://www.kento-china.com/about",
+        "factory": null,
+        "kind": "LED",
+        "package": "0603",
+        "spec": {},
+        "specURL": "https://www.lcsc.com/product-detail/C2286.html"
+      },
+      "C23162": {
+        "model": "0603WAF4701T5E",
+        "brand": "UNI-ROYAL",
+        "label": "厚声",
+        "region": "TAIWAN",
+        "brandSource": "https://www.szlcsc.com/info/12343.html",
+        "factory": null,
+        "kind": "R",
+        "package": "0603",
+        "spec": {
+          "ohms": 4700,
+          "pct": 1,
+          "mW": 100,
+          "V": 75,
+          "ppm": 100,
+          "film": "thick",
+          "low": -55,
+          "high": 155
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C23162.html"
+      },
+      "C2846678": {
+        "model": "0603B104K160NT",
+        "brand": "FH",
+        "label": "风华高科",
+        "region": "MAINLAND",
+        "brandSource": "https://www.fhcomp.com/zh-cn/gsjs/",
+        "factory": null,
+        "kind": "C",
+        "package": "0603",
+        "spec": {
+          "nF": 100,
+          "pct": 10,
+          "dielectric": "X7R",
+          "V": 16
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C2846678.html"
+      },
+      "C2907034": {
+        "model": "FRC0603F4701TS",
+        "brand": "FOJAN",
+        "label": "富捷",
+        "region": "MAINLAND",
+        "brandSource": "https://www.fojan.cn/AboutStd.html",
+        "factory": null,
+        "kind": "R",
+        "package": "0603",
+        "spec": {
+          "ohms": 4700,
+          "pct": 1,
+          "mW": 100,
+          "V": 75,
+          "ppm": 100,
+          "film": "thick",
+          "low": -55,
+          "high": 155
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C2907034.html"
+      },
+      "C5160785": {
+        "model": "DZ254S-11-02-48",
+        "brand": "DEALON",
+        "label": "德艺隆",
+        "region": "MAINLAND",
+        "brandSource": "https://www.ickey.cn/brand/36995.html",
+        "factory": null,
+        "kind": "HEADER",
+        "package": "SMD 2.54 mm",
+        "spec": {},
+        "specURL": "https://www.lcsc.com/product-detail/C5160785.html"
+      },
+      "C5346354": {
+        "model": "CH32V003J4M6",
+        "brand": "WCH",
+        "label": "沁恒",
+        "region": "MAINLAND",
+        "brandSource": "https://www.wch.cn/about_us.html",
+        "factory": null,
+        "kind": "MCU",
+        "package": "SOP-8",
+        "spec": {},
+        "specURL": "https://www.lcsc.com/product-detail/C5346354.html"
+      },
+      "C6119883": {
+        "model": "CGA0603X7R104K160JT",
+        "brand": "HRE",
+        "label": "芯声",
+        "region": "MAINLAND",
+        "brandSource": "https://www.ameya360.com/mfrdetail/hre",
+        "factory": null,
+        "kind": "C",
+        "package": "0603",
+        "spec": {
+          "nF": 100,
+          "pct": 10,
+          "dielectric": "X7R",
+          "V": 16
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C6119883.html"
+      },
+      "C93816": {
+        "model": "0603B105K160NT",
+        "brand": "FH",
+        "label": "风华高科",
+        "region": "MAINLAND",
+        "brandSource": "https://www.fhcomp.com/zh-cn/gsjs/",
+        "factory": null,
+        "kind": "C",
+        "package": "0603",
+        "spec": {
+          "nF": 1000,
+          "pct": 10,
+          "dielectric": "X7R",
+          "V": 16
+        },
+        "specURL": "https://www.lcsc.com/product-detail/C93816.html"
+      }
+    },
+    "book": {
+      "mode": "REFERENCE",
+      "vendor": "LCSC",
+      "currency": "USD",
+      "date": null,
+      "accessed": "2026-12-28",
+      "taxIncluded": null,
+      "terms": "MIXED_CACHE",
+      "offers": {
+        "C5346354": {
+          "stockSnapshot": 17560,
+          "moq": 5,
+          "multiple": 5,
+          "cacheAge": "约 1 周",
+          "tiers": [
+            [
+              5,
+              2702
+            ],
+            [
+              50,
+              2142
+            ],
+            [
+              150,
+              1902
+            ],
+            [
+              500,
+              1603
+            ],
+            [
+              2500,
+              1470
+            ],
+            [
+              4000,
+              1390
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C5346354.html",
+          "moqURL": "https://www.lcsc.com/product-image/C5346354.html"
+        },
+        "C5160785": {
+          "stockSnapshot": 22280,
+          "moq": 20,
+          "multiple": 20,
+          "cacheAge": "约 3 周",
+          "tiers": [
+            [
+              20,
+              263
+            ],
+            [
+              200,
+              206
+            ],
+            [
+              600,
+              174
+            ],
+            [
+              2500,
+              149
+            ],
+            [
+              10000,
+              132
+            ],
+            [
+              20000,
+              123
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C5160785.html",
+          "moqURL": "https://www.lcsc.com/product-image/C5160785.html"
+        },
+        "C2286": {
+          "stockSnapshot": 6190900,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "当日抓取",
+          "tiers": [
+            [
+              100,
+              77
+            ],
+            [
+              1000,
+              59
+            ],
+            [
+              4000,
+              46
+            ],
+            [
+              8000,
+              40
+            ],
+            [
+              48000,
+              38
+            ],
+            [
+              100000,
+              36
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C2286.html",
+          "moqURL": "https://www.lcsc.com/product-image/C2286.html"
+        },
+        "C23162": {
+          "stockSnapshot": 10932800,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "约 1 周",
+          "tiers": [
+            [
+              100,
+              16
+            ],
+            [
+              1000,
+              13
+            ],
+            [
+              5000,
+              11
+            ],
+            [
+              10000,
+              9
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C23162.html",
+          "moqURL": "https://www.lcsc.com/product-image/C23162.html"
+        },
+        "C115325": {
+          "stockSnapshot": 1861400,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "约 3 周",
+          "tiers": [
+            [
+              100,
+              17
+            ],
+            [
+              1000,
+              13
+            ],
+            [
+              5000,
+              11
+            ],
+            [
+              10000,
+              10
+            ],
+            [
+              50000,
+              9
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C115325.html",
+          "moqURL": "https://www.lcsc.com/product-image/C115325.html"
+        },
+        "C2846678": {
+          "stockSnapshot": 54250,
+          "moq": 50,
+          "multiple": 50,
+          "cacheAge": "约 2 个月",
+          "tiers": [
+            [
+              50,
+              157
+            ],
+            [
+              500,
+              126
+            ],
+            [
+              1500,
+              109
+            ],
+            [
+              4000,
+              88
+            ],
+            [
+              24000,
+              80
+            ],
+            [
+              48000,
+              75
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C2846678.html",
+          "moqURL": "https://www.lcsc.com/it/product-detail/C2846678.html"
+        },
+        "C93816": {
+          "stockSnapshot": 637150,
+          "moq": 50,
+          "multiple": 50,
+          "cacheAge": "约 1 个月",
+          "tiers": [
+            [
+              50,
+              117
+            ],
+            [
+              500,
+              94
+            ],
+            [
+              1500,
+              81
+            ],
+            [
+              4000,
+              64
+            ],
+            [
+              24000,
+              57
+            ],
+            [
+              48000,
+              54
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C93816.html",
+          "moqURL": "https://www.lcsc.com/product-image/C93816.html"
+        },
+        "C2907034": {
+          "stockSnapshot": 4416200,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "约 2 个月",
+          "tiers": [
+            [
+              100,
+              22
+            ],
+            [
+              1000,
+              18
+            ],
+            [
+              5000,
+              17
+            ],
+            [
+              10000,
+              14
+            ],
+            [
+              50000,
+              13
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C2907034.html",
+          "moqURL": "https://www.lcsc.com/pl/product-detail/C2907034.html"
+        },
+        "C116693": {
+          "stockSnapshot": 2705900,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "约 1 个月",
+          "tiers": [
+            [
+              100,
+              36
+            ],
+            [
+              1000,
+              28
+            ],
+            [
+              5000,
+              23
+            ],
+            [
+              10000,
+              21
+            ],
+            [
+              50000,
+              19
+            ]
+          ],
+          "url": "https://www.lcsc.com/product-image/C116693.html",
+          "moqURL": "https://www.lcsc.com/product-image/C116693.html"
+        },
+        "C6119883": {
+          "stockSnapshot": 37300,
+          "moq": 100,
+          "multiple": 100,
+          "cacheAge": "约 3 个月",
+          "tiers": [
+            [
+              100,
+              74
+            ],
+            [
+              1000,
+              58
+            ],
+            [
+              4000,
+              49
+            ],
+            [
+              8000,
+              44
+            ],
+            [
+              48000,
+              39
+            ],
+            [
+              100000,
+              37
+            ]
+          ],
+          "url": "https://www.lcsc.com/de/product-detail/C6119883.html",
+          "moqURL": "https://www.lcsc.com/de/product-detail/C6119883.html"
+        }
+      }
+    },
+    "bookSHA256": "94082dce288d077f7178c11c93cd27d5c7c796f3ccfbe6518dc5079f133b46b4",
+    "options": [
+      {
+        "id": "C23162_C2846678",
+        "changes": {},
+        "mainland": 9,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "0603B104K160NT",
+            "supplier": "C2846678",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "0603WAF4701T5E",
+            "supplier": "C23162",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "0603WAF4701T5E",
+            "supplier": "C23162",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 336600,
+        "delta": 0,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C23162": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "0603WAF4701T5E",
+            "subtotal": 3200,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 16
+          },
+          "C2846678": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "0603B104K160NT",
+            "subtotal": 15700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 157
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "ORIGINAL"
+      },
+      {
+        "id": "C23162_C6119883",
+        "changes": {
+          "C2846678": "C6119883"
+        },
+        "mainland": 9,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "CGA0603X7R104K160JT",
+            "supplier": "C6119883",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "0603WAF4701T5E",
+            "supplier": "C23162",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "0603WAF4701T5E",
+            "supplier": "C23162",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 328300,
+        "delta": -8300,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C23162": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "0603WAF4701T5E",
+            "subtotal": 3200,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 16
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C6119883": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "CGA0603X7R104K160JT",
+            "subtotal": 7400,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 74
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "PART_REVIEW_REQUIRED"
+      },
+      {
+        "id": "C2907034_C2846678",
+        "changes": {
+          "C23162": "C2907034"
+        },
+        "mainland": 11,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "0603B104K160NT",
+            "supplier": "C2846678",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "FRC0603F4701TS",
+            "supplier": "C2907034",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "FRC0603F4701TS",
+            "supplier": "C2907034",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 337800,
+        "delta": 1200,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C2846678": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "0603B104K160NT",
+            "subtotal": 15700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 157
+          },
+          "C2907034": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "FRC0603F4701TS",
+            "subtotal": 4400,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 22
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "PART_REVIEW_REQUIRED"
+      },
+      {
+        "id": "C2907034_C6119883",
+        "changes": {
+          "C23162": "C2907034",
+          "C2846678": "C6119883"
+        },
+        "mainland": 11,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "CGA0603X7R104K160JT",
+            "supplier": "C6119883",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "FRC0603F4701TS",
+            "supplier": "C2907034",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "FRC0603F4701TS",
+            "supplier": "C2907034",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 329500,
+        "delta": -7100,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C2907034": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "FRC0603F4701TS",
+            "subtotal": 4400,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 22
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C6119883": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "CGA0603X7R104K160JT",
+            "subtotal": 7400,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 74
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "PART_REVIEW_REQUIRED"
+      },
+      {
+        "id": "C116693_C2846678",
+        "changes": {
+          "C23162": "C116693"
+        },
+        "mainland": 11,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "0603B104K160NT",
+            "supplier": "C2846678",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "RS-03K4701FT",
+            "supplier": "C116693",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "RS-03K4701FT",
+            "supplier": "C116693",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 340600,
+        "delta": 4000,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C116693": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "RS-03K4701FT",
+            "subtotal": 7200,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 36
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C2846678": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "0603B104K160NT",
+            "subtotal": 15700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 157
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "PART_REVIEW_REQUIRED"
+      },
+      {
+        "id": "C116693_C6119883",
+        "changes": {
+          "C23162": "C116693",
+          "C2846678": "C6119883"
+        },
+        "mainland": 11,
+        "rows": [
+          {
+            "ref": "U1",
+            "value": "CH32V003J4M6",
+            "model": "CH32V003J4M6",
+            "supplier": "C5346354",
+            "original": "C5346354"
+          },
+          {
+            "ref": "J1",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "C1",
+            "value": "100n",
+            "model": "CGA0603X7R104K160JT",
+            "supplier": "C6119883",
+            "original": "C2846678"
+          },
+          {
+            "ref": "C2",
+            "value": "1u",
+            "model": "0603B105K160NT",
+            "supplier": "C93816",
+            "original": "C93816"
+          },
+          {
+            "ref": "J2",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J3",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "J4",
+            "value": "1x02",
+            "model": "DZ254S-11-02-48",
+            "supplier": "C5160785",
+            "original": "C5160785"
+          },
+          {
+            "ref": "R1",
+            "value": "4k7",
+            "model": "RS-03K4701FT",
+            "supplier": "C116693",
+            "original": "C23162"
+          },
+          {
+            "ref": "R2",
+            "value": "4k7",
+            "model": "RS-03K4701FT",
+            "supplier": "C116693",
+            "original": "C23162"
+          },
+          {
+            "ref": "R3",
+            "value": "1k",
+            "model": "RS-03K1001FT",
+            "supplier": "C115325",
+            "original": "C115325"
+          },
+          {
+            "ref": "D1",
+            "value": "RED",
+            "model": "KT-0603R",
+            "supplier": "C2286",
+            "original": "C2286"
+          }
+        ],
+        "amount": 332300,
+        "delta": -4300,
+        "lines": {
+          "C115325": {
+            "refs": [
+              "R3"
+            ],
+            "need": 100,
+            "model": "RS-03K1001FT",
+            "subtotal": 1700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 17
+          },
+          "C116693": {
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "need": 200,
+            "model": "RS-03K4701FT",
+            "subtotal": 7200,
+            "orderQty": 200,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 36
+          },
+          "C2286": {
+            "refs": [
+              "D1"
+            ],
+            "need": 100,
+            "model": "KT-0603R",
+            "subtotal": 7700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 77
+          },
+          "C5160785": {
+            "refs": [
+              "J1",
+              "J2",
+              "J3",
+              "J4"
+            ],
+            "need": 400,
+            "model": "DZ254S-11-02-48",
+            "subtotal": 82400,
+            "orderQty": 400,
+            "extra": 0,
+            "threshold": 200,
+            "unit": 206
+          },
+          "C5346354": {
+            "refs": [
+              "U1"
+            ],
+            "need": 100,
+            "model": "CH32V003J4M6",
+            "subtotal": 214200,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 2142
+          },
+          "C6119883": {
+            "refs": [
+              "C1"
+            ],
+            "need": 100,
+            "model": "CGA0603X7R104K160JT",
+            "subtotal": 7400,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 100,
+            "unit": 74
+          },
+          "C93816": {
+            "refs": [
+              "C2"
+            ],
+            "need": 100,
+            "model": "0603B105K160NT",
+            "subtotal": 11700,
+            "orderQty": 100,
+            "extra": 0,
+            "threshold": 50,
+            "unit": 117
+          }
+        },
+        "missing": {},
+        "review": "PART_REVIEW_REQUIRED"
+      }
+    ],
+    "lowest": "C23162_C6119883",
+    "mainlandLowest": "C2907034_C6119883",
+    "verifiedSavings": null,
+    "boardQuote": "INCOMPLETE",
+    "evidenceVerified": false,
+    "allowPurchase": false,
+    "release": false
+  }
+}

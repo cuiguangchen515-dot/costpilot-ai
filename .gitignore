@@ -133,3 +133,7 @@ Muse_return*
 !brain/templates/CP73_MCU_NATIVE.epro2
 !brain/templates/CP73_AMP_NATIVE.epro2
 /web/
+
+# RC1 offline examples with generated owner fields only
+!product/rc1/inputs/samples/led.epro2
+!product/rc1/inputs/samples/four.epro2

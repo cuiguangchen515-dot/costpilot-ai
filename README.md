@@ -1,5 +1,15 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[Windows V1.0 RC1 · S81 试用版](docs/S81_CLOSEOUT.md)** · 支持离线工作台、受限自然语言修改、工程重开、参考核价与嘉立创工程导出。正式发布标志为 `release=false`。同一 LED 样例的两张 PCB 面板均显示 126 项、零问题、零飞线，完整操作顺序保留现场记录。整板报价不完整。
+
+## 如何运行 RC1
+
+- 已有 Windows 候选包时，完整解压并安装 Python 3.11+，双击解压目录内的 `CostPilot/Start.cmd`。使用前请看[使用说明](product/rc1/README.txt)。
+- 从本分支克隆时，按[源码构建与离线自检](docs/S81_BUILD.md)生成同一候选包。仓库根目录的 `Start.cmd` 属于早期 BUS6 工具。
+- 近期记录包括 [S67–S69 备选料与核价](docs/S69_CLOSEOUT.md)、[S70–S72 多轮指令](docs/S72_CLOSEOUT.md)、[S73–S75 原理图与 PCB 联动](docs/S75_CLOSEOUT.md)、[S76–S78 综合验收](docs/S78_CLOSEOUT.md)和 [S79–S81 打包说明](docs/S81_RC1.md)。
+
+## 阶段记录
+
 **[S64–S66 布局与四层工程](docs/S66_CLOSEOUT.md)** · CP66 四层样例原生结构、双轮 DRC 和四张单层图均通过。release=false。
 
 **[S61–S63 MCU 最小系统](docs/S63_CLOSEOUT.md)** · LED 原生复核及工作台五项高亮补验通过。release=false。
