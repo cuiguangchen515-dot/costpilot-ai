@@ -168,6 +168,58 @@ class TestIntake(unittest.TestCase):
             self.assertEqual(len(intake.assist('输入5V',True,Model())['proposals']),1)
         finally:intake.AI_ENABLED=False
 
+    def test_robot_intake(self):
+        docs=[doc(f.name,f.read_bytes()) for f in sorted((ROOT/'replay').iterdir())]
+        p=dict(project(),note='',docs=docs)
+        r=call('review',project=p)['review']
+        self.assertEqual(set(r['questions']),{'input'})
+        self.assertEqual({x['value'] for x in r['evidence']['input']},{'12 V','24 V'})
+        self.assertTrue(any('U2' in warning and '数量为 2' in warning for warning in r['notices']))
+        self.assertEqual(r['parts'][1]['quantity'],'2')
+        call('confirm',False,project=p)
+        p['answers']['input']='24 V'
+        pack=call('save',project=p)['file']
+        reopened=call('open',file=pack)['project']
+        self.assertFalse(reopened['ack'])
+        reopened['ack']=True
+        final=call('confirm',project=reopened)['file']
+        self.assertEqual(final['normalized']['input_V'],[24,24])
+        v=final['requirements']
+        self.assertEqual(v['controller'],'STM32G474')
+        self.assertEqual(v['current'],'峰值 3 A')
+        self.assertEqual(v['pins'],'PA0 → 编码器 A 相；PA1 → 编码器 B 相')
+        self.assertEqual(v['interfaces'],'CAN；编码器；电机驱动接口')
+        self.assertEqual(v['placement'],'电机驱动接口靠下侧；安装孔 M3 四角')
+        self.assertEqual(v['budget'],'180 CNY / 块')
+        self.assertEqual(v['quantity'],'20')
+        self.assertEqual(v['layers'],'4 层')
+        self.assertEqual(v['board'],'80 × 60 mm')
+        self.assertEqual(len(final['evidence']['pins']),2)
+
+    def test_distinct_phases(self):
+        p=project()
+        p['note']+='PA0 接编码器 A 相，PA0 接编码器A相。'
+        self.assertEqual(call('confirm',project=p)['file']['requirements']['pins'],'PA0 → 编码器 A 相')
+        p['note']+='PA0 接编码器 B 相。'
+        self.assertIn('pins',call('review',project=p)['review']['questions'])
+        call('confirm',False,project=p)
+        p['answers']['pins']='PA0 → 编码器 B 相'
+        self.assertEqual(call('confirm',project=p)['file']['requirements']['pins'],p['answers']['pins'])
+
+    def test_phase_and_position_variants(self):
+        for label in ['编码器 Z 相','编码器 A+','编码器B-','encoder A','编码器A通道']:
+            p=project()
+            p['note']+='GPIO4 接'+label+'，接口在上侧。峰值电流 350 mA。'
+            r=call('confirm',project=p)['file']['requirements']
+            self.assertEqual(r['pins'],'GPIO4 → '+label)
+            self.assertEqual(r['placement'],'接口在上侧')
+            self.assertEqual(r['current'],'峰值 0.35 A')
+        p=project()
+        p['note']+='峰值电流 3 A，持续电流 1 A。'
+        self.assertIn('current',call('review',project=p)['review']['questions'])
+        p['answers']['current']='峰值 3 A，持续 1 A'
+        self.assertEqual(call('confirm',project=p)['file']['requirements']['current'],'峰值 3 A,持续 1 A')
+
     def test_http_contract(self):
         # Run real POST routing without binding a port or using the network.
         def req(body,origin='http://127.0.0.1:8181'):

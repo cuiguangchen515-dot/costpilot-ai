@@ -21,11 +21,14 @@ FIELDS={
 REQUIRED={'purpose','controller','input','interfaces','board','quantity'}
 MULTI={'interfaces','pins','placement','sourcing','extra','purpose'}
 MODEL=r'(?<![A-Z0-9])(?:ESP32(?:[-_][A-Z0-9]+)*|STM32[A-Z0-9\-]+|CH32[A-Z0-9\-]+|RP2040|RP2350|ATMEGA[A-Z0-9-]+|GD32[A-Z0-9-]+|STC[0-9][A-Z0-9-]*|N?RF52\d+)(?![A-Z0-9])'
-PORT=r'(?<![A-Z0-9])(?:I[²2]C|IIC|UART|USART|SPI|CAN(?:-FD)?|RS[- ]?485|USB(?:[- ]?(?:TYPE[- ]?)?C)?|TYPE[- ]?C|HDMI|PWM|GPIO|ADC|DAC|OLED|LCD|LED|BLE|WIFI|WI-FI|SWD|SDIO|JTAG|ETHERNET|[A-Z]{2,6}\d{2,5}[A-Z]?\b)(?![A-Z0-9])|蓝牙|蜂鸣器|显示屏|按键|继电器|以太网|温湿度传感器|红外传感器|加速度计'
+PORT=r'(?<![A-Z0-9])(?:I[²2]C|IIC|UART|USART|SPI|CAN(?:-FD)?|RS[- ]?485|USB(?:[- ]?(?:TYPE[- ]?)?C)?|TYPE[- ]?C|HDMI|PWM|GPIO|ADC|DAC|OLED|LCD|LED|BLE|WIFI|WI-FI|SWD|SDIO|JTAG|ETHERNET|[A-Z]{2,6}\d{2,5}[A-Z]?\b)(?![A-Z0-9])|蓝牙|蜂鸣器|显示屏|按键|继电器|以太网|温湿度传感器|红外传感器|加速度计|(?:光电|增量式|绝对式|磁性)?编码器|电机驱动接口|霍尔传感器'
 NUM=r'\d{1,10}(?:\.\d{1,9})?'
 VOLT=rf'(?<![.\d])({NUM})\s*(?:V?\s*[-~至–—]\s*({NUM})\s*)?(mV|V|伏)(?![A-Za-z])'
 SIZE=rf'({NUM})\s*(mm|cm|毫米|厘米)?\s*[×*xX乘]\s*({NUM})\s*(mm|cm|毫米|厘米)'
-PIN=r'(?<![A-Za-z0-9])(P[A-K]\d{1,2}|GPIO\d{1,2}|U\d+\.\d+)\s*(?:[:=→]|->|接|连接|用作|分配给)\s*([A-Za-z0-9\u4e00-\u9fff._/-]+)'
+# A space before the channel is part of the destination, not its end.
+PHASE=r'[ABZUVW]\s*(?:相|通道|[+−-])?'
+ENCODER=rf'(?:[A-Za-z0-9一-鿿_-]*编码器|encoder)\s*(?:{PHASE})(?![A-Za-z0-9])'
+PIN=r'(?<![A-Za-z0-9])(P[A-K]\d{1,2}|GPIO\d{1,2}|U\d+\.\d+)\s*(?:[:=→]|->|接|连接|用作|分配给)\s*('+ENCODER+r'|[A-Za-z0-9\u4e00-\u9fff._/+-]+)'
 ROLES=['需求','BOM','手册','图纸','旧工程','仅存档']
 
 
@@ -42,7 +45,7 @@ def scan(documents,note):
     notices=[]
     parts=[]
     limits=[]
-    assignments=defaultdict(set)
+    assignments=defaultdict(dict)
     drawing=[]
     seen=set()
     def alert(s):
@@ -124,7 +127,9 @@ def scan(documents,note):
                         record('input','–'.join(vals)+' V')
                 for m in re.finditer(rf'({NUM})\s*(mA|A|安培|毫安)(?![A-Za-z])',s,re.I):
                     if not re.search('输出|负载',s):
-                        record('current',number(float(m[1])*(.001 if m[2].lower() in ('ma','毫安') else 1))+' A')
+                        qualifiers=re.findall(r'峰值|峰间|瞬时|持续|连续|额定|最大|上限|平均|典型|静态|待机|启动|浪涌|peak|continuous|rms',s[:m.start()],re.I)
+                        mode=(qualifiers[-1]+' ') if qualifiers else ''
+                        record('current',mode+number(float(m[1])*(.001 if m[2].lower() in ('ma','毫安') else 1))+' A')
                 for m in re.finditer(SIZE,s,re.I):
                     if re.search('显示屏|屏幕|安装孔|孔距|封装|元件|模块尺寸',s) and not re.search('板框|板子|板卡|PCB',s,re.I):
                         record('placement',s)
@@ -143,9 +148,11 @@ def scan(documents,note):
                         unit='USD' if (m[1] or m[3]).upper() in ('$','USD','美元') else 'CNY'
                         record('budget',number(m[2])+' '+unit+(' / 批' if re.search('总预算|总价|整批',s) else ' / 块' if re.search('每块|单价|/块|单板|每套',s) else '（范围待确认）'))
                 if re.search('国产|品牌|替代料|立创商城|现货|供应商|进口|物料偏好',s):record('sourcing',s)
-                if re.search('安装孔|禁布|板边|靠左|靠右|左侧|右侧|顶部|底部|间距|高度|固定孔|朝向|定位孔',s):record('placement',s)
+                if re.search('安装孔|禁布|板边|靠[上下左右]|[上下左右顶底]侧|[上下左右顶底]边|顶部|底部|[上下左右]方|四角|间距|高度|固定孔|朝向|定位孔',s):record('placement',s)
                 for pin,dev in re.findall(PIN,' '+s,re.I):
-                    assignments[pin.upper()].add(dev.upper())
+                    # Keep the human-readable spelling, compare spacing-equivalent phases as one.
+                    canonical=re.sub(r'\s+','',dev).upper()
+                    dev=assignments[pin.upper()].setdefault(canonical,dev)
                     record('pins',pin.upper()+' → '+dev)
                 for x in re.findall(PORT,s,re.I):
                     if x not in models and not re.fullmatch(MODEL,x,re.I):
@@ -155,6 +162,9 @@ def scan(documents,note):
     refs=defaultdict(set)
     for part in parts:
         if part['ref']:
+            if (re.fullmatch(r'[A-Za-z]+\d+',part['ref']) and re.fullmatch(r'[1-9]\d{0,7}',part['quantity'])
+                    and int(part['quantity'])>1):
+                alert(part['source']+' · '+part['at']+' · '+part['ref']+' 只有一个位号，数量为 '+part['quantity']+'。请核对是否为备料或缺少其他位号。')
             for ref in re.split(r'[,，、\s]+',part['ref']):
                 if ref:refs[ref.upper()].add(part['model'])
     for ref,models in refs.items():

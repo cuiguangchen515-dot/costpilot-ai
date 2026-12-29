@@ -6,7 +6,7 @@ BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
 DOWNLOAD='CostPilot_Intake_Windows.zip'
-VERSION='1.1.0-intake.1'
+VERSION='1.1.0-intake.2'
 
 
 def sha(data):
@@ -86,6 +86,8 @@ def build(out,site):
     for item in sorted((BASE/'examples').iterdir()):
         if item.is_file():
             files['examples/'+item.name]=item.read_bytes()
+    for item in sorted((BASE/'replay').glob('*')):
+        files['replay/'+item.name]=item.read_bytes()
     files['VERSION.json']=json.dumps(dict(version=VERSION,base='1.0.0-rc.1',release=False,live=False,
         optionalIntakeAI='DeepSeek, explicit startup and per-request approval',files=len(files)+1),indent=2).encode()
     assert b'/api/intake' in files['web/studio.js'] and b'ci-drop' in files['web/studio.css']

@@ -1,6 +1,6 @@
 # 顾客资料与需求工作台 · 开发与复测
 
-预览版 1.1.0-intake.1。适用基线为 costpilot-ai 的 388d4fc，亦可在包含该内容的合并提交 1b9d00f 上应用。S81 原包与新预览各自校验。当前源码分支请使用 product/intake/build.py，原 product/rc1 构建清单仅适用于原 S81 提交。
+预览版 1.1.0-intake.2。适用基线为 costpilot-ai 的 388d4fc，亦可在包含该内容的合并提交 1b9d00f 上应用。S81 原包与新预览各自校验。当前源码分支请使用 product/intake/build.py，原 product/rc1 构建清单仅适用于原 S81 提交。
 
 ## 使用同包内源码
 
