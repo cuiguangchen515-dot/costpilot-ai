@@ -1,0 +1,437 @@
+{
+  "schema": "costpilot.design-input/1",
+  "name": "温室采集板",
+  "state": "REQUIREMENTS_CONFIRMED",
+  "approvedForFabrication": false,
+  "release": false,
+  "sourceDigest": "acd99edc4e52ea0f8e96bed77340c932112dc846d3b020282a0fcb734e51301b",
+  "confirmedAt": "2026-12-29T00:00:00+00:00",
+  "requirements": {
+    "purpose": "记录室内温湿度并显示超限提示",
+    "controller": "ESP32-S3",
+    "input": "5 V",
+    "current": "",
+    "interfaces": "I2C；OLED；显示屏；USB-C",
+    "board": "50 × 40 mm",
+    "layers": "2 层",
+    "placement": "USB-C 靠左侧",
+    "pins": "GPIO4 → SDA；GPIO5 → SCL",
+    "quantity": "100",
+    "budget": "35 CNY / 块",
+    "sourcing": "国产优先",
+    "materials": "",
+    "extra": ""
+  },
+  "normalized": {
+    "quantity": 100,
+    "board_mm": {
+      "width": 50.0,
+      "height": 40.0,
+      "upperBound": false
+    },
+    "input_V": [
+      5.0,
+      5.0
+    ]
+  },
+  "manualFields": [
+    "board",
+    "input"
+  ],
+  "conflictsReviewed": {
+    "input": "输入电压来自多处且不一致，请选择或填写最终值。",
+    "board": "板框尺寸来自多处且不一致，请选择或填写最终值。"
+  },
+  "sources": [
+    {
+      "name": "01_需求.md",
+      "sha256": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13",
+      "role": "需求"
+    },
+    {
+      "name": "02_结构补充.txt",
+      "sha256": "c07313fde0b44d9d0a844a1fe4b81d1c4f209624c5eaf5f01b2089507c20472f",
+      "role": "需求"
+    },
+    {
+      "name": "03_BOM.csv",
+      "sha256": "8da08dd4961454bac641108bdc7a5099f66bcde9b9a7a315ddeb4e5b9678fed6",
+      "role": "BOM"
+    },
+    {
+      "name": "04_数据手册摘录.txt",
+      "sha256": "1d7156a9e77ebabfc241d4444f387ce89cb433dc34fa572cf1745ced9bfa597f",
+      "role": "手册"
+    },
+    {
+      "name": "led.epro2",
+      "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+      "role": "旧工程"
+    }
+  ],
+  "drawingClues": [],
+  "evidence": {
+    "purpose": [
+      {
+        "value": "记录室内温湿度并显示超限提示",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "controller": [
+      {
+        "value": "ESP32-S3",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "input": [
+      {
+        "value": "5 V",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      },
+      {
+        "value": "12 V",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "样例用于验证冲突识别。电源输入 12 V。板框 55×40 mm。GPIO4 接 SDA,GPIO5 接 SCL。",
+        "id": "c07313fde0b44d9d0a844a1fe4b81d1c4f209624c5eaf5f01b2089507c20472f"
+      }
+    ],
+    "current": [],
+    "interfaces": [
+      {
+        "value": "I2C",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      },
+      {
+        "value": "OLED",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      },
+      {
+        "value": "显示屏",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      },
+      {
+        "value": "USB-C",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "board": [
+      {
+        "value": "50 × 40 mm",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      },
+      {
+        "value": "55 × 40 mm",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "样例用于验证冲突识别。电源输入 12 V。板框 55×40 mm。GPIO4 接 SDA,GPIO5 接 SCL。",
+        "id": "c07313fde0b44d9d0a844a1fe4b81d1c4f209624c5eaf5f01b2089507c20472f"
+      }
+    ],
+    "layers": [
+      {
+        "value": "2 层",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "placement": [
+      {
+        "value": "USB-C 靠左侧",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "pins": [
+      {
+        "value": "GPIO4 → SDA",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "样例用于验证冲突识别。电源输入 12 V。板框 55×40 mm。GPIO4 接 SDA,GPIO5 接 SCL。",
+        "id": "c07313fde0b44d9d0a844a1fe4b81d1c4f209624c5eaf5f01b2089507c20472f"
+      },
+      {
+        "value": "GPIO5 → SCL",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "样例用于验证冲突识别。电源输入 12 V。板框 55×40 mm。GPIO4 接 SDA,GPIO5 接 SCL。",
+        "id": "c07313fde0b44d9d0a844a1fe4b81d1c4f209624c5eaf5f01b2089507c20472f"
+      }
+    ],
+    "quantity": [
+      {
+        "value": "100",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "budget": [
+      {
+        "value": "35 CNY / 块",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "sourcing": [
+      {
+        "value": "国产优先",
+        "source": "01_需求.md",
+        "at": "行1",
+        "quote": "功能:记录室内温湿度并显示超限提示。主控 ESP32-S3,I2C 接口,OLED 显示屏。输入 5 V。板框 50×40 mm,双层板。100 套,单板预算 35 元,国产优先。USB-C 靠左侧。",
+        "id": "43a92fb19199d97d34ae3624327f4b71560aa7c0db38c6572da33adeb2752f13"
+      }
+    ],
+    "materials": [],
+    "extra": []
+  },
+  "bom": [
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行2",
+      "ref": "U1",
+      "model": "ESP32-S3",
+      "quantity": "1",
+      "package": "待确认"
+    },
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行3",
+      "ref": "R1",
+      "model": "4.7k",
+      "quantity": "1",
+      "package": "0603"
+    },
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行4",
+      "ref": "R2",
+      "model": "4.7k",
+      "quantity": "1",
+      "package": "0603"
+    }
+  ],
+  "referenceLimits": [
+    {
+      "source": "04_数据手册摘录.txt",
+      "at": "行2",
+      "quote": "Recommended operating voltage 3.0–3.6 V"
+    },
+    {
+      "source": "04_数据手册摘录.txt",
+      "at": "行3",
+      "quote": "Absolute maximum ratings 4.0 V"
+    },
+    {
+      "source": "04_数据手册摘录.txt",
+      "at": "行4",
+      "quote": "工作温度 0–50 °C"
+    }
+  ],
+  "sourceNotes": [],
+  "originalBrief": "",
+  "existingBoards": [
+    {
+      "source": "led.epro2",
+      "records": [
+        [
+          "工程",
+          "CP63_MCU_LED · 11 件 · 28 脚 · 9 网"
+        ],
+        [
+          "器件 1",
+          "U1 CP63_U1_CH32V003J4M6 CH32V003J4M6"
+        ],
+        [
+          "器件 2",
+          "J1 CP63_J1_1x02 1x02"
+        ],
+        [
+          "器件 3",
+          "C1 CP63_C1_100n 100n"
+        ],
+        [
+          "器件 4",
+          "C2 CP63_C2_1u 1u"
+        ],
+        [
+          "器件 5",
+          "J2 CP63_J2_1x02 1x02"
+        ],
+        [
+          "器件 6",
+          "J3 CP63_J3_1x02 1x02"
+        ],
+        [
+          "器件 7",
+          "J4 CP63_J4_1x02 1x02"
+        ],
+        [
+          "器件 8",
+          "R1 CP63_R1_4k7 4k7"
+        ],
+        [
+          "器件 9",
+          "R2 CP63_R2_4k7 4k7"
+        ],
+        [
+          "器件 10",
+          "R3 CP63_R3_1k 1k"
+        ],
+        [
+          "器件 11",
+          "D1 CP63_D1_RED RED"
+        ],
+        [
+          "焊盘",
+          "U1.1 → UART_RX"
+        ],
+        [
+          "焊盘",
+          "U1.2 → GND"
+        ],
+        [
+          "焊盘",
+          "U1.3 → LED_IO"
+        ],
+        [
+          "焊盘",
+          "U1.4 → V33"
+        ],
+        [
+          "焊盘",
+          "U1.5 → SDA"
+        ],
+        [
+          "焊盘",
+          "U1.6 → SCL"
+        ],
+        [
+          "焊盘",
+          "U1.7 → SWIO"
+        ],
+        [
+          "焊盘",
+          "U1.8 → UART_TX"
+        ],
+        [
+          "焊盘",
+          "J1.1 → V33"
+        ],
+        [
+          "焊盘",
+          "J1.2 → GND"
+        ],
+        [
+          "焊盘",
+          "C1.1 → V33"
+        ],
+        [
+          "焊盘",
+          "C1.2 → GND"
+        ],
+        [
+          "焊盘",
+          "C2.1 → V33"
+        ],
+        [
+          "焊盘",
+          "C2.2 → GND"
+        ],
+        [
+          "焊盘",
+          "J2.1 → UART_RX"
+        ],
+        [
+          "焊盘",
+          "J2.2 → UART_TX"
+        ],
+        [
+          "焊盘",
+          "J3.1 → SWIO"
+        ],
+        [
+          "焊盘",
+          "J3.2 → GND"
+        ],
+        [
+          "焊盘",
+          "J4.1 → SCL"
+        ],
+        [
+          "焊盘",
+          "J4.2 → SDA"
+        ],
+        [
+          "焊盘",
+          "R1.1 → V33"
+        ],
+        [
+          "焊盘",
+          "R1.2 → SCL"
+        ],
+        [
+          "焊盘",
+          "R2.1 → SDA"
+        ],
+        [
+          "焊盘",
+          "R2.2 → V33"
+        ],
+        [
+          "焊盘",
+          "R3.1 → LED_A"
+        ],
+        [
+          "焊盘",
+          "R3.2 → LED_IO"
+        ],
+        [
+          "焊盘",
+          "D1.1 → GND"
+        ],
+        [
+          "焊盘",
+          "D1.2 → LED_A"
+        ]
+      ]
+    }
+  ],
+  "cautions": [
+    "led.epro2 · 只读提取现有 PCB 的器件、网络和焊盘。未验证原理图一致性，未执行 DRC。",
+    "手册为参考资料。请区分推荐工作条件、绝对最大值与板级输入，核对封装和引脚。"
+  ],
+  "readyForAutomaticRouting": false,
+  "sample": true
+}

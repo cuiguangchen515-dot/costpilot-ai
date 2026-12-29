@@ -1,0 +1,249 @@
+{
+  "schema": "costpilot.design-input/1",
+  "name": "机械臂控制板",
+  "state": "REQUIREMENTS_CONFIRMED",
+  "approvedForFabrication": false,
+  "release": false,
+  "sourceDigest": "5317bbd44561ef331d9e312f6803ba5e7479a780f0d0bb1ffcfddb7a97a3a237",
+  "confirmedAt": "2026-12-29T00:00:00+00:00",
+  "requirements": {
+    "purpose": "六轴机械臂关节控制",
+    "controller": "STM32G474",
+    "input": "24 V",
+    "current": "峰值 3 A",
+    "interfaces": "CAN；编码器；电机驱动接口",
+    "board": "80 × 60 mm",
+    "layers": "4 层",
+    "placement": "电机驱动接口靠下侧；安装孔 M3 四角",
+    "pins": "PA0 → 编码器 A 相；PA1 → 编码器 B 相",
+    "quantity": "20",
+    "budget": "180 CNY / 块",
+    "sourcing": "",
+    "materials": "",
+    "extra": ""
+  },
+  "normalized": {
+    "quantity": 20,
+    "board_mm": {
+      "width": 80.0,
+      "height": 60.0,
+      "upperBound": false
+    },
+    "input_V": [
+      24.0,
+      24.0
+    ]
+  },
+  "manualFields": [
+    "input"
+  ],
+  "conflictsReviewed": {
+    "input": "输入电压来自多处且不一致，请选择或填写最终值。"
+  },
+  "sources": [
+    {
+      "name": "01_控制板需求.md",
+      "sha256": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d",
+      "role": "需求"
+    },
+    {
+      "name": "02_结构补充.txt",
+      "sha256": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7",
+      "role": "需求"
+    },
+    {
+      "name": "03_BOM.csv",
+      "sha256": "b16012b884504b32dc4d998f9e9b1132ace89128f5f09b9b8242c3fd092f4ac6",
+      "role": "BOM"
+    }
+  ],
+  "drawingClues": [],
+  "evidence": {
+    "purpose": [
+      {
+        "value": "六轴机械臂关节控制",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "controller": [
+      {
+        "value": "STM32G474",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "input": [
+      {
+        "value": "24 V",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "12 V",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "电源输入 12 V。板框 80×60 mm。PA0 接编码器 A 相,PA1 接编码器 B 相。",
+        "id": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7"
+      }
+    ],
+    "current": [
+      {
+        "value": "峰值 3 A",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "interfaces": [
+      {
+        "value": "CAN",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "编码器",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "电机驱动接口",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "编码器",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "电源输入 12 V。板框 80×60 mm。PA0 接编码器 A 相,PA1 接编码器 B 相。",
+        "id": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7"
+      }
+    ],
+    "board": [
+      {
+        "value": "80 × 60 mm",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "80 × 60 mm",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "电源输入 12 V。板框 80×60 mm。PA0 接编码器 A 相,PA1 接编码器 B 相。",
+        "id": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7"
+      }
+    ],
+    "layers": [
+      {
+        "value": "4 层",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "placement": [
+      {
+        "value": "电机驱动接口靠下侧",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      },
+      {
+        "value": "安装孔 M3 四角",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "pins": [
+      {
+        "value": "PA0 → 编码器 A 相",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "电源输入 12 V。板框 80×60 mm。PA0 接编码器 A 相,PA1 接编码器 B 相。",
+        "id": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7"
+      },
+      {
+        "value": "PA1 → 编码器 B 相",
+        "source": "02_结构补充.txt",
+        "at": "行1",
+        "quote": "电源输入 12 V。板框 80×60 mm。PA0 接编码器 A 相,PA1 接编码器 B 相。",
+        "id": "60b7e651b187ff7429f8a6d4e948b6f96d95b616da421ccee33569b7f6835ef7"
+      }
+    ],
+    "quantity": [
+      {
+        "value": "20",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "budget": [
+      {
+        "value": "180 CNY / 块",
+        "source": "01_控制板需求.md",
+        "at": "行1",
+        "quote": "功能:六轴机械臂关节控制,CAN 总线通信,编码器反馈。主控 STM32G474。输入 24 V,峰值电流 3 A。板框 80×60 mm,四层板。20 套,单板预算 180 元。电机驱动接口靠下侧,安装孔 M3 四角。",
+        "id": "a92ac0a8d4fe3f2251a9731f4fa9ce91fdd87bf1c2d57b582cbc9479a324248d"
+      }
+    ],
+    "sourcing": [],
+    "materials": [],
+    "extra": []
+  },
+  "bom": [
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行2",
+      "ref": "U1",
+      "model": "STM32G474",
+      "quantity": "1",
+      "package": "LQFP64"
+    },
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行3",
+      "ref": "U2",
+      "model": "DRV8874",
+      "quantity": "2",
+      "package": "HTSSOP"
+    },
+    {
+      "source": "03_BOM.csv",
+      "at": "表 行4",
+      "ref": "J1",
+      "model": "KF2EDG-5.08",
+      "quantity": "1",
+      "package": "插件"
+    }
+  ],
+  "referenceLimits": [],
+  "sourceNotes": [],
+  "originalBrief": "",
+  "existingBoards": [],
+  "cautions": [
+    "03_BOM.csv · 表 行3 · U2 只有一个位号，数量为 2。请核对是否为备料或缺少其他位号。"
+  ],
+  "readyForAutomaticRouting": false,
+  "sample": true
+}

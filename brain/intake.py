@@ -134,6 +134,9 @@ def assist(text, consent, client=None):
 
 def action(body):
     op=body.get('op')
+    if op=='plan':
+        from planning import run
+        return run(body)
     if op=='config':
         return dict(fields=FIELDS,required=sorted(REQUIRED),roles=ROLES,ai=AI_ENABLED)
     if op=='read':

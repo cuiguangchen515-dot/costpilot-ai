@@ -1,0 +1,54 @@
+.cp .pl{--ink:#173e35;--muted:#516d66;--rule:#dce6e2;padding:8px 0 44px;overflow-wrap:anywhere;color:var(--ink)}
+.cp .pl h2{font-size:24px;font-weight:700;letter-spacing:-.6px}
+.cp .pl p,.cp .pl small{color:var(--muted);line-height:1.65;font-size:13px}
+.cp .pl small{font-size:12px;display:block}
+.cp .pl-top,.cp .pl-actions,.cp .pl-check{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cp .pl-actions{justify-content:flex-start}
+.cp .pl input[hidden]{display:none}
+.cp .pl .pl-body{border:0;padding:0;margin:14px 0;min-width:0}
+.cp .pl-panel,.cp .pl-blank,.cp .pl-edit,.cp .pl-options button{background:white;border-radius:14px;border:1px solid var(--rule);padding:20px}
+.cp .pl-blank{padding:70px 18px;text-align:center;margin-top:26px}
+.cp .pl-icon{font:34px/56px Arial;width:56px;margin:0 auto 12px;border-radius:18px;background:#e1f3ea;color:var(--green)}
+.cp .pl h3{font-size:21px}
+.cp .pl-blank p{margin:12px 0 22px;font-size:14px}
+.cp .pl-spec{margin:10px 0 14px;font-size:14px}
+.cp .pl-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cp .pl-options button{display:block;text-align:left;white-space:normal;height:auto;color:var(--ink);font-weight:400}
+.cp .pl-options button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #007158;border-color:#007158;background:#f5fcf8}
+.cp .pl-options button:hover{border-color:#69a392}
+.cp .pl-options span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}
+.cp .pl-options strong{display:block;font-size:28px;font-weight:650;letter-spacing:-.5px;color:var(--green);margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.cp .pl-options strong small{display:inline;letter-spacing:0;font-weight:400}
+.cp .pl-options span:last-child{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+.cp .pl .pl-meta{margin:10px 0;font-size:12px}
+.cp .pl-check,.cp .pl-msg{padding:14px 18px;border-radius:10px;margin:12px 0;background:#e2f1eb}
+.cp .pl-check p{max-width:820px}
+.cp .pl .pl-block,.cp .pl .pl-error{background:#fff1df;color:#863b14}
+.cp .pl .pl-block p,.cp .pl .pl-stop{color:#963910}
+.cp .pl nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-bottom:16px;gap:8px}
+.cp .pl nav button{color:var(--muted);padding:8px 10px 12px;border-bottom:3px solid transparent;border-radius:0}
+.cp .pl nav button[aria-pressed=true]{border-color:var(--green);color:var(--green);background:#f5fbf8}
+.cp .pl-matrix{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px;background:#f1f6f4;border-radius:12px}
+.cp .pl-hub,.cp .pl-edges article{background:white;padding:14px;border-radius:10px;border:1px solid var(--rule)}
+.cp .pl-hub b{font-size:16px;margin:4px 0;display:block}
+.cp .pl-hub span{font-size:12px}
+.cp .pl-cpu{background:#075a49;color:white}
+.cp .pl-cpu small,.cp .pl-cpu span{color:#caebe0}
+.cp .pl-edges{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+.cp .pl-edges article{border-top:3px solid #68ab95}
+.cp .pl-edges p{margin:4px 0 8px}
+.cp .pl-scroll{overflow:auto;max-height:540px}
+.cp .pl table{width:100%;min-width:550px;border-collapse:collapse;text-align:left;font-size:13px;margin:10px 0}
+.cp .pl th,.cp .pl td{padding:11px;border-bottom:1px solid var(--rule)}
+.cp .pl th{background:#edf4f1;position:sticky;top:0}
+.cp .pl a{color:var(--green)}
+.cp .pl .pl-item{padding:10px 6px;border-bottom:1px solid var(--rule);font-size:14px}
+.cp .pl-item b{margin-right:14px}
+.cp .pl-edit{margin-top:14px}
+.cp .pl-edit .pl-actions{margin-top:12px}
+.cp .pl .pl-preset{background:#eaf4f0;border-radius:16px;padding:6px 12px;font-size:12px;color:var(--green)}
+.cp .pl input:not([type]){border:1px solid #b6cfc5;border-radius:8px;padding:10px;min-width:120px;flex:1;background:white;color:#12372c}
+.cp .pl-price{display:flex;gap:4px;align-items:center;min-width:118px}
+.cp .pl-price input:not([type]){padding:6px;min-width:64px;max-width:90px}
+.cp .pl button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:760px){.cp .pl-options,.cp .pl-matrix{grid-template-columns:1fr}.cp .pl-options button,.cp .pl-panel{padding:12px}.cp .pl nav{gap:0}.cp .pl nav button{padding:8px 6px;font-size:13px}.cp .pl-edit .pl-actions input{flex-basis:100%}.cp .pl-options strong{font-size:22px}}

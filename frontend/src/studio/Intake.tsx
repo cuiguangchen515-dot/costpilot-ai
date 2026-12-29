@@ -39,7 +39,7 @@ function Drawing({src,onMark}:{src:string,onMark:(s:string)=>void}){
     <button className="cp-outline" disabled={!word.trim()} onClick={()=>{onMark((pin?'['+pin+'] ':'')+word);setWord('');setPin('')}}>添加标注</button></div>
   </div>
 }
-export function Intake({save}:{save:(name:string,b:Blob)=>void}){
+export function Intake({save,onPlan}:{onPlan?:(file:object)=>void,save:(name:string,b:Blob)=>void}){
   const [p,set]=useState<Project>(empty),[config,C]=useState<Config>()
   const [review,R]=useState<Review>(), [busy,B]=useState(''),[msg,M]=useState(''),[err,E]=useState('')
   const [selected,S]=useState(''),[search,Q]=useState(''),[focus,F]=useState(''),[dirty,D]=useState(false)
@@ -118,11 +118,12 @@ export function Intake({save}:{save:(name:string,b:Blob)=>void}){
       M('项目已重开。已恢复提取文字与标注，原始图片需重新关联。')
     }catch{E('无法打开。请选择原样保存的 .cpbrief.json。当前项目已保留。')}finally{B('')}
   }
-  async function download(op:'save'|'confirm',readable=false){
+  async function download(op:'save'|'confirm',readable=false,go=false){
     B('正在整理文件');E('')
     try{
       const r:Response=await request({op,project:p})
       const name=(p.name.trim()||'未命名项目').replace(/[^\w\u4e00-\u9fff-]+/g,'_')
+      if(go&&onPlan){onPlan(r.file);return}
       if(readable && review && config){
         const lines=[p.name+'  ·  项目需求确认单','用于方案讨论，尚未完成电路设计与生产验证。','',
           ...Object.entries(config.fields).map(([k,[title]])=>title+'　'+(review.values[k]||'未指定')+(k in p.answers?'（人工填写）':'')),
@@ -249,7 +250,8 @@ export function Intake({save}:{save:(name:string,b:Blob)=>void}){
       {!!result?.notices.length&&<div className="ci-next">{result.notices.map((s,i)=><p key={i}>{s}</p>)}</div>}
       <div className="ci-end">
         <label><input type="checkbox" disabled={!ready} checked={p.ack} onChange={e=>{set({...p,ack:e.target.checked});D(true)}}/> 我已核对原文、参数、分歧和图纸标注</label>
-        <button className="cp-primary" disabled={!ready||!p.ack} onClick={()=>download('confirm')}>确认并导出设计输入</button>
+        {onPlan&&<button className="cp-primary" disabled={!ready||!p.ack} onClick={()=>download('confirm',false,true)}>生成三档电路方案 →</button>}
+        <button className="cp-outline" disabled={!ready||!p.ack} onClick={()=>download('confirm')}>确认并导出设计输入</button>
         <button className="cp-outline" disabled={!ready||!p.ack} onClick={()=>download('confirm',true)}>下载文字版需求确认单</button>
         {(busy||err||msg)&&<p className={err?'ci-red':''}>{busy||err||msg}</p>}
         <p>{!p.name.trim()?'请填写项目名称。':result?.needsDrawing?'请先补充看图标注。':issues.length?'请在设计参数中回答待确认问题。':'导出结构化需求，不自动生成电路。'} 保存项目可用于下次续编。</p>

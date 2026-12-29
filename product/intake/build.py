@@ -5,8 +5,8 @@ import sys, zipfile, json, hashlib, io, re
 BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
-DOWNLOAD='CostPilot_Intake_Windows.zip'
-VERSION='1.1.0-intake.2'
+DOWNLOAD='CostPilot_Planner_Windows.zip'
+VERSION='1.2.0-plan.1'
 
 
 def sha(data):
@@ -34,7 +34,7 @@ def assets(site):
 def launch():
     text=(RC/'start.py').read_text('utf8')
     text=text.replace("VERSION = '1.0.0-rc.1'","VERSION = '"+VERSION+"'")
-    text=text.replace("'brain/OFFLINE_ONLY',","'brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
+    text=text.replace("'brain/OFFLINE_ONLY',","'brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
     text=text.replace("catalog['version']==VERSION","catalog['version']=='1.0.0-rc.1'")
     text=text.replace("    args = parser.parse_args()","    parser.add_argument('--intake-ai',action='store_true')\n    args = parser.parse_args()")
     text=text.replace("    os.environ.pop('DEEPSEEK_API_KEY',None)","    if not args.intake_ai or args.check or args.verify:\n        os.environ.pop('DEEPSEEK_API_KEY',None)")
@@ -57,6 +57,13 @@ def launch():
     assert intake.confirm(project)['normalized']['quantity']==100
     project['note']+='。输入 12V'
     assert 'input' in intake.review(project)['questions']
+    import planning
+    for f in (ROOT/'demos').glob('*.design.json'):
+        result=planning.run(dict(design=json.loads(f.read_bytes())))['plan']
+        assert len(result['alternatives'])==3 and not result['release']
+        assert result['quoteStatus']=='INCOMPLETE'
+    assert len(list((ROOT/'demos').glob('*.design.json')))==2
+    print('PLANNER SELF-CHECK MATCH | two inputs, three tiers, release=false',flush=True)
     print('INTAKE SELF-CHECK MATCH | conflict blocked | release=false',flush=True)
     print('RC1 SELF-CHECK MATCH""")
     return text.encode()
@@ -73,7 +80,7 @@ def build(out,site):
         if not name.startswith('web/') and name!='brain/serve_studio.py':
             assert sha(data)==pin,name
         files[name]=data
-    for f in ('intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
+    for f in ('planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
         files['brain/'+f]=(ROOT/'brain'/f).read_bytes()
     files['start.py']=launch()
     for path,content in files.items():
@@ -82,12 +89,15 @@ def build(out,site):
     cmd=(RC/'Start.cmd').read_text('utf8')
     files['Start.cmd']=windows(cmd)
     files['Start_AI.cmd']=windows(cmd.replace('set "DEEPSEEK_API_KEY="','').replace('start.py %*','start.py --intake-ai %*'))
-    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'USER.md').read_text('utf8'))
+    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'PLANNER.md').read_text('utf8')+'\n\n'+(BASE/'USER.md').read_text('utf8'))
     for item in sorted((BASE/'examples').iterdir()):
         if item.is_file():
             files['examples/'+item.name]=item.read_bytes()
     for item in sorted((BASE/'replay').glob('*')):
         files['replay/'+item.name]=item.read_bytes()
+    for item in sorted((BASE/'demos').glob('*.design.json')):
+        files['demos/'+item.name]=item.read_bytes()
+    assert b'pl-matrix' in files['web/studio.css'] and b'pl-matrix' in files['web/studio.js']
     files['VERSION.json']=json.dumps(dict(version=VERSION,base='1.0.0-rc.1',release=False,live=False,
         optionalIntakeAI='DeepSeek, explicit startup and per-request approval',files=len(files)+1),indent=2).encode()
     assert b'/api/intake' in files['web/studio.js'] and b'ci-drop' in files['web/studio.css']
