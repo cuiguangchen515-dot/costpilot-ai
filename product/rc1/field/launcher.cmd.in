@@ -1,0 +1,16 @@
+@echo off
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "PYLAUNCHER_ALLOW_INSTALL="
+set "PYTHON_MANAGER_AUTOMATIC_INSTALL=false"
+python -I -S -B -c "import sys;sys.exit(sys.version_info[:2] < (3,11))" >nul 2>&1
+if errorlevel 1 goto launcher
+python -I -S -B -X utf8 local81.py ACTION
+goto done
+:launcher
+py -3 -I -S -B -X utf8 local81.py ACTION
+:done
+set "rc=%errorlevel%"
+if not "%rc%"=="0" echo Check the error above. Python 3.11 or later is required.
+pause
+exit /b %rc%
