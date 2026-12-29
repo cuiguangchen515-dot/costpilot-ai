@@ -1,0 +1,53 @@
+{
+  "route": "WEB",
+  "records": 2085,
+  "vias": 38,
+  "strict": "DESKTOP_NOT_RUN",
+  "folder": "NOT_RUN",
+  "pads": 49,
+  "zones": 5,
+  "reopen": "REOPEN_DRC_CLEAN",
+  "sha256": "dac11eb6451f323a070727d8194c36e8550fe4156c9d944ddbfbfc0344a54b89",
+  "release": false,
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "case": "CP99_R4_BUS6",
+  "version": "V4.1.128",
+  "status": "S9_FUNCTIONAL_COMPLETE",
+  "scope": "WEB_R42_EXISTING_COPY",
+  "tabObservations": [
+    "07:51:34 PCB",
+    "07:51:55 SCH only",
+    "07:52:13 PCB"
+  ],
+  "nativeDRC": [
+    {
+      "time": "2026-12-23 07:52:31",
+      "items": 126,
+      "problems": 0
+    },
+    {
+      "time": "2026-12-23 07:52:55",
+      "items": 126,
+      "problems": 0
+    }
+  ],
+  "save": "OPERATOR_REPORTED",
+  "saveConfirmation": "UNKNOWN",
+  "airwires": "UNKNOWN",
+  "repour": "NOT_RUN",
+  "desktopPrevious": "PCB_STILL_OPEN",
+  "evidence": {
+    "before.epro2": "c99168e743fd7b2aeeb78f54462bf33d45c9781c6b6719afe77fb8c8aa6f2864",
+    "open.pdf": "c2444e5d183346faac298e85ae7a70038e5f49d52dbb50edfa2f3772f6683cc6",
+    "closed.pdf": "a47112859edea6ea5aaf2f96fd3184432660da3bcd235506bb523603a39110fd",
+    "reopened.pdf": "9219b24ea35972824fb46cc831fd329dd0274c0eab3caf1eb0e83fc055e07f5c",
+    "drc1.pdf": "48d646e3ce0a49ac8419872e99276996e5c406e7ff773c00e1d99aeec42a563b",
+    "drc2.pdf": "83c7c447d34079a427463042b1ea29d23a9a07904cb02f9155e281c0a9efad77",
+    "after.epro2": "65432de33a0515798bb24d199758f6e8ac276d8845b607487e3d043401b7269e",
+    "pcb.enet": "2b1780692d314a9f10f43c42feb5d0493cff4c47b0ec3bef53c8b2e49f993cd7",
+    "schematic.enet": "e8080c28c146715e0b14dfb075573e9772c69968370e229463e8997a08afcb5b",
+    "pcb.png": "1993a7876d40c912d74bcd9a60a70b8df688b80d5bd15107f09752cc44b9d1db",
+    "notes.md": "fd9bedbbcf527b5b74432664e955a60b16b123b4038946ce0f41babfa546ec9a"
+  }
+}

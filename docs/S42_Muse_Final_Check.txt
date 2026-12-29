@@ -1,0 +1,14 @@
+CostPilot-AI · S42 只补重开后的 PCB DRC
+工程 CP42_FVL_H_G，2026-12-27，北京时间。release=false。
+
+原 drc2.pdf 的检查时间为 10:53:22，早于 11:07:41 补测首检和 11:08:44 重开。不要再截旧面板。
+
+1. 若有本次重开后已重新执行 DRC 的原图，直接返回。否则，若可确认仍是同一会话、同一份未改动的 CP42 工程，保持原理图和 PCB 都打开，切到 PCB，重新执行一次完整 DRC，等检查完成。不要在 CP39 上执行。
+2. 保留 drc_after.pdf 或清晰截图，尽量同时显示工程标识、两个标签、检查时间、检查项数、问题数和网络面板的飞线数。检查时间须晚于 2026-12-27 11:08:44。预期 126 项、0 问题、7 网、0 飞线，非零也请原样回传。可遮挡账号。
+3. 若会话已结束或无法确认连续性，请在同一份未改动的 CP42 工程中连续留存四步。首检 → 关闭两标签只剩开始页 → 重开两标签并显示原理图 → 切回 PCB 重新检查。分别保存 drc_before、closed、reopened、drc_after。遇到未保存改动请保留现场，不覆盖。
+4. 附一句说明是否同一会话、工程有无改动。无需重导、改板、重铺、重跑工作台或重测 S39.1。若已有 V1 工作台重开页，可另附展开“查看 BOM 和工程散列”的截图，缺图单独记缺。
+
+直接发原图或 PDF 即可。可选自查工具在复核存档内，需要 Python 3.11+ 和 PyMuPDF，限当前中文界面可提取文字的 PDF。
+python -B scripts/stage9/audit_s42_evidence.py --preflight drc_after.pdf
+python -B scripts/stage9/audit_s42_evidence.py --preflight drc_before.pdf closed.pdf reopened.pdf drc_after.pdf
+工具仅筛查时间和面板数值。读不到文字时直接回传原图供人工复核。

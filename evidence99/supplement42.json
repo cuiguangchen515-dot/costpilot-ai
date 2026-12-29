@@ -1,0 +1,60 @@
+{
+  "project": "CP42_FVL_H_G",
+  "release": false,
+  "verifiedSavings": null,
+  "quote": "INCOMPLETE",
+  "supplement_sha256": "6842fb9a5d4d2f8dd9090735523430034b0874e1db5a4a266c5a597dea9149ce",
+  "return_sha256": "e18b9166e65f7642ab07c44249a4446e9ee8442d5439ea3ed4dd5c13f3361a45",
+  "after_sha256": "225ba9c7a212e27756385f5a53bf7dc77ca139f62f21d56abccdc80af554a05a",
+  "files": {
+    "closed.pdf": "3095c53d8c8a09bda245b461de2120f68884fffb987b25e16204804d2fc32066",
+    "drc1.pdf": "2bf5431ec7b7faefd739cc541731cfbfd7d1a2fac75088ae5054d21e06fcf2eb",
+    "drc2.pdf": "5f6a4c745b1da6d32bb79c91c1e2c4a52d26aafee544164648892ba8cb1ae357",
+    "notes.txt": "63cf6b7a45dbeb292da4381c09f894c7113aed0c7bf35ef308b22b15f806b406",
+    "pcb.png": "6511b5e07293f5284d1d3583e2df01265f92bfae54723a91ae023b199056c3e5",
+    "previous391.pdf": "f7de44f28b00e38a546427195628bba130a447890a0920fec3e20118d1cfcdf6",
+    "reopened.pdf": "924e0489f921e149b2878998e18d73efdcc01b87e894e62c5c0b5afc373424b8",
+    "schematic.png": "92fa0482b95187f2f781dcc2263797ae2b6f52b4d31f3045a0e12d312b552f14",
+    "schematic_drc.pdf": "77e49414c3506a6cff5ab5b7051bd41f12b9f4eb041f545438a292071f5abaaf"
+  },
+  "pixels": {
+    "schematic.png": [
+      2203,
+      1518
+    ],
+    "pcb.png": [
+      2160,
+      2033
+    ]
+  },
+  "lengths_mil": {
+    "GND": 4094.2913386,
+    "IN1": 418.3070867,
+    "IN2": 418.3070867,
+    "IN3": 418.3070867,
+    "OUT1": 500.9842519,
+    "OUT2": 500.9842519,
+    "TAP3": 500.9842519
+  },
+  "captured": {
+    "closed": "2026-12-27T11:08:09+08:00",
+    "drc1": "2026-12-27T11:07:45+08:00",
+    "drc2": "2026-12-27T11:06:59+08:00",
+    "previous391": "2026-12-27T11:09:37+08:00",
+    "reopened": "2026-12-27T11:08:44+08:00",
+    "schematic_drc": "2026-12-27T11:06:49+08:00"
+  },
+  "checked": {
+    "drc1": "2026-12-27T11:07:41+08:00",
+    "drc2": "2026-12-27T10:53:22+08:00",
+    "schematic_drc": "2026-12-27T11:06:45+08:00"
+  },
+  "pcb_each": {
+    "items": 126,
+    "problems": 0,
+    "airwires": 0,
+    "nets": 7
+  },
+  "sequence": "MISSING_FRESH_POST_REOPEN_DRC",
+  "workbench_hash_expanded": "MISSING"
+}

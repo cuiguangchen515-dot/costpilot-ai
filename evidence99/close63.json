@@ -1,0 +1,177 @@
+{
+  "stage": "S61-S63",
+  "scope": "CP63 MCU ADC to LED, native LED only",
+  "status": "PASS",
+  "release": false,
+  "originalSHA256": "47d2720c2ff62ccbb9ead51fbe4525112ddd2aa1a689632aa7700b9e82431fa8",
+  "supplementSHA256": "052a24d4801b94900f9e770a9c78dcd3f3e060373900518e87fab8d362e9379d",
+  "offline": "MATCH",
+  "downloads": "MATCH",
+  "native": {
+    "project": "CP63_MCU_LED",
+    "version": "4.1.128",
+    "structure": "MATCH",
+    "enet": "MATCH",
+    "gndLayers": [
+      1,
+      2
+    ],
+    "schematicIssues": 0,
+    "pcb": {
+      "drc1": {
+        "time": "2026-12-28T10:20:48+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      },
+      "drc_after": {
+        "time": "2026-12-28T10:21:59+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      }
+    },
+    "pdfCreated": {
+      "schematic": "2026-12-28T10:19:18+08:00",
+      "pcb": "2026-12-28T10:19:28+08:00",
+      "schematic_drc": "2026-12-28T10:19:45+08:00",
+      "drc1": "2026-12-28T10:20:53+08:00",
+      "closed": "2026-12-28T10:21:19+08:00",
+      "reopened": "2026-12-28T10:21:39+08:00",
+      "drc_after": "2026-12-28T10:22:02+08:00"
+    },
+    "visualReview": "Human-readable tab strip reviewed separately: drc1 both, closed start only, reopened both.",
+    "files": {
+      "after.epro2": "f700c2290722c17a797598c1067833d7a74a43d0e1fd54169e47d1a278cc1868",
+      "closed.pdf": "d47810ab3ab0f0deccc3e28c92cefe33bcaee60d9ceec4aab0c48ae12812dfaf",
+      "drc1.pdf": "d238f223a62096a238832777a1a43d6d7102476fa945b5c77ed1a546713e2faa",
+      "drc_after.pdf": "11e29ab261e3e0eb8df82d8db584503c71c1bbe3154b12824c5e0193b0fb5875",
+      "pcb.enet": "837c5982074cac202fc7df2c9536b6a18239258ffca451737fe50fa527f893b2",
+      "pcb.pdf": "04ff27ae65d27554656cba2abe31f2cd9dd8ac474162eb87396bcbb2c78bcdce",
+      "reopened.pdf": "244b1ac509708c816ea1263b62022852fc6ebc1372a6129dd2dc304bdd24dcda",
+      "schematic.enet": "5045074cbf293624886517ea8a9c4fabe104f3e16e22084ab5ca62705be1f9b2",
+      "schematic.pdf": "925d867b240a48073757bf0873b86e4b069059555eb9d3821877e3f9d2206abf",
+      "schematic_drc.pdf": "29c2ec4041220a4f5d798f084288288dd081c5e6f1088d2eff3fbe4b43521ee0"
+    }
+  },
+  "quotes": {
+    "ADC_100": {
+      "file": "CP63_MCU_ADC.epro2",
+      "sha256": "bf5667eaee19bfd6d7e262d97a9df0ffcf3677d5762f9092d1563d77dfd125e2",
+      "counts": {
+        "parts": 10,
+        "pins": 26,
+        "nets": 8,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 10
+      },
+      "partialUSD": "9.7000",
+      "missing": [
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    },
+    "LED_100": {
+      "file": "CP63_MCU_LED.epro2",
+      "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 11
+      },
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    },
+    "LED_200": {
+      "file": "CP63_MCU_LED.epro2",
+      "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 11
+      },
+      "partialUSD": "14.7400",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    }
+  },
+  "focusBrowser": "MATCH",
+  "focus": {
+    "LED_IO": {
+      "sha256": "a63bd77d47f348e8d95b72c25d83066a0314b1419e1098c8d54bafa10a555f36",
+      "pads": [
+        "R3.2",
+        "U1.3"
+      ],
+      "traceMidpoints": 1
+    },
+    "LED_A": {
+      "sha256": "39f9d473fd1fa43b1451ca855d59db2c6bca88fce9f314e3a94a1e682d1c4632",
+      "pads": [
+        "D1.2",
+        "R3.1"
+      ],
+      "traceMidpoints": 1
+    },
+    "SWIO": {
+      "sha256": "44d4014f9420be3047f81468f1a9983578c161fa2fc86361ab23f680dd5b870d",
+      "pads": [
+        "J3.1",
+        "U1.7"
+      ],
+      "traceMidpoints": 3
+    },
+    "SCL": {
+      "sha256": "39ea4a312afdf2e522566a86059b3a9c8750ce174e9729cfac3af231524620b0",
+      "pads": [
+        "J4.1",
+        "R1.2",
+        "U1.6"
+      ],
+      "traceMidpoints": 3
+    },
+    "SDA": {
+      "sha256": "701c92dedd885d73ac38e84a9b4b677b1f30c21915c4669dbec72bb8e068e64b",
+      "pads": [
+        "J4.2",
+        "R2.1",
+        "U1.5"
+      ],
+      "traceMidpoints": 5
+    }
+  },
+  "padStates": 140,
+  "traceMidpointStates": 65,
+  "observation": "Selection labels and board views reviewed visually. Pixel checks use fixed image geometry."
+}

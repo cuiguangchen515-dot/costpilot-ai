@@ -1,0 +1,135 @@
+{
+  "stage": "S61-S63",
+  "status": "PARTIAL",
+  "release": false,
+  "returnSHA256": "47d2720c2ff62ccbb9ead51fbe4525112ddd2aa1a689632aa7700b9e82431fa8",
+  "offline": "MATCH",
+  "downloads": "MATCH",
+  "quotes": {
+    "ADC_100": {
+      "file": "CP63_MCU_ADC.epro2",
+      "sha256": "bf5667eaee19bfd6d7e262d97a9df0ffcf3677d5762f9092d1563d77dfd125e2",
+      "counts": {
+        "parts": 10,
+        "pins": 26,
+        "nets": 8,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 10
+      },
+      "partialUSD": "9.7000",
+      "missing": [
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    },
+    "LED_100": {
+      "file": "CP63_MCU_LED.epro2",
+      "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 11
+      },
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    },
+    "LED_200": {
+      "file": "CP63_MCU_LED.epro2",
+      "sha256": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+      "counts": {
+        "parts": 11,
+        "pins": 28,
+        "nets": 9,
+        "tracks": 46,
+        "vias": 8,
+        "pours": 2,
+        "channels": 11
+      },
+      "partialUSD": "14.7400",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "boardQuote": "INCOMPLETE",
+      "verifiedSavings": null
+    }
+  },
+  "focusShots": {
+    "LED_IO": "1d1ccd2e6e40ee3ff3c90803c1dc980775f073d83b1e05478885a3f9f88c63e2",
+    "LED_A": "1d1ccd2e6e40ee3ff3c90803c1dc980775f073d83b1e05478885a3f9f88c63e2",
+    "SWIO": "1d1ccd2e6e40ee3ff3c90803c1dc980775f073d83b1e05478885a3f9f88c63e2",
+    "SCL": "1d1ccd2e6e40ee3ff3c90803c1dc980775f073d83b1e05478885a3f9f88c63e2",
+    "SDA": "1d1ccd2e6e40ee3ff3c90803c1dc980775f073d83b1e05478885a3f9f88c63e2"
+  },
+  "focusBrowser": "PENDING_DISTINCT_VIEWS",
+  "native": {
+    "project": "CP63_MCU_LED",
+    "version": "4.1.128",
+    "structure": "MATCH",
+    "enet": "MATCH",
+    "gndLayers": [
+      1,
+      2
+    ],
+    "schematicIssues": 0,
+    "pcb": {
+      "drc1": {
+        "time": "2026-12-28T10:20:48+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      },
+      "drc_after": {
+        "time": "2026-12-28T10:21:59+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      }
+    },
+    "pdfCreated": {
+      "schematic": "2026-12-28T10:19:18+08:00",
+      "pcb": "2026-12-28T10:19:28+08:00",
+      "schematic_drc": "2026-12-28T10:19:45+08:00",
+      "drc1": "2026-12-28T10:20:53+08:00",
+      "closed": "2026-12-28T10:21:19+08:00",
+      "reopened": "2026-12-28T10:21:39+08:00",
+      "drc_after": "2026-12-28T10:22:02+08:00"
+    },
+    "visualReview": "Human-readable tab strip reviewed separately: drc1 both, closed start only, reopened both.",
+    "files": {
+      "after.epro2": "f700c2290722c17a797598c1067833d7a74a43d0e1fd54169e47d1a278cc1868",
+      "closed.pdf": "d47810ab3ab0f0deccc3e28c92cefe33bcaee60d9ceec4aab0c48ae12812dfaf",
+      "drc1.pdf": "d238f223a62096a238832777a1a43d6d7102476fa945b5c77ed1a546713e2faa",
+      "drc_after.pdf": "11e29ab261e3e0eb8df82d8db584503c71c1bbe3154b12824c5e0193b0fb5875",
+      "pcb.enet": "837c5982074cac202fc7df2c9536b6a18239258ffca451737fe50fa527f893b2",
+      "pcb.pdf": "04ff27ae65d27554656cba2abe31f2cd9dd8ac474162eb87396bcbb2c78bcdce",
+      "reopened.pdf": "244b1ac509708c816ea1263b62022852fc6ebc1372a6129dd2dc304bdd24dcda",
+      "schematic.enet": "5045074cbf293624886517ea8a9c4fabe104f3e16e22084ab5ca62705be1f9b2",
+      "schematic.pdf": "925d867b240a48073757bf0873b86e4b069059555eb9d3821877e3f9d2206abf",
+      "schematic_drc.pdf": "29c2ec4041220a4f5d798f084288288dd081c5e6f1088d2eff3fbe4b43521ee0"
+    }
+  }
+}

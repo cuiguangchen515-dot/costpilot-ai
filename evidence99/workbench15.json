@@ -1,0 +1,84 @@
+{
+  "workbenchSHA256": "826a1c185259ac154d50e583ddaf7f28c449db22a3b76364ea5d97e4bba03053",
+  "kitSHA256": "f41c6911f343bb031190779faafa36ad9972de73d71ace1810332ddf5be1b73e",
+  "downloads": 27,
+  "BOMrows": 67,
+  "matches": {
+    "V0": {
+      "file": "CPAI1_RC_2978864ab0.epro2",
+      "sha256": "e5abad21ecec8269f8a8332b3621d4f620e582b1ee83fdf3f3b1ca1f92faf7d7",
+      "frozen": "CPAI1_RC_4b81ebca34.epro2"
+    },
+    "V1": {
+      "file": "CP99_C5_RC_dd8143e0e10b.epro2",
+      "sha256": "c5d3f34f49fa232719c0014ab39adbdd949569e95c0a57f8847083a8a82e217a",
+      "frozen": "CP99_C5_RC_3193f33be523.epro2"
+    },
+    "V2": {
+      "file": "CP95_RC_b0c647a650df.epro2",
+      "sha256": "c9f8d64de9abb8f25b86bd3bf599b06046c80648bad4b50e60dd58ff1ecb982d",
+      "frozen": "CP95_RC_87474b84b4fa.epro2"
+    },
+    "restore-V0": {
+      "file": "CPAI1_RC_2978864ab0.epro2",
+      "sha256": "e5abad21ecec8269f8a8332b3621d4f620e582b1ee83fdf3f3b1ca1f92faf7d7",
+      "frozen": "CPAI1_RC_4b81ebca34.epro2"
+    },
+    "restore-V2": {
+      "file": "CP95_RC_b0c647a650df.epro2",
+      "sha256": "c9f8d64de9abb8f25b86bd3bf599b06046c80648bad4b50e60dd58ff1ecb982d",
+      "frozen": "CP95_RC_87474b84b4fa.epro2"
+    },
+    "undo-V1": {
+      "file": "CP99_C5_RC_dd8143e0e10b.epro2",
+      "sha256": "c5d3f34f49fa232719c0014ab39adbdd949569e95c0a57f8847083a8a82e217a",
+      "frozen": "CP99_C5_RC_3193f33be523.epro2"
+    },
+    "original": {
+      "file": "CPAI1_BUS4_6874d3e076.epro2",
+      "sha256": "dd58372af5c2ec3e671ba3524290172d0c93506ec581c588b29919533ced2a50",
+      "frozen": "CPAI1_BUS4_ea9ef76d86.epro2"
+    },
+    "partition": {
+      "file": "CP14_BUS4_c4d222f7d2.epro2",
+      "sha256": "69b08f4e49eb4b24227da96b96a617e341db02f16914fcd00aeacffc8765cc80",
+      "frozen": "CP14_BUS4_4749b5bbaa.epro2"
+    },
+    "node-copy": {
+      "file": "CP11_NODE4_91b652d966.epro2",
+      "sha256": "9a677583227421bb1b42f0789863f8efc915099f7f6293479f9de5f7aefbd322",
+      "frozen": "CP11_NODE4_25d5998f27.epro2"
+    },
+    "original-recheck": {
+      "file": "CPAI1_BUS4_6874d3e076.epro2",
+      "sha256": "dd58372af5c2ec3e671ba3524290172d0c93506ec581c588b29919533ced2a50",
+      "frozen": "CPAI1_BUS4_ea9ef76d86.epro2"
+    },
+    "node6-optimized": {
+      "file": "CP10_NODE_d7008ef3fe.epro2",
+      "sha256": "23e748598e8f19407f94359951ae25e55d2b98e270153a89383ba3e4619b72c9",
+      "frozen": "CP10_NODE_6a475b2dd8.epro2"
+    },
+    "node6-after-undo": {
+      "file": "CP14_NODE_f85418b18aa3.epro2",
+      "sha256": "9ead2ac00f652ffc5dcf3347595ca201b4b9018f9e7d948a0906773c49dda1ff",
+      "frozen": "CP14_NODE_18b62a7c183a.epro2"
+    },
+    "adc4-optimized": {
+      "file": "CP10_ADC_47628a839f.epro2",
+      "sha256": "0e7bbd47dfd71e13ba63ca952bf39227e64a952855d51c1c454bbb417c332f94",
+      "frozen": "CP10_ADC_fcaaaf9aa5.epro2"
+    },
+    "adc4-after-undo": {
+      "file": "CP14_ADC_c619bda2357c.epro2",
+      "sha256": "534ec801fc2c123a6c6ac1ad4dbd0df11202b50a104ad0ae1395074c6461d1d4",
+      "frozen": "CP14_ADC_3d15d67bb313.epro2"
+    }
+  },
+  "release": false,
+  "verifiedSavingsCNY": null,
+  "realQuote": "INCOMPLETE",
+  "originalUnboundSearch": "FAIL_ZERO_RESULTS",
+  "patchBrowser": "NOT_RUN",
+  "differentSessionImage": "step3/05-v2-tiers-scrolled.png"
+}

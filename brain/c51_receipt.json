@@ -1,0 +1,40 @@
+{
+  "project": "CP99_C5_RC_c9830f9e5f8b.epro2",
+  "returnSha256": "8b0cc626f107b63994952c16d2bfdf1962749ff0fd590144da9c9e6e7faf4eea",
+  "files": {
+    "flow.json": "9e7e2c67fc0d22f250aaeed0b31826c6f949edffd781bf7981fc449b3c6fc2cb",
+    "native-input/CP99_C5_RC_c9830f9e5f8b.epro2": "6f2be707b1e1681534c6481fd70e0e92cdae8f9f40e2f2c90273929aa2ada4d0",
+    "native-return/after.epro2": "454d96d7493cdc3f77865f8cb8d1ca0460516cb31717a65cb7c953d4f8faaa6a",
+    "native-return/before.epro2": "0409b7888eb12560fe997cc3f39cfcf6893b889af6349468b57e5e5db916f0d4",
+    "native-return/BOM.xlsx": "ed527b7ca8998ec3b6893521377cedad8f493953f7c1f45137c16ef7658a21ed",
+    "native-return/C1详情.pdf": "291dde8f9de4ca2869d41c47cd7c96c2814c33e466763d0c5ab9f08db4ebc25f",
+    "native-return/drc1.pdf": "d106e27b5467368e41175f95b261cb190c015770291ac630697ae9561e8d9f36",
+    "native-return/drc2.pdf": "fe134127ec369c4988612c1fa525f79058345d4f0752eb10ca04e636b13b0888",
+    "native-return/pcb.enet": "055158396a0fa13c5803cb7b14450d6b1ac28f42691cacc7397dd0473acf0112",
+    "native-return/pcb.png": "1838b3ee2a433317f3053764ecb2ce38fd84be4ebb97011bbd644fa6be2f57cf",
+    "native-return/schematic.enet": "03c034c17e7d97f32218ec8c44f9877854512d07732f6871b471894ca5b99da3",
+    "native-return/schematic.png": "40d509ebcee97735251932991b23c03a2e7b94dc3effb476b228b0cc88d68237",
+    "native-return/记录.md": "555e7545d1a14d49a3c597d534c9279eab6bdf60832110203edd04b69adea85f",
+    "original/CPAI1_RC_cea4e040b3.epro2": "682774433be72af51faef5e3cef6dd5f221b2d4ff097f0ca78aabdef708986e6"
+  },
+  "reader": "JLC Pro web V4.1.128",
+  "source": "Manual review of the two PDF results. Closing and reopening and airwires per Muse log.",
+  "drc": [
+    {
+      "date": "2026-12-22",
+      "time": "18:43:38",
+      "checks": 126,
+      "problems": 0,
+      "reportedAirwires": 0
+    },
+    {
+      "date": "2026-12-22",
+      "time": "18:44:49",
+      "checks": 126,
+      "problems": 0,
+      "reportedAirwires": 0
+    }
+  ],
+  "pcbPngIdenticalToC3A": true,
+  "release": false
+}

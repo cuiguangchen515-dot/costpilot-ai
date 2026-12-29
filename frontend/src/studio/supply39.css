@@ -1,0 +1,13 @@
+.supply39 .s39-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.supply39 .s39-head>small,.supply39 .s39-head small{color:#126653;font-size:13px}
+.supply39 h3{font-size:20px;letter-spacing:.02em}
+.supply39 .s39-head>span,.supply39 .s39-head>div+b{background:#e3f3ea;color:#155d48;border-radius:16px;padding:5px 12px;font-size:13px}
+.supply39 .s39-result{background:#f5faf7;border:1px solid #c6e3d6;padding:16px 18px;border-radius:12px;margin-top:15px;overflow-wrap:anywhere}
+.supply39 .s39-amount{margin-top:12px;font-size:clamp(18px,3vw,26px);font-weight:650;color:#06604b;font-variant-numeric:tabular-nums}
+.supply39 details{margin-top:12px;border-top:1px solid #dae7e0;padding-top:10px}
+.supply39 td details{margin-top:0;padding-top:0;border:0}
+.supply39 details details:not(td details){margin-left:10px}
+.supply39 .rv-scroll table{min-width:620px}
+.supply39 .b30-bar{margin-top:12px}
+.supply39 summary{font-weight:550;line-height:1.6}
+.supply39 p{overflow-wrap:anywhere}

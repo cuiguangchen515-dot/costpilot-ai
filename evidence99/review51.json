@@ -1,0 +1,236 @@
+{
+  "allowPurchase": false,
+  "altered": "BLOCKED",
+  "boardQuote": "INCOMPLETE",
+  "brandMainland": 14,
+  "changedRefs": [
+    "R11",
+    "R12",
+    "R21",
+    "R23"
+  ],
+  "demoCNY100": [
+    173,
+    167
+  ],
+  "files": {
+    "CP42_TVL_F_G.epro2": "a5f5e8f9233ca82a63d5bb10198c2b4cf2f6b905a2db247ec2b29a9cee80dad5",
+    "S51_CP42_TVL_F_G.epro2_choice.json": "ddf9c36c11f03f821c221187cdeaa803a8811a61e839744d737dcaf59e320c1b",
+    "S51_CP42_TVL_H_G.epro2_template.json": "a850db1ed7c94b3f07c48190a7b941aacee8c164ef82b03e223815b835160b8e",
+    "native/after.epro2": "5b3a62d70f61739bb805ab14bc1e3f132887e29a6cec3aa8410bb1a9566b65e0",
+    "native/closed.pdf": "9433123cfd7d709f0319c47bbec204e1f6a928179fae02a7694ba6981234d7de",
+    "native/drc1.pdf": "2eb3d3e03d852f0f6e3d3aa74c6db0c8b6909dfb356074b8a89ccb404ef5b4fc",
+    "native/drc_after.pdf": "51b89f07d3b284caa67d87b6152d86eb02b0e0e92849d1165caa3c27ffa61a59",
+    "native/pcb.enet": "3772679ad56589a56c7171da2171fe2781817f5694da5de74bc51794093dace2",
+    "native/pcb.pdf": "4b469979a2530fa97ceae035b1f904eab6c180d0edee22f17d4a3aed61e800d2",
+    "native/reopened.pdf": "e5f7f248ee13a7e951a951f06e4bf59d16b21ff9eea34831d71997136d0ee3f0",
+    "native/schematic.enet": "2e29cd024f0d6b3223a0b7cbebc01b72724785e7d389b8494747d16869af682e",
+    "native/schematic.pdf": "4df5a45048a56974fef3ac3d5bf58080bab106e988704250cbbcf616c923f419",
+    "native/schematic_drc.pdf": "2b1987b46450de773fa67f8d5c14aa075a69e03e472b2ef5703081a34d0aeaf3",
+    "offline-test.txt": "2bef35940e0913de563bdabe54c03aa4bceab35efb112607b6c2e41422b8d7b6",
+    "shots/00-home.png": "c5b8eae80dcdc00189c9f20197169829684c6a81ec4b42c02e216af28c59b5df",
+    "shots/01-reopened.png": "230b7de1cc7614fbf33c9fd95587121e4c475229db0a5457b29f740746d07f78",
+    "shots/02-record-c173.png": "95d6acf2de11ec52107690b3eeaf1ba33cea9114b2ef8c07e5f8925b829e346e",
+    "shots/03-template.png": "4b2232a2e8c7c13d5074d8204de51e74e1e71cbb5dfd68d59dd192c626951a27",
+    "shots/04-trial-170.png": "0a3dec790a41eab91c7aacb762e1a021a296ae35091ff3648e8d1bc1ba5683a3",
+    "shots/05-cap166-cleared.png": "2097118dda5b519b8cb4b150cb18f536326c6bc828f5a62fe5495eb3cb61cfeb",
+    "shots/06-cap166-over.png": "ce06f15baf8aa8ef590b09be536e96bda07de144064a4c8e3db286030a4b8ff9",
+    "shots/07-tie173.png": "779bdc40e374019985afd8cf20eea8b8990610b9d80e4b2c4867a571487cd765",
+    "shots/08-missing51.png": "537a880d4ea5939d833f28099d01c3eb676c9e10e3f3eb61c92723e3b6b5696f",
+    "shots/09-short51.png": "b773f600be82956f8c23eae3cf71e56ae35a66ec83879cbc8e2684553f6afe02",
+    "shots/10-wrongday51.png": "797b046638b8093d38075866cdec5f9f7628eb15e66ebaebe75721188975c6b8",
+    "shots/11-demo51-167.png": "780c6fba01064092f88a83c556568188c3fbae85f7500dbd0e46780b3ce066da",
+    "shots/12-confirmed-d.png": "8037784aed186525f0fced3bfc050215d5a99c79fe984df3a5b792dcf71ec428",
+    "shots/13-cap-change-download-gone.png": "5fb2d1477ee94b97c5e2adfb9bf63228a75ee061a692101f620903c5fcbad498",
+    "shots/14-choice-match-167.png": "72841443953ddec3f46b61fe2d98699392a5ceae1a8186c3883c0bf0a483cc84",
+    "shots/15-altered51-rejected.png": "41f7372491344dbebe05e9d74c52eaacccab1de306e3eb84ae9e93954fe120f7",
+    "workbench-log.txt": "ed95ccc6ccc81409cbcde4b307036c429184d2eb02cbdbc3cbadbb76b63ea890"
+  },
+  "manifest": 103,
+  "members": {
+    "CP42_TVL_F_G.epru": "2f36f2fa9c2d52f17ab1bbcb4eed97a3538292d544dcc59532834bc9e0ab88b5",
+    "project2.json": "302cb66a634ce0983e1a5a59c90991d36d3fb97ff3c5a96d59a26e2a7fc4fec2"
+  },
+  "nativeAirwireEvidence": "UNREPORTED",
+  "nativeStructure": "MATCH",
+  "panels": {
+    "canvasSHA256": {
+      "pcb": "a0acc5c59cb978e611bb167f62ea5be947dc6c314543554cce51bb147b2a6b45",
+      "reopened": "0072c77830211200ae9409a6eadc1cb9d6b681e53291641122a638c7bafa2822",
+      "schematic": "0072c77830211200ae9409a6eadc1cb9d6b681e53291641122a638c7bafa2822"
+    },
+    "checkedCN": {
+      "drc1": "17:35:34",
+      "drc_after": "17:38:21",
+      "schematic_drc": "17:34:57"
+    },
+    "pcbChecks": [
+      126,
+      126
+    ],
+    "pcbIssues": [
+      0,
+      0
+    ],
+    "savedAt": {
+      "closed": "2026-12-27T17:36:56+08:00",
+      "drc1": "2026-12-27T17:35:44+08:00",
+      "drc_after": "2026-12-27T17:38:24+08:00",
+      "pcb": "2026-12-27T17:35:22+08:00",
+      "reopened": "2026-12-27T17:37:58+08:00",
+      "schematic": "2026-12-27T17:34:47+08:00",
+      "schematic_drc": "2026-12-27T17:35:01+08:00"
+    },
+    "schematicIssues": 0
+  },
+  "release": false,
+  "replay": "MATCH",
+  "returnSHA256": "63e3eeb8633331e6063b49c4600d9e367e6ad2843345b21d6835d76212923a8d",
+  "sentSHA256": "c52cc3ad9ce584d80bb57a11548c5b3bae5385de68bf45feaa16737882da9659",
+  "shots": 16,
+  "template": "MATCH",
+  "traces": {
+    "connectedNets": 8,
+    "excluded": [
+      "pours",
+      "via paths"
+    ],
+    "gridMM": 0.0001,
+    "nativeAirwires": [
+      null,
+      null
+    ],
+    "padCentersMM": {
+      "GND": {
+        "C11.2": [
+          15.5,
+          -6.25
+        ],
+        "C12.2": [
+          23.5,
+          -6.25
+        ],
+        "D31.1": [
+          18.5,
+          -26.275
+        ],
+        "J1.2": [
+          5.95,
+          -7.24
+        ],
+        "J2.2": [
+          30.95,
+          -7.24
+        ],
+        "J3.2": [
+          5.95,
+          -17.24
+        ],
+        "J4.2": [
+          30.95,
+          -17.24
+        ],
+        "J5.2": [
+          5.95,
+          -27.24
+        ],
+        "J6.2": [
+          30.95,
+          -27.24
+        ],
+        "R23.2": [
+          18.5,
+          -16.35
+        ]
+      },
+      "IN1": {
+        "J1.1": [
+          3.05,
+          -4.7
+        ],
+        "R11.1": [
+          10.675,
+          -4.7
+        ]
+      },
+      "IN2": {
+        "J3.1": [
+          3.05,
+          -14.7
+        ],
+        "R21.1": [
+          13.675,
+          -14.7
+        ]
+      },
+      "IN3": {
+        "J5.1": [
+          3.05,
+          -24.7
+        ],
+        "R31.1": [
+          13.675,
+          -24.7
+        ]
+      },
+      "MID1": {
+        "C11.1": [
+          15.5,
+          -4.7
+        ],
+        "R11.2": [
+          12.325,
+          -4.7
+        ],
+        "R12.1": [
+          18.675,
+          -4.7
+        ]
+      },
+      "OUT1": {
+        "C12.1": [
+          23.5,
+          -4.7
+        ],
+        "J2.1": [
+          28.05,
+          -4.7
+        ],
+        "R12.2": [
+          20.325,
+          -4.7
+        ]
+      },
+      "OUT2": {
+        "J4.1": [
+          28.05,
+          -14.7
+        ],
+        "R21.2": [
+          15.325,
+          -14.7
+        ],
+        "R23.1": [
+          18.5,
+          -14.7
+        ]
+      },
+      "TAP3": {
+        "D31.2": [
+          18.5,
+          -24.7
+        ],
+        "J6.1": [
+          28.05,
+          -24.7
+        ],
+        "R31.2": [
+          15.325,
+          -24.7
+        ]
+      }
+    },
+    "topLayerTracks": 30
+  },
+  "verifiedSavings": null
+}

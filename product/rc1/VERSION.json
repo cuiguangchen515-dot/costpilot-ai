@@ -1,0 +1,15 @@
+{
+  "product": "CostPilot AI",
+  "version": "1.0.0-rc.1",
+  "date": "2026-12-29",
+  "platform": "Windows",
+  "python": ">=3.11",
+  "files": 93,
+  "live": false,
+  "release": false,
+  "boardQuote": "INCOMPLETE",
+  "source": "S78 R1",
+  "sourceSHA256": "3a0692fe1a21b07366e78f808a1aa156484a92f85548701a5ab2febb5be23dc0",
+  "nativeDRC": "NOT_RUN",
+  "verifiedSavings": null
+}

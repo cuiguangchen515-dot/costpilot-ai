@@ -1,0 +1,29 @@
+{
+  "stage": "S67-S69",
+  "scope": "CP66_4L_WORKBENCH",
+  "status": "PASS",
+  "firstReturn": "01e2db11339aaf4237934919de7218f7a57f9e43cf029e17d9652f193e831219",
+  "firstReopen": "TIMEOUT",
+  "r1Return": "eb7458f1ac450929db295e4bdf1f26798d2d435dfd99cfaf1b8057284b3c2bc7",
+  "projectSHA256": "3b413fb2a85750b7bcdda1e146656a522a2a222c3359b9753098b83ade407385",
+  "boards": 100,
+  "mode": "REFERENCE",
+  "browser": "151.0.7922.34",
+  "screens": {
+    "before": "dcccc751993a4671ebe5f4cdba3d12a3a910eab639c9ade24fe24ef2c86e8f02",
+    "cleared": "719b210f4586c32c3ea88c6852dc84db332f83d84844679a02983bd8867cdd04",
+    "demo": "4905b4d8b3fc0044464727172c7c1a2b67de440dc0b9d546b318a62046ffb6bb",
+    "cleared_demo": "719b210f4586c32c3ea88c6852dc84db332f83d84844679a02983bd8867cdd04",
+    "final": "697076535dde23f4662d4eca1a804951168ccb0f6a88b2e79a87b8ff17b15190"
+  },
+  "distinctScreens": 4,
+  "sameFileOpens": 3,
+  "publicReset": true,
+  "demoReset": true,
+  "wrongInputBeforeFinalRun": true,
+  "finalUSD10000": 336600,
+  "selected": "C23162_C2846678",
+  "boardQuote": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false
+}

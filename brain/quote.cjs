@@ -1,3 +1,100 @@
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __commonJS = (cb, mod) => function __require() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+
+// brain/quote_runner.cjs
+var require_quote_runner = __commonJS({
+  "brain/quote_runner.cjs"(exports2, module2) {
+    module2.exports = function run({ cases: cases2, compare: compare2, defaults: defaults2, items: items2, yuan: yuan2 }, input2) {
+      const { id, count, prices, rules, wire, edits } = input2;
+      if (cases2.length !== 18) throw Error("CANDIDATES");
+      const args = { ...defaults2(), count: String(count), prices, rules, wire };
+      if (!prices || typeof prices !== "object" || Array.isArray(prices) || !rules || typeof rules !== "object" || Array.isArray(rules)) throw Error("PRICE_BOOK");
+      for (const pair of Object.values(prices)) {
+        if (!Array.isArray(pair) || pair.length !== 2 || pair.some((v) => typeof v !== "string"))
+          throw Error("PRICE_PAIR");
+      }
+      const baseline = compare2(id, args);
+      const unpack = (s) => ({
+        tier: s.t,
+        width: s.c.board.width,
+        height: s.c.board.height,
+        excluded: s.removed,
+        block: s.block,
+        missing: s.quote.missing,
+        items: items2(s.c.board.parts),
+        knownCNY: yuan2(s.quote.known),
+        totalCNY: s.cost === null ? null : yuan2(s.cost),
+        note: s.note
+      });
+      const rows = baseline.rows.map(unpack);
+      if (!edits) return { rows, comparison: baseline.scope };
+      const allowed = id === "RC" ? ["R1", "C1"] : id === "LED" ? ["R1"] : [];
+      if (!Array.isArray(edits) || !allowed.length || new Set(edits.map((e) => e.ref)).size !== edits.length) throw Error("EDIT_SCOPE");
+      const saved = baseline.rows.map(({ c }) => [c.board, c.board.parts]);
+      const summarize = (s) => s.quote.rows.map((x) => ({
+        refs: x.refs,
+        supplier: x.supplier,
+        mpn: x.mpn,
+        required: x.quantity,
+        buy: x.buy,
+        channel: x.source,
+        amountCNY: x.cost === null ? null : yuan2(x.cost)
+      }));
+      function sameBoard(s) {
+        const total = (channel) => {
+          const values = s.quote.rows.map((line) => line[channel].total);
+          if (!values.length || values.some((x) => x === null)) return null;
+          const sum = values.reduce((n, v) => n + v, 0);
+          if (!Number.isSafeInteger(sum)) throw Error("TOTAL_RANGE");
+          return sum;
+        };
+        const a = total("A"), b = total("B");
+        return {
+          aCNY: a === null ? null : yuan2(a),
+          bCNY: b === null ? null : yuan2(b),
+          differenceCNY: a === null || b === null ? null : (b < a ? "-" : "") + yuan2(Math.abs(b - a)),
+          basis: "IDENTICAL_BOM_CHANNELS",
+          priceValidity: "UNVERIFIED",
+          allowPurchase: false
+        };
+      }
+      const oldLines = baseline.rows.map(summarize);
+      try {
+        for (const [board, parts] of saved) {
+          board.parts = parts.map((p) => ({ ...p }));
+          for (const { ref, old, next } of edits) {
+            const found = board.parts.filter((p2) => p2.ref === ref && !p2.dnp);
+            if (!allowed.includes(ref) || found.length !== 1) throw Error("EDIT_REF");
+            const p = found[0];
+            if (p.supplier !== old.Supplier || p.value !== old.Nominal || p.mpn !== old.Value)
+              throw Error("EDIT_BASE");
+            Object.assign(p, { supplier: next.Supplier, mpn: next.Value, value: next.Nominal });
+          }
+        }
+        const updated = compare2(id, args);
+        const result = updated.rows.map((s, i) => {
+          const old = baseline.rows[i];
+          if (old.t !== s.t) throw Error("EDIT_TIER");
+          const delta = old.cost === null || s.cost === null ? null : s.cost - old.cost;
+          return {
+            ...unpack(s),
+            previousCNY: rows[i].totalCNY,
+            deltaCNY: delta === null ? null : (delta < 0 ? "-" : "") + yuan2(Math.abs(delta)),
+            beforeLines: oldLines[i],
+            lines: summarize(s),
+            sameBoard: sameBoard(s)
+          };
+        });
+        return { rows: result, comparison: updated.scope };
+      } finally {
+        for (const [board, parts] of saved) board.parts = parts;
+      }
+    };
+  }
+});
+
 // frontend/src/stage8/layerCounts.json
 var layerCounts_default = {
   "CP8_RC_direct.zip": 2,
@@ -44,11 +141,11 @@ function offer(need, price, terms = {}) {
   if (total !== null && !Number.isSafeInteger(total)) throw Error("\u91D1\u989D\u8D85\u8FC7\u8BA1\u7B97\u8303\u56F4");
   return { min, pack, fee, buy, total };
 }
-function calculate(items2, prices2, count2, rules2 = {}) {
-  if (!/^[1-9]\d{0,3}$/.test(count2)) throw Error("\u5957\u6570\u8BF7\u8F93\u5165 1 \u81F3 9999 \u7684\u6574\u6570");
+function calculate(items2, prices, count, rules = {}) {
+  if (!/^[1-9]\d{0,3}$/.test(count)) throw Error("\u5957\u6570\u8BF7\u8F93\u5165 1 \u81F3 9999 \u7684\u6574\u6570");
   let extra = 0, known = 0, missing = 0, qty = 0, paired = 0, saved = 0;
-  const rows2 = items2.map((item) => {
-    const [left, right] = prices2[item.supplier] ?? ["", ""];
+  const rows = items2.map((item) => {
+    const [left, right] = prices[item.supplier] ?? ["", ""];
     let a, b;
     try {
       a = unit(left);
@@ -56,11 +153,11 @@ function calculate(items2, prices2, count2, rules2 = {}) {
     } catch (e) {
       throw Error(item.supplier + "\u3000" + e.message);
     }
-    const quantity = item.quantity * Number(count2);
+    const quantity = item.quantity * Number(count);
     let A, B;
     try {
-      A = offer(quantity, a, rules2[item.supplier]?.A);
-      B = offer(quantity, b, rules2[item.supplier]?.B);
+      A = offer(quantity, a, rules[item.supplier]?.A);
+      B = offer(quantity, b, rules[item.supplier]?.B);
     } catch (e) {
       throw Error(item.supplier + "\u3000" + e.message);
     }
@@ -80,7 +177,7 @@ function calculate(items2, prices2, count2, rules2 = {}) {
     return { ...item, quantity, a, b, source, cost, buy, A, B };
   });
   if (!Number.isSafeInteger(known) || !Number.isSafeInteger(saved)) throw Error("\u91D1\u989D\u8D85\u8FC7\u8BA1\u7B97\u8303\u56F4");
-  return { rows: rows2, known, missing, qty, paired, saved, extra };
+  return { rows, known, missing, qty, paired, saved, extra };
 }
 
 // frontend/src/stage8/cases.json
@@ -130,7 +227,7 @@ function compare(kind, q) {
   if (q.limit && (!/^\d{1,5}(\.\d{1,2})?$/.test(q.limit) || Number(q.limit) <= 0)) throw Error("\u9762\u79EF\u4E0A\u9650\u987B\u4E3A\u6B63\u6570\uFF0C\u6700\u591A\u4E24\u4F4D\u5C0F\u6570");
   const group = cases.filter((c) => c.case === kind);
   if (group.length !== 3 || tiers.some((t) => group.filter((c) => c.tier === t).length !== 1)) throw Error("\u5019\u9009\u5DE5\u7A0B\u96C6\u4E0D\u5B8C\u6574");
-  const rows2 = group.map((c) => {
+  const rows = group.map((c) => {
     const b = c.board, t = c.tier, connector = t !== "direct", clamp = t === "guard", area = b.width * b.height;
     const block = [];
     const quote = calculate(items(b.parts), q.prices, q.count, q.rules);
@@ -148,27 +245,14 @@ function compare(kind, q) {
     const note = t === "direct" ? "\u4E0D\u88C5 " + removed.join("\u3001") + "\uFF0C\u4FDD\u7559\u710A\u76D8\u3002\u9700\u53E6\u8BA1\u710A\u7EBF\u4EBA\u5DE5\u3001\u5E94\u529B\u91CA\u653E\u548C\u63A5\u7EBF\u590D\u6838\u3002" : t === "guard" ? "TVS1 \u63A5\u5728 " + line + " \u548C GND \u4E4B\u95F4\u3002\u4EC5\u4E3A\u5019\u9009\u9632\u62A4\uFF0C\u9700\u590D\u6838\u94B3\u4F4D\u3001\u7535\u5BB9\u548C\u6CC4\u653E\u8DEF\u5F84\u3002" : "\u4FDD\u7559\u5168\u90E8\u8FDE\u63A5\u5668\u548C\u539F\u529F\u80FD\u5143\u4EF6\u3002\u672A\u52A0\u5165\u53E3 TVS\uFF0C\u5916\u90E8\u73AF\u5883\u98CE\u9669\u9700\u590D\u6838\u3002";
     return { c, t, connector, clamp, area, line, note, removed, block, fee, cost, quote, front: false };
   });
-  const feasible = rows2.filter((r2) => !r2.block.length);
-  const fullyPriced = feasible.length > 0 && feasible.every((r2) => r2.cost !== null) && !rows2.some((r2) => r2.block.length === 1 && r2.block[0] === "\u9884\u7B97\u7F3A\u4EF7");
+  const feasible = rows.filter((r) => !r.block.length);
+  const fullyPriced = feasible.length > 0 && feasible.every((r) => r.cost !== null) && !rows.some((r) => r.block.length === 1 && r.block[0] === "\u9884\u7B97\u7F3A\u4EF7");
   const scope = comparisonScope(group);
-  return { rows: rows2, fullyPriced, winner: null, feasible: feasible.length, scope };
+  return { rows, fullyPriced, winner: null, feasible: feasible.length, scope };
 }
 
 // brain/quote.ts
 var import_node_fs = require("node:fs");
-var { id, count, prices, rules, wire } = JSON.parse((0, import_node_fs.readFileSync)(0, "utf8"));
-var r = compare(id, { ...defaults(), count: String(count), prices, rules, wire });
-var rows = r.rows.map((s) => ({
-  tier: s.t,
-  width: s.c.board.width,
-  height: s.c.board.height,
-  excluded: s.removed,
-  block: s.block,
-  missing: s.quote.missing,
-  items: items(s.c.board.parts),
-  knownCNY: yuan(s.quote.known),
-  totalCNY: s.cost === null ? null : yuan(s.cost),
-  note: s.note
-}));
-if (cases.length !== 18) throw Error("CANDIDATES");
-console.log(JSON.stringify({ rows, comparison: r.scope }));
+var input = JSON.parse((0, import_node_fs.readFileSync)(0, "utf8"));
+var runner = require_quote_runner();
+console.log(JSON.stringify(runner({ cases, compare, defaults, items, yuan }, input)));

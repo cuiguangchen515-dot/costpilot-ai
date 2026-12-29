@@ -1,0 +1,126 @@
+{
+  "stage": "S64-S66",
+  "status": "PARTIAL",
+  "release": false,
+  "returnSHA256": "521776304c9dad3217d67e129f99887b581dde3a1822d58a9d847931fb575988",
+  "exports": "MATCH",
+  "workbenchViews": {
+    "all": "eb398d5bed892fcd15aea416f30b274c8e450f65aa496aa092444184f6bfcdc9",
+    "top": "1fa15e867b3d754bf5d10b402bad0e7d921dfc152efe5108064de630e9d51987",
+    "in1": "50df5074fdaddf9bde3b5478dade84a37313791202d19a69298725a2bca0896d",
+    "in2": "a3971744e4dbc24e1ce375db5a299538f948f20e0623e1697a5aa1c12db33eda",
+    "bottom": "9d7130f57c91452f7283462a55041f8455d5187ad360826b0a4e9d8be22037ff"
+  },
+  "quotes": {
+    "2L_100": {
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 218.51,
+      "fileSHA256": "36e4fd2830ecc0e14ed64bb53864581d166870d13b217d501bf3ac96a658984e"
+    },
+    "4L_100": {
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 213.74,
+      "fileSHA256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    },
+    "4L_200": {
+      "partialUSD": "14.7400",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 213.74,
+      "fileSHA256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    }
+  },
+  "pcbProject": "CP66_MCU_4L",
+  "nativeStructure": "MATCH",
+  "enet": "MATCH",
+  "fills": {
+    "1": {
+      "net": "GND",
+      "innerPaths": 10
+    },
+    "15": {
+      "net": "GND",
+      "innerPaths": 3,
+      "offNetViaClearances": 3
+    },
+    "16": {
+      "net": "V33",
+      "innerPaths": 5,
+      "offNetViaClearances": 5
+    },
+    "2": {
+      "net": "GND",
+      "innerPaths": 3,
+      "offNetViaClearances": 3
+    }
+  },
+  "checks": {
+    "version": "4.1.128",
+    "schematicIssues": 0,
+    "pcb": {
+      "drc1": {
+        "time": "2026-12-28T14:33:14+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      },
+      "drc_after": {
+        "time": "2026-12-28T14:34:59+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      }
+    },
+    "pdfCreated": {
+      "closed": "2026-12-28T14:33:42+08:00",
+      "drc1": "2026-12-28T14:33:18+08:00",
+      "drc_after": "2026-12-28T14:35:04+08:00",
+      "layers": "2026-12-28T14:31:02+08:00",
+      "pcb": "2026-12-28T14:30:02+08:00",
+      "reopened": "2026-12-28T14:34:41+08:00",
+      "schematic": "2026-12-28T14:30:12+08:00",
+      "schematic_drc": "2026-12-28T14:30:26+08:00"
+    }
+  },
+  "nativeHashes": {
+    "after.epro2": "426382f14609e5342f8d7769e3f7c8e0ac8f29557fe1c6594aada5fd52a42ba4",
+    "closed.pdf": "0111737f36ae6b8ec18124db155068243e8367e6d2cca424fe700e53352c1892",
+    "drc1.pdf": "efa11f8f0fd312ed2c39485afd38ee8eca2f8024163337c0a81a97f72038686a",
+    "drc_after.pdf": "6475297e1399b61f4f85bcf774e1ed25b1045365f078df801bba1195ded6d11d",
+    "layers.pdf": "a36a65db3c96b80eae33aee555836d184a47d4b2779dabd35d2b6a1fd6136fcb",
+    "pcb.enet": "238c9648faad8c15758cec007fa9a33e591c6febe0ab550abaadb1eb6d2ddb0c",
+    "pcb.pdf": "7090073e2ce31dc48a734fd6bf62d84671334c82eae15fb24a1a43176322bdf6",
+    "reopened.pdf": "9725cfebc29f37de323ec99e42b46c51a99381041fea942ee7f3099f7c437a17",
+    "schematic.enet": "40a81e96e81b3702a0c02eb67b8f0e65456c4d3a280500a4ec1541276f9e15f5",
+    "schematic.pdf": "ec4ccf9f8ae0c6924187c14f8e2743721b016dc54404bd1db094b08a159fd68f",
+    "schematic_drc.pdf": "d53d19705c99e2ba141d799fc582537e3455baa96bce97bbc620a2602c5ffa56"
+  },
+  "manualReview": "Both tabs -> Start only -> both tabs. Five workbench views checked.",
+  "pending": [
+    "native isolated views of TOP, In1.Cu, In2.Cu, BOTTOM"
+  ]
+}

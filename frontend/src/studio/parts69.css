@@ -1,0 +1,16 @@
+.p69 .p69-note{border-left:4px solid #247463;padding:10px 14px;background:#eff8f5;color:#15463f;margin:14px 0;overflow-wrap:anywhere}
+.p69 .p69-note p{margin:5px 0}
+.p69-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px;margin:14px 0}
+.cp .a60 .p69-grid button{display:block;height:auto;white-space:normal;padding:13px;text-align:left;background:white;border:1px solid #a9c6c1;color:#214e46;line-height:1.65}
+.cp .a60 .p69-grid button[aria-pressed=true],.cp .a60 .p69-grid button:hover{background:#0a594d;color:white;border-color:#0a594d}
+.p69-grid span,.p69-grid strong,.p69-grid em{display:block;color:inherit;font-style:normal}
+.p69-grid strong{font-size:19px;font-variant-numeric:tabular-nums}
+.p69-grid em{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.p69 table{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cp .p69 a{color:#075d56;text-decoration:underline}
+.p69 .rv-scroll{margin-bottom:16px;overflow:auto}
+.p69 details{margin-top:14px}
+.p69 input{max-width:100%}
+.p78{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0}
+.p78 small{flex:1 1 280px;overflow-wrap:anywhere}
+.p69 .p78-pass{background:#e6f5ec;color:#0d5737;border-left:3px solid #18785d;padding:10px 14px;line-height:1.6}

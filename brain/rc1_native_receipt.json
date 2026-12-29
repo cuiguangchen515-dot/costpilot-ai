@@ -1,0 +1,152 @@
+{
+  "status": "NATIVE_REVIEW_MATCH_WITH_NOTES",
+  "release": false,
+  "verifiedSavingsCNY": null,
+  "R42": "PCB_STILL_OPEN",
+  "reader": "嘉立创 EDA 专业版网页 V4.1.128",
+  "source": "DRC screen PDFs and native PNGs visually reviewed. Reopen and zero airwires from Muse notes and review.json.",
+  "cases": {
+    "LED": {
+      "file": "CP99_LED_REVIEW.epro2",
+      "family": "LED",
+      "sha256": "308b4bb479c23a89943ac0ce1ef921311d1451cd85076273ea9778b3df8ffeeb",
+      "counts": {
+        "parts": 3,
+        "pins": 6,
+        "nets": 3,
+        "tracks": 6,
+        "vias": 4,
+        "pours": 2,
+        "channels": 3
+      },
+      "score": 94.8,
+      "layers": 2,
+      "drc": [
+        {
+          "at": "2026-12-22 23:50:25",
+          "checked": 126,
+          "problems": 0
+        },
+        {
+          "at": "2026-12-22 23:51:27",
+          "checked": 126,
+          "problems": 0
+        }
+      ],
+      "observations": "两个 ANODE 标记均在边框内。PCB 三个位号清晰，原理图留白较多。",
+      "unbound": 1,
+      "frame": "CP7_LED",
+      "airwiresReported": [
+        0,
+        0
+      ],
+      "reopenedReported": true
+    },
+    "BUS4": {
+      "file": "CP99_BUS4_REVIEW.epro2",
+      "family": "BUS4",
+      "sha256": "e86ecda5d955bcb0bf9d35aef48ee240c84a56520b7d4d563100e1744ac07682",
+      "counts": {
+        "parts": 12,
+        "pins": 49,
+        "nets": 9,
+        "tracks": 113,
+        "vias": 33,
+        "pours": 4,
+        "channels": 12
+      },
+      "score": 88.6,
+      "layers": 4,
+      "drc": [
+        {
+          "at": "2026-12-22 23:56:03",
+          "checked": 126,
+          "problems": 0
+        },
+        {
+          "at": "2026-12-22 23:56:53",
+          "checked": 126,
+          "problems": 0
+        }
+      ],
+      "observations": "J1 与标题已分开。C1 附近的过孔、位号和走线可分辨。原理图内容集中在上半页。",
+      "unbound": 12,
+      "frame": "CP99_BUS4_BASE",
+      "airwiresReported": [
+        0,
+        0
+      ],
+      "reopenedReported": true
+    },
+    "NODE6": {
+      "file": "CP99_NODE6_REVIEW.epro2",
+      "family": "NODE6",
+      "sha256": "9f11beefd0c33ebf0ea9e5b8bdc90e7b21b8c2c245f29b4d377979b8b56e71c2",
+      "counts": {
+        "parts": 42,
+        "pins": 142,
+        "nets": 35,
+        "tracks": 275,
+        "vias": 98,
+        "pours": 5,
+        "channels": 42
+      },
+      "score": 90.2,
+      "layers": 6,
+      "drc": [
+        {
+          "at": "2026-12-23 00:02:11",
+          "checked": 126,
+          "problems": 0
+        },
+        {
+          "at": "2026-12-23 00:03:01",
+          "checked": 126,
+          "problems": 0
+        }
+      ],
+      "observations": "C17 的 10n 在图框上方可读，间距较窄。PCB 合成视图中 C14 位号与走线投影重合，文字仍可辨认。",
+      "unbound": 42,
+      "frame": "CP99_NODE6_BASE",
+      "airwiresReported": [
+        0,
+        0
+      ],
+      "reopenedReported": true
+    }
+  },
+  "inputPackageSha256": "b1fb68a05c0077fd6f57daa2f9ca0ac184240fa8a11c6b162795c971cb8d360c",
+  "returnPackageSha256": "828d38995386cdf52dcf7422f6a21fd6b0e19e92720e96a0b4de654d65b248bd",
+  "files": {
+    "BUS4/after.epro2": "b3dc904c9c1e17b90df43f7d3d6bd7695c56b12cbe64306083972de42b2a6acf",
+    "BUS4/before.epro2": "929572959efff852dd5efdc688947ac9769b89c0526e7a00403ae1b7bf2964a2",
+    "BUS4/drc1.pdf": "77ea747c931c0ce91ff34453619d5d4c279de6014d979ddf043cffbd8c5cb3b0",
+    "BUS4/drc2.pdf": "e469b48d6d8ef9a59d2fc3198b554c2a7e1daa3bd16cf8541d17287beb342eaa",
+    "BUS4/notes.md": "0d6b71d9868eb57bf814b89ba5b95783b37ea075002926ada3dc3282a2d21d71",
+    "BUS4/pcb.enet": "137848845a66e79dd0e86d005f5ef43d506a2f7a9034b96bac9536f493112abd",
+    "BUS4/pcb.png": "b14bfebaa6eacd6d1ae97fe77d55f0e0abaf3bc042975d246409bdd538c6ed6d",
+    "BUS4/review.json": "455d2d50e1a2ac165f2bcac5ce0150ee4aeb6fe52295b5b62bc5b355cecfdcfe",
+    "BUS4/schematic.enet": "f032ee65cb2af94674ab2405ef37bcc82e395b701da8a547d731991818706c0c",
+    "BUS4/schematic.png": "f2eefffedff30d79050e5cb38d561ff7d696eaba628ebdd6261c8255a2b9bdf1",
+    "LED/after.epro2": "10564b148b625e1402e6ce429a94b64e49b47b87cee8054926c76d64e4731ba3",
+    "LED/before.epro2": "53f8ac6929147977fc29925072064b26979d323bd80cfc37adece82f55cbdbec",
+    "LED/drc1.pdf": "e159e7a7fa5e7efb86c682da4a6dbb7975d797a4ff1c30f534356f4c8e89ae44",
+    "LED/drc2.pdf": "97e0131fd371a3c8e1214e9d21b9fb51d263005f516bb1daff8a5f2454910f48",
+    "LED/notes.md": "45490c62e8cf9b38d5af03cfec9638d1177a5bc99a6f2e1558bf42e4d143d19e",
+    "LED/pcb.enet": "2ee03583ce906e758009bd13c4b58b47697f8c1855048f0fb32b907259c88845",
+    "LED/pcb.png": "50e966fbee0d66cec7b7587f070c3dd8ea9186510eb73bce3e0ac6f069a3bc21",
+    "LED/review.json": "ab61d14674d0574ae277734b8cd8dbc2b4f0782843a08daf0394041d31db2fcc",
+    "LED/schematic.enet": "9f3c52cf5a62cce64cfaf10c6d08810e9404c6dec0e4df8366b8e4e7c0c05f5b",
+    "LED/schematic.png": "6872f3062a46ed6b44512991d90b72e3971c542aefe82cdddb8d3818b6a0c50f",
+    "NODE6/after.epro2": "7953f8b413af80f0ca591d3a811ca463e2d20a15c11e9a6329ea79d744878894",
+    "NODE6/before.epro2": "80be40419c2761e71219a6350a6404e8620e51a3db0bc2bb983629a9687e61af",
+    "NODE6/drc1.pdf": "a35e820da11ae394aeb7146734bcad4b66633b2d31359fc1c7cc61c9c42d89f5",
+    "NODE6/drc2.pdf": "a5a5a4f5a266a3d9903836fb333464b80d21765fe47c7ece97ad485542577bfd",
+    "NODE6/notes.md": "71eec331ec3beaa4244c4eef42195005e3a247c1e511da0fbeeda0fc7894f7db",
+    "NODE6/pcb.enet": "ed4709ab093c894f883263deea43b64bbd0f053528e22b71ffa587af5706812d",
+    "NODE6/pcb.png": "faa614c4c7d38af300f21fac0853d2ec3a96853856a1242aaa54ef88a1e9d0ce",
+    "NODE6/review.json": "983a5f0076b8a3d3889dd7c01d8d38ee54b566db53957903c7b53ab1b0288749",
+    "NODE6/schematic.enet": "3ce2ed2e13a535ac234881c94a82442c6d31f80eb0147e3ba4b75e759f467f49",
+    "NODE6/schematic.png": "281b1f8b939a3f24b27b77550d9535abdde24bcc5f63d9f24ed57bd6237cb072"
+  }
+}

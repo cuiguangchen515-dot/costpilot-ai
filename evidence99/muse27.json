@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-23",
+  "kit": "552160d5c853c9a443b1f88982d87d643578b5492ce1b066239e494af4a2fc70",
+  "returned": "5f3da93f9bdd9fd5cfe250998794a6e2f29346d5f3dc084053fcc21e6bc50249",
+  "native": {
+    "ADC4": {
+      "target": "f380b0ac13647aba1c906758d85dcaf88207026e72a96e367e21e8b7b6ffb100",
+      "origin": {
+        "sha256": "47489407c1c90685fcf27d1e36936351f830075c9dbe0ad28d5022fdafdf87d6",
+        "profile": "ADC4",
+        "cacheRemoved": 4,
+        "pins": 73,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "duplicateStyle": "BACKEND_BLOCKED",
+      "manualBrowserImport": "OBSERVED",
+      "museReentryScreenshot": "MISSING",
+      "components": 25,
+      "manualDRC": {
+        "times": [
+          "23:32:59",
+          "23:33:09"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "47489407c1c90685fcf27d1e36936351f830075c9dbe0ad28d5022fdafdf87d6",
+        "before.epro2": "46f8f4f3cc0aa581cc02d97f30b2ddd126f8da152188eb66e80f0c9fd2456d5e",
+        "closed.pdf": "f2b29ed79c9d245be7939d97ee6bb50c4d3a61b67d7b60ef21b9f5a51d5a79a6",
+        "drc1.pdf": "55ea4279a7c74673e5872e2d8f447ab1eb4b2798aa63bafdf2dd91b71f8fcd22",
+        "drc2.pdf": "fdb4da2c1e1f9f468fab7829b70252b429dec0168484a6280b93014ce013a04d",
+        "open.pdf": "493546113bf8cd4d050badf6f853f25fd2daf0186426257c1ed14b7112fb483a",
+        "pcb.enet": "d72fac495a60460c02800c19036127ce0f6b27a04c62aae9f21229d5fe24c824",
+        "pcb.png": "d5984f2a753d7273cd45675d278943b5a42ed0e39af6ac69e9845c62c60c6f2a",
+        "reopened.pdf": "baf45ddd2862003b851de1752dd3e4e2da3ab1ff834a9f40a98a6063a7c31a85",
+        "schematic.enet": "050991171bbd26979ccc5efe0c86ab539c08550b1d6d8b1f4fdc0e8edcd847bd",
+        "schematic.png": "9ebb0e61833bb2e4659ceb054acd0e374fe68c3a66f4223062c26a3c0237eab6"
+      }
+    },
+    "ADC6": {
+      "target": "83517fc52ccdd24c1b59e2aa7a191d334698601b8a8c9920a794118a84ac5400",
+      "origin": {
+        "sha256": "c478121a517fef9c006660ad739f69e924d0517875ac73bd9b32f0b5e534ecc7",
+        "profile": "ADC6",
+        "cacheRemoved": 5,
+        "pins": 73,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "duplicateStyle": "BACKEND_BLOCKED",
+      "manualBrowserImport": "NOT_OBSERVED",
+      "museReentryScreenshot": "MISSING",
+      "components": 25,
+      "manualDRC": {
+        "times": [
+          "23:38:35",
+          "23:38:48"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "c478121a517fef9c006660ad739f69e924d0517875ac73bd9b32f0b5e534ecc7",
+        "before.epro2": "256848c139a0a0c5d740a7b15bb75740677a45ca1d8395c53a88ddbe45781353",
+        "closed.pdf": "216d394feadc8e905813472e8ffd1ac652ce9f05bf135482cd1ff6dcbf3600ba",
+        "drc1.pdf": "8a43b1917857dd657576de09e2be0f02be0f643f95bad265959bfb2fdb3316cb",
+        "drc2.pdf": "37ad9618d4c463873a91296e8969f9256a2e9bd567ec17df30213269da97c6e1",
+        "open.pdf": "24bedb9fa4f122b1dcfdf7e27d2bd9afda5b19e96597c19dd68d5075cff1e03f",
+        "pcb.enet": "731bf386fa7479188534a0be7bc70d7f0f364cd1f07c9513fdb934da5b6e9fc1",
+        "pcb.png": "e4126cc60a9b82888cacf52a50f92404d62b8f77c3bf52ab74be022a2e04e453",
+        "reopened.pdf": "435b72d22cfc203091a404b03432e7d9a7615a0181fd8334c1c1fb19032ed558",
+        "schematic.enet": "2f72f43d365687ea3f38e5bcfdd13b6fca9d49046c87e9f336cae1bacde203c4",
+        "schematic.png": "171763e2234b3ce13d9b1620b8176b3be7e0be88a1d2882326cd35c1057c2756"
+      }
+    },
+    "NODE4": {
+      "target": "7bed3123c9866395bf0acdc93084078b54e55e945d5231ce2ec2ef10ef761177",
+      "origin": {
+        "sha256": "07328953032fa1dfe5f9cc092ecaec0d554432758e2b8d1d6b1f1751962e0e3c",
+        "profile": "NODE4",
+        "cacheRemoved": 4,
+        "pins": 142,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "duplicateStyle": "BACKEND_BLOCKED",
+      "manualBrowserImport": "NOT_OBSERVED",
+      "museReentryScreenshot": "MISSING",
+      "components": 42,
+      "manualDRC": {
+        "times": [
+          "23:44:35",
+          "23:44:47"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "07328953032fa1dfe5f9cc092ecaec0d554432758e2b8d1d6b1f1751962e0e3c",
+        "before.epro2": "43df51140d4d063787a2055085ecf4bb5565c24b6c5bfa7b52986392cac0cdd1",
+        "closed.pdf": "a669dda0ac35ee9f45ef3be464ff5d45ef37c3a928084d16b82ceb819503dcf4",
+        "drc1.pdf": "ce5808dd09ccbfdc774db0183b87b96b53f100235cbce8f5618f1535e665587a",
+        "drc2.pdf": "f58e10f24f0d3dc346efc9128d401aa7546e5fd7ee79cd08bb02f4c9e285c32f",
+        "open.pdf": "72461e8b40dc7cb4d92e63a26c0c4a4b84fef67b224ef277123abed45653b2b1",
+        "pcb.enet": "cbb0ec1defdf3dd9d8bf6007ac10e5b256fbeeba9779d8e1a1e8c5198b41bc49",
+        "pcb.png": "c7fdc3d038c5bde2ef26429a4be91cfdfec57f9654060397c07500b6e912f5b1",
+        "reopened.pdf": "288760387b046e6dd53464bea5efd5f554f99b8edf838e01bd5dfb9095ab0b0a",
+        "schematic.enet": "6e453bf84ca893b90cda49bc3f7af8ce4a5ff4c9db375d49b69261c29d8ec971",
+        "schematic.png": "98e84ad6df67db87ab9eb750898263f1e9c51bc691305d4712511c00fb51193f"
+      }
+    },
+    "NODE6": {
+      "target": "5f172927c3464a03503cf399cc48f35534a46172de050832e648e3b74a752bd5",
+      "origin": {
+        "sha256": "5fd756ed973bb16cb77c9c348127977601dd855ed29d88d2624cba398ee4f75a",
+        "profile": "NODE6",
+        "cacheRemoved": 5,
+        "pins": 142,
+        "design": "MATCH",
+        "nativeDRC": "NOT_INHERITED"
+      },
+      "reentry": "BACKEND_MATCH",
+      "duplicateStyle": "BACKEND_BLOCKED",
+      "manualBrowserImport": "NOT_OBSERVED",
+      "museReentryScreenshot": "MISSING",
+      "components": 42,
+      "manualDRC": {
+        "times": [
+          "23:49:59",
+          "23:50:13"
+        ],
+        "checksEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      },
+      "files": {
+        "after.epro2": "5fd756ed973bb16cb77c9c348127977601dd855ed29d88d2624cba398ee4f75a",
+        "before.epro2": "97bc449ffaa7774719595c2705a118c31575f42b6274010b5a51a14d167d7720",
+        "closed.pdf": "fb6d9d2c7f6bd136a4272189f92ed1f163cab137fe3c698e8089cf92bb56c920",
+        "drc1.pdf": "f587056c26955c2e183b8559a3c31c07843ee6f836d879356bf42de1eb257fee",
+        "drc2.pdf": "e6cf714d454db1411327d301710ff6cf7974161d9375576171be5a694d8e06df",
+        "open.pdf": "219c0c226adc3f11c459cfecc833b6df4341787831427444f362e35d66d2ea87",
+        "pcb.enet": "e042e6f369acf8750bb274ae5fb22469f94ddeb08638cecdfd540e368851f4d9",
+        "pcb.png": "6743dd2244202461bf2b5015e7f99b288459169b07d05f8b4b4d4d4bf68a7234",
+        "reopened.pdf": "d8408b3a7368c2c6b124b99366c91e8e7a89f86da0237e02bd284b1270b4468c",
+        "schematic.enet": "a5ba781646742d7e6a3555246a024cf88d4f104194f223fb22535f3a9cd49167",
+        "schematic.png": "027e00717d89c707307435a7f13e69d2e2de19af9b3ccf73d0cae0590f32afa6"
+      }
+    }
+  },
+  "workbench": {
+    "museChecks": 43,
+    "screenshots": 28,
+    "readOnly": [
+      "RC",
+      "BUS4",
+      "NODE6"
+    ],
+    "adc4EditUndo": [
+      "0fa591f8315d952f26bd97b7c3bf05f2c6c3d64243d97edd24deab559d8cb599",
+      "286106400e6456cb95f95dc506be7a86caff58d33286d53a1bb8ad318aeb145b",
+      "ae403dad4052518ac43f3130deebfea34b2e983f128d2b77cd1c94557ed52467"
+    ]
+  },
+  "costFixtures": {
+    "adc4": {
+      "whole": 93.0,
+      "split": 83.0,
+      "allocation": {
+        "index": 1,
+        "a": 10,
+        "b": 5,
+        "material": 200000,
+        "fees": 0
+      },
+      "browserTemplate": "0245d6dac38c5650efaca3c7da3bf6f4e52488023f289d1c1c901ec5da700e69"
+    },
+    "node6": {
+      "whole": 144.0,
+      "split": 134.0,
+      "allocation": {
+        "index": 1,
+        "a": 10,
+        "b": 5,
+        "material": 200000,
+        "fees": 0
+      },
+      "browserTemplate": "b0ab293fe254ccfc5ad7f0d6f5bcba8c8f389f4c06327fe66b8e4c37349cd53c"
+    },
+    "adc6": {
+      "whole": 93.0,
+      "split": 83.0,
+      "allocation": {
+        "index": 1,
+        "a": 10,
+        "b": 5,
+        "material": 200000,
+        "fees": 0
+      }
+    },
+    "node4": {
+      "whole": 144.0,
+      "split": 134.0,
+      "allocation": {
+        "index": 1,
+        "a": 10,
+        "b": 5,
+        "material": 200000,
+        "fees": 0
+      }
+    }
+  },
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "allowPurchase": false,
+  "release": false
+}

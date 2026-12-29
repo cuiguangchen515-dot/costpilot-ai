@@ -1,0 +1,218 @@
+[
+  [
+    "LAYER",
+    "[\"LAYER\",15]",
+    {
+      "layerType": "SIGNAL",
+      "layerName": "In1.Cu",
+      "use": true,
+      "show": true,
+      "locked": false,
+      "activeColor": "#999966",
+      "inactiveColor": "#999966",
+      "activateTransparency": 1,
+      "inactiveTransparency": 1
+    }
+  ],
+  [
+    "LAYER",
+    "[\"LAYER\",16]",
+    {
+      "layerType": "SIGNAL",
+      "layerName": "In2.Cu",
+      "use": true,
+      "show": true,
+      "locked": false,
+      "activeColor": "#008000",
+      "inactiveColor": "#008000",
+      "activateTransparency": 1,
+      "inactiveTransparency": 1
+    }
+  ],
+  [
+    "LAYER",
+    "[\"LAYER\",363]",
+    {
+      "layerType": "SUBSTRATE",
+      "layerName": "Dielectric3",
+      "use": false,
+      "show": false,
+      "locked": false,
+      "activeColor": "#000000",
+      "inactiveColor": "#000000",
+      "activateTransparency": 1,
+      "inactiveTransparency": 0.5
+    }
+  ],
+  [
+    "LAYER",
+    "[\"LAYER\",364]",
+    {
+      "layerType": "SUBSTRATE",
+      "layerName": "Dielectric4",
+      "use": false,
+      "show": false,
+      "locked": false,
+      "activeColor": "#000000",
+      "inactiveColor": "#000000",
+      "activateTransparency": 1,
+      "inactiveTransparency": 0.5
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",1]",
+    {
+      "material": "",
+      "thickness": 1.379,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 4
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",3]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 1
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",5]",
+    {
+      "material": "",
+      "thickness": 0.394,
+      "permittivity": 3.3,
+      "lossTangent": 0.02,
+      "isKeepIsland": true,
+      "zIndex": 3
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",7]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 2
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",2]",
+    {
+      "material": "",
+      "thickness": 1.378,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 10
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",4]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 13
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",6]",
+    {
+      "material": "",
+      "thickness": 0.394,
+      "permittivity": 3.3,
+      "lossTangent": 0.02,
+      "isKeepIsland": true,
+      "zIndex": 11
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",8]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": true,
+      "zIndex": 12
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",15]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": false,
+      "zIndex": 6
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",16]",
+    {
+      "material": "",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": false,
+      "zIndex": 8
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",362]",
+    {
+      "material": "FR4",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": false,
+      "zIndex": 5
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",363]",
+    {
+      "material": "FR4",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": false,
+      "zIndex": 7
+    }
+  ],
+  [
+    "LAYER_PHYS",
+    "[\"LAYER_PHYS\",364]",
+    {
+      "material": "FR4",
+      "thickness": 0,
+      "permittivity": 0,
+      "lossTangent": 0,
+      "isKeepIsland": false,
+      "zIndex": 9
+    }
+  ]
+]

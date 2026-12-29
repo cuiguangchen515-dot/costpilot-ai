@@ -1,5 +1,93 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+**[Windows V1.0 RC1 · S81 试用版](docs/S81_CLOSEOUT.md)** · 支持离线工作台、受限自然语言修改、工程重开、参考核价与嘉立创工程导出。正式发布标志为 `release=false`。同一 LED 样例的两张 PCB 面板均显示 126 项、零问题、零飞线，完整操作顺序保留现场记录。整板报价不完整。
+
+## 如何运行 RC1
+
+- 已有 Windows 候选包时，完整解压并安装 Python 3.11+，双击解压目录内的 `CostPilot/Start.cmd`。使用前请看[使用说明](product/rc1/README.txt)。
+- 从本分支克隆时，按[源码构建与离线自检](docs/S81_BUILD.md)生成同一候选包。仓库根目录的 `Start.cmd` 属于早期 BUS6 工具。
+- 近期记录包括 [S67–S69 备选料与核价](docs/S69_CLOSEOUT.md)、[S70–S72 多轮指令](docs/S72_CLOSEOUT.md)、[S73–S75 原理图与 PCB 联动](docs/S75_CLOSEOUT.md)、[S76–S78 综合验收](docs/S78_CLOSEOUT.md)和 [S79–S81 打包说明](docs/S81_RC1.md)。
+
+## 阶段记录
+
+**[S64–S66 布局与四层工程](docs/S66_CLOSEOUT.md)** · CP66 四层样例原生结构、双轮 DRC 和四张单层图均通过。release=false。
+
+**[S61–S63 MCU 最小系统](docs/S63_CLOSEOUT.md)** · LED 原生复核及工作台五项高亮补验通过。release=false。
+
+**[S58–S60 有源信号板](docs/S60_DEVELOPMENT.md)** · [R1 样例验收通过](docs/S60_CLOSEOUT.md) · 双标签关闭重开后再次检查 126 项、0 问题、0 飞线。整板报价仍不完整。release=false。
+
+**[V1.0 发布范围](docs/V1_RELEASE.md)** · S81 收尾，停止扩项。Windows 本地预览包入口为 Start.cmd。
+
+**[S55–S57 联合验收](docs/S57_CLOSEOUT.md)** · 四路 FFLT 样例通过，双轮各 126 项、0 问题、10 网、0 飞线。[开发记录](docs/S57_DEVELOPMENT.md) · release=false。
+
+**[S52–S54 联合验收](docs/S54_CLOSEOUT.md)** · CP42 D → E 样例通过。浏览器和独立双标签复开已补验。双轮 DRC 各 126 项、0 问题、7 网、0 飞线。功能变化暂停降本比较，整板报价 INCOMPLETE，release=false。[首轮复核](docs/S54_REVIEW.md) · [开发记录](docs/S54_DEVELOPMENT.md)
+
+**[S49–S51 联合验收收尾](docs/S51_CLOSEOUT.md)** · D 版工作台及原生工程样例通过。PCB 双轮 DRC 各 126 项、0 问题。后续面板显示 8 网、0 飞线，两轮历史飞线读数未记录。真实报价 INCOMPLETE，release=false。[开发记录](docs/S51_DEVELOPMENT.md)
+
+**[S46–S48 联合验收通过](docs/S48_CLOSEOUT.md)** · 整板报价模板、三版同条件试算、缺项拦截和重开复算通过。100 套模拟换料后，元件少 5 元，整板多 3 元。真实报价 INCOMPLETE，release=false。[开发记录](docs/S48_DEVELOPMENT.md) · [Muse 验收步骤](docs/S46_S47_S48.md)
+
+**[S43–S45 联合验收通过](docs/S45_CLOSEOUT.md)** · CP42_TVL_H_G 原生图纸、预算回执和 28 脚 8 网均已核实。原理图检查全零，双轮 PCB DRC 各 126 项、0 问题、0 飞线。整板核价 INCOMPLETE，release=false。[开发记录](docs/S45_DEVELOPMENT.md)
+
+**[S40–S42 收尾](docs/S42_CLOSEOUT.md)** · CP42_FVL_H_G 原生双轮 DRC 通过。11:07:41 和 11:25:00 各 126 项、0 问题、0 飞线。工程 7 网长度与两轮面板匹配。工作台展开散列截图缺失，整板报价 INCOMPLETE，release=false。
+
+**[S40–S42 联合送验](docs/S40_S41_S42.md)** · 在独立 CP42 副本中采用德艺隆 C5160785，并按实际位号计价。三路示例在项目品牌表内达到大陆品牌 12/12。100 套参考元件小计 12.6600 → 12.2300 USD。封装长边为图纸推算值，机械配合与真实整板报价待核实。release=false。
+
+**[S39.1 国产化选型复核](docs/S39_1_REVIEW.md)** · 工作台 69/69，CP39_FVL_H_G 原生 PCB 双轮各 126 项、0 问题，重开后飞线 0。双标签画面已补，原首轮飞线数未知。大陆品牌 6/12，另 6 个接插件未核实，纯国产被拦截。整板报价 INCOMPLETE，release=false。[送验步骤](docs/S39_BRAND.md)
+
+**[S37–S39 联合验收通过](docs/S39_CLOSEOUT.md)** · 工作台首跑 38/40，补核两项后 40/40。CP39_FVL_U_K 原生双轮各 126 项，均 0 问题、0 飞线。已计价小计下降 23.55%，整板核价 INCOMPLETE，release=false。[原送验步骤](docs/S37_S38_S39.md)
+
+**[S34–S36 联合验收复核](docs/S36_CLOSEOUT.md)** · 原送验版七项通过。自动检查 38/39，空模板提示漏判已复核。核价提醒位置与清理时机已修订并通过本地组件测试。接插件未绑定，整板报价未核实，release=false。
+
+[混合板原生验收](docs/S33_CLOSEOUT.md) · [多路 RC 验收](docs/S30_CLOSEOUT.md) · [工作台复跑步骤](docs/S34_S35_S36.md)
+
+**[S27 补验通过](docs/S27_SUPPLEMENT.md) · 四份最终工程浏览器回读与重复排版提示已核实 · 丝印显示原因待定 · 真实报价未核实 · release=false**
+
+[上轮收尾](docs/S27_CLOSEOUT.md) · [原验收记录](evidence99/muse27.json) · [补验记录](evidence99/supplement27.json)
+
+**[S22–S24 指定模板功能验收通过](docs/S24_CLOSEOUT.md) · 四份原生工程双轮 DRC 均为 0 · 最终回读由后端补验 · release=false**
+
+[交测步骤](docs/S99_S22_S23_S24.md) · [复核记录](evidence99/muse24.json) · 真实降本待核实
+
+**S19–S21 指定模板联合验收通过 · 四份主工程重开双轮 DRC 均为 0 · release=false**
+
+[本轮结论与限制](docs/S21_CLOSEOUT.md) · [验收记录](evidence99/muse21.json)
+
+四份主工程的 C17 越界已消除。ADC4 浏览器下载与工程报价记录恢复件一致。模拟及虚构手填样本修改前后金额均未变化，未验证真实降本。飞线数未显示。
+
+[交测步骤](docs/S99_S19_S20_S21.md) · [四份主工程](evidence99/targets21.json)
+
+- ADC4、ADC6、NODE4、NODE6 主工程从 V0 开始使用分区图纸与丝印整理。对照焊盘网络、填充前铜层和器件属性。S18 的 DRC 不继承。
+- 本地指令支持分散通道及多个子句。统一预览、一次确认，拒绝重复、越界及不完整请求。仅支持既有八路滤波规格和确切候选型号。未运行在线模型。
+- 当前工程和 V0 可按同套数、同日含税、同渠道及交付条件复算。未核实价格与候选适配，禁止采购。单个 JSON 包含对应工程、BOM 和计算明细，双版本对照时含两份工程。原始报价应留在本地。
+- 交测前已运行 227 个单元测试、S15 50 步回归、S18 四组流程及 S21 60 步主工程验收。每组 20 项报价与归档异常拦截。浏览器 ADC4 修改前后摘要分别以 b9ea4a05c941、b440a4ae5276 开头，三套模拟均为 78 元，已从实际下载记录恢复两版并复算。
+
+**S16–S18 联合验收归档 · 四份分区副本通过原生验收 · 仅模拟核价 · release=false**
+
+[验收范围与遗留项](docs/S18_CLOSEOUT.md) · [回传核对记录](evidence99/muse18.json)
+
+**主工程 C17 越界与末轮报价工程归档仍待补齐**
+
+[联合验收操作](docs/S99_S16_S17_S18.md) · [冻结样本](evidence99/targets18.json) · [模拟比价结果](evidence99/lot18.json)
+
+- S16 允许把编辑过的四层或六层 ADC 的八路滤波配置带入同层 NODE 模板。保留原件，独立输出。仅支持现有 3.3 V 采集模板。
+- S17 重新分区并放大标注，逐引脚检查网络。工作台按工程坐标显示原理图与 PCB。新输出已校正内部 .epru 名称，旧交测包不变。
+- S18 针对当前工程或选定副本进行同 BOM 两渠道分配。以整数万分之一元计算。每组只选择一家渠道，按起订量及适用数量范围取整，受包装和库存限制。每行计附加费，运费按用到的渠道各计一次。只覆盖两家渠道各一个有效价段，无跨组阶梯与组合优惠。导入模板不上传，凭证和料号映射待人工复核。实价及实际节省金额未验证。
+- 离线检查共 62 步、6 份输出。S15 既有流程 50 步、19 项单元测试、14 个搜索断言、7 个静态渲染状态均通过。另核对 128 组穷举对照和每个样本 16 类错误报价。未做在线模型及实物验证。
+- 源码恢复后在 frontend 依照锁文件安装依赖，使用 npm run typecheck 和 npm run build:studio。运行包根目录的 python run.py s18 verify 可验证冻结样本。开发环境在仓库根运行 node scripts/stage9/test_lot18.cjs 加 samples18 路径可复查分配计算。
+
+**S13–S15 软件联合验收通过 · S15.1 浏览器搜索复验通过 · release=false**
+
+[最终收尾结论](docs/S15_CLOSEOUT.md) · [原生工程](docs/S15_Muse_Result.md) · [工作台主流程](docs/S15_Workbench_Result.md) · [搜索补测](evidence99/search15.json)
+
+本轮未证实真实同条件降本。三套实价仍为 INCOMPLETE，原生飞线数为 UNKNOWN。
+
+**S10–S12 核心工程验收收尾 · 2026-12-23 · release=false**
+
+[当前状态与接续](docs/S12_CLOSEOUT.md) · [四份原生工程复核](docs/S12_Muse_Result.md) · [工作台操作](docs/S99_S10_S11_S12.md)
+
+离线长测及 RC、TIMER、BUS4、NODE6 指定样本通过。浏览器端完整操作证据待补，真实节省额未知。以下为原有阶段记录。
+
+
 #嘉立创EDA AI生态热身赛
 
 **开发预览 · release=false · 禁止直接用于下单或投产**
@@ -9,6 +97,30 @@
 CostPilot 面向需要控制成本、看懂电路并继续编辑的设计者。模型只能填受约束的参数表。程序负责检查、生成与核算。不支持的组合会被明确拒绝。
 
 [目标验收表](docs/acceptance.md) · [本地历史与迁移](docs/provenance.md) · [CLI 与模型](brain/README.md) · [参赛说明](docs/competition.md) · [公开前检查](SECURITY.md)
+
+## S9.8 桌面端只读核验
+
+[文件夹工程与 CLI 使用说明](docs/S98.md) · [参赛材料核对](docs/competition.md)
+
+读取本地 .eprj3 的索引、图页与 PCB，对照 .epro2 参照工程。可选连接官方桌面 CLI 检查活动板。[BUS6 桌面实测](docs/S98-review.md)已匹配 12 个位号、9 个网络名、107 段走线与 38 个过孔。真实文件夹与自动 DRC 待验证。无需密钥即可运行离线案例。
+
+## S9.7 四层和六层 I²C 扩展板
+
+[局部布局优化](docs/S97.md)在独立副本中对齐 C1，调整局部供电走线和过孔。BUS4 的几何评分升至 88.6，BUS6 升至 87.1。12 个参考规格在选用相应副本后均达到本地几何门槛。两份 S9.7 副本已完成嘉立创网页双轮 DRC 与画面复核，release=false。
+
+## S9.6 工程可读性检查
+
+生成、改件和撤销后自动读取工程几何，查看丝印、原理图标注、对齐、走线长度及过孔评分。支持导出局部文字修正副本。12 个参考规格中，采用修正副本后 10 个本地几何达标，BUS4 和 BUS6 仍拦截。LED、NODE6 文字副本已通过网页样本复核。[评分依据和复现步骤](docs/S96.md)
+
+## S9.5 工程理解与修改
+
+在工作台选 RC 低通示例并生成，点击「查看工程与修改参数」，输入「把 R1 改为 68 kΩ」。先查影响，再确认应用，可以逐步撤销。九个电路族可查询，RC 和 LED 的指定器件开放候选替换。S9.5 的 RC、LED 两项变更已完成样本复核。详见 [S9.5 范围与复现](docs/S95.md)。
+
+## S9 对话设计
+
+按下方工作台步骤启动前后端，打开 [对话设计](http://127.0.0.1:5173/studio)。选择 LDO 示例，点击发送，等追问后输入 30mA。核对原文依据，再点击生成并下载评审工程。也可以选择 3 套，先观察缺价，再主动勾选模拟单价查看方案差异。
+
+[工作台配置与验证](docs/S9.md) · [独立验收清单](scripts/stage9/muse.md)
 
 ## 五分钟离线体验
 
@@ -40,14 +152,14 @@ python -X utf8 examples/run.py
 | brain/core_tools.py | list_circuits、validate、generate、cost_tiers。先校验后生成，跨轮或修改参数后许可失效 |
 | scripts/stage4 至 stage89 | 受约束的电路、布局、布线、模板适配与工程回读。多层板使用固定参考组合 |
 | scripts/stage810 至 stage814 | 对照网表、铜线和原生通道，独立记录兼容性阻断 |
-| backend、frontend | FastAPI 服务与 React 工作台，提供原理图、PCB、三档核算及复查入口。AI 对话入口在命令行，S9 网页整合待完成 |
+| backend、frontend | FastAPI 服务与 React 工作台，提供原理图、PCB、三档核算及复查入口。S9 网页与命令行共享参数校验和生成器 |
 
 ## 已验证能力与限制
 
 - 当前命令行清单有 9 个电路族、12 种参考配置。运行 `python -X utf8 brain/main.py list_circuits` 可查看详细范围。只支持所列规格，四层和六层按样本验收。
 - 本地十题 Mock 通过，历史 DeepSeek 单模型十题第二轮符合预期。首次网络故障记录保留。本公开版未重新调用付费模型。模型接入与模拟、工程结构检查和编辑器实测各自记账。
 - RC、LDO、TIMER、AMP、LED、MCU 可核算三档物料估算。板框与装配存在差异，当前仅称“方案差异”。同功能、同板框、同层数、同保护底线及同交付口径均确认后才允许比较优化。缺价不按零元计。价格来源、日期和时效须复核，禁止据此下单。
-- [KiCad ZIP 直导](docs/compatibility.md) 仍有原生通道缺失。S9.5 局部修改、自动视觉评分、通用多模块组合及当前桌面端完整读回尚未验收。没有 Allegro 导入或实物电气性能结论。
+- [KiCad ZIP 直导](docs/compatibility.md) 仍有原生通道缺失。S9.5 的 RC、LED 改件样本已验收。自动视觉评分的通用校准、多模块自由组合及桌面完整读回仍待验证。没有 Allegro 导入或实物电气性能结论。
 
 ## 可选工作台
 

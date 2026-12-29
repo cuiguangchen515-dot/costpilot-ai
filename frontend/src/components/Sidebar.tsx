@@ -8,6 +8,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { to: '/', label: '项目总览', desc: '现有项目列表' },
+  { to: "/studio", label: "对话设计", desc: "需求追问与原生工程" },
   { to: '/new', label: '新建硬件项目', desc: '创建空工程' },
   { to: '/import', label: '导入 EDA 工程', desc: '导入 .eprj3/.epru' },
   { to: '/ai-design', label: 'AI 电路设计', desc: '自然语言生成原理图' },
@@ -42,7 +43,7 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="sidebar__footer">v0.1.0 · Phase 1 骨架</div>
+      <div className="sidebar__footer">S9 · 评审预览</div>
     </aside>
   )
 }

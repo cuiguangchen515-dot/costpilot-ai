@@ -1,0 +1,176 @@
+{
+  "kit": "a40cbb0861e9f3f83610d0938ab7dc44dcaea23fa660498c7964c6c03b114acb",
+  "returned": "3b53daf6a23a0228290a0d15dd556a0b53359c78f1988154efd83531eda0e2fe",
+  "date": "2026-12-23",
+  "native": {
+    "ADC4": {
+      "frozen": "adc4/CP18_ADC4_2c63e00016.epro2",
+      "sha256": "dc48184a5b4e31b85b3b85a09e88799a1735b0f7dcd5182612e4ca21cb609345",
+      "after": "9f1ffb0934e8fd9b7db89bdaf9184d801f2e844ffb0bc5107c0499dd079e3bcf",
+      "components": 25,
+      "pins": 73,
+      "pours": 4,
+      "score": 97.4,
+      "C17": [
+        1456.49,
+        914.5,
+        1469.51,
+        921.5
+      ],
+      "manualPDF": {
+        "pageHashes": {
+          "open": "036c5e52152247a6050213c5fd22e4bce75ea5641b15f489a1de03a08f362f1f",
+          "closed": "06a1017792374323397291c03602fdba372dc129c675d41cc04817b72a91f47f",
+          "reopened": "79614a58da58164ec114be6812b7f6e6531af9a1f25319b5f4885b9ff843f534",
+          "drc1": "55d626da8bbcc0e0a77fcbaf0f9400c7d9644b77c9fb4e4719833fb84d46fe49",
+          "drc2": "c7c0e55d41584ef50c3714fba7b5eb77e03066c174083c8e362662e843692c27"
+        },
+        "times": [
+          "15:41:35",
+          "15:41:44"
+        ],
+        "itemsEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "NODE4": {
+      "frozen": "adc4/CP18_NODE4_1a4e38426f.epro2",
+      "sha256": "86a75507259569f030871b64f18ac70dbea0914d055d025d010c0c36b2ca7058",
+      "after": "ece273bd3034a8b7647000a5ccb7870079637ee1f3ac198e78501c3534377b77",
+      "components": 42,
+      "pins": 142,
+      "pours": 4,
+      "score": 92.3,
+      "C17": [
+        1456.49,
+        967.5,
+        1469.51,
+        974.5
+      ],
+      "manualPDF": {
+        "pageHashes": {
+          "open": "774c52ab629990ba5ca540ad2f44cadcac225e03ece8aaafda58515b539d2d24",
+          "closed": "759e829f5208a0fc9b4038d81f8c1ea796e9e3bcbb1544eead2f017c245028e7",
+          "reopened": "14942a4d5e1d224be745552d1916c9992573ba5c2144517e09cd154a28a5832e",
+          "drc1": "689190942440c2d9728fa4580b41e8f475b4ee682acca84551d06acf2045f5f0",
+          "drc2": "b97c0710daa882c3f842e5fc65e7dfd340f1125ba8f5e51ed828b64fc1120dbf"
+        },
+        "times": [
+          "15:47:05",
+          "15:47:17"
+        ],
+        "itemsEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "ADC6": {
+      "frozen": "adc6/CP18_ADC6_68870fae64.epro2",
+      "sha256": "b3239fd04b188173d873954a0805e152d4ab15e3de9e45c77966d4f8262bca7e",
+      "after": "62189fbce3607ade7d8ca4b9bee2fc091be2caafe7a975169cf29e0072cc9904",
+      "components": 25,
+      "pins": 73,
+      "pours": 5,
+      "score": 96.0,
+      "C17": [
+        1456.49,
+        914.5,
+        1469.51,
+        921.5
+      ],
+      "manualPDF": {
+        "pageHashes": {
+          "open": "f6c5db596a546c74125b6f599589827f1444c35f7b90d6600098bbfdc4710270",
+          "closed": "99395a031d5c788167615a17be3cf91defe1435e4da9f06269a07ff54ad4fe5d",
+          "reopened": "9b1c16bf3b8c84f5e3ea81b51d0444c9e710ee718a88568460fc439ce821f26d",
+          "drc1": "00c532e10c89c793089d2fe82dd903c3469dc18abab3d7d5c11bcfe57a0e2321",
+          "drc2": "ffcae3839e01742c91135290e8eceb6ded6481c5971d425a5e49ed3b3565be36"
+        },
+        "times": [
+          "15:53:52",
+          "15:54:06"
+        ],
+        "itemsEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    },
+    "NODE6": {
+      "frozen": "adc6/CP18_NODE6_87e50b26e6.epro2",
+      "sha256": "6be7a5d5583a6c798462f84c167a862d14667f8624d7e4e3ca3eafa16613d7e4",
+      "after": "8e8b915dfed8623a4574d6a96ef65a2e864d902ecada183d3cb1f9053133a96d",
+      "components": 42,
+      "pins": 142,
+      "pours": 5,
+      "score": 90.2,
+      "C17": [
+        1456.49,
+        967.5,
+        1469.51,
+        974.5
+      ],
+      "manualPDF": {
+        "pageHashes": {
+          "open": "8f603f1cc42c142fe810b302924fd5217c49b9c4921cd2c149186e283775d89d",
+          "closed": "f2c104a7925d8318cb17ccbe722f0e4cdb89cc6d84c6b6645d43b96ee1b737de",
+          "reopened": "26949455e0bec9938194b51bb8aa72f286f095b4b5ab6ec35f27842d76db9556",
+          "drc1": "9b322fc6a928202940149802e740ffbc0874912127eb6440ff25909693c315d8",
+          "drc2": "8c6a46ecd95eff5eda04784361e294690118dd661511d007de3f68eaab846f0a"
+        },
+        "times": [
+          "15:59:58",
+          "16:00:13"
+        ],
+        "itemsEach": 126,
+        "issuesEach": 0,
+        "airwires": "UNKNOWN"
+      }
+    }
+  },
+  "offlineSteps": 62,
+  "offlineDesigns": 6,
+  "workbenchDownloads": {
+    "before-edit": "79897778d5cf82870965efb43fe62993fd2077839d92a526e8d222a990a0055b",
+    "V2": "affd16ef70ca2b6c925826be0939cc5d5d7ad975eb4d8e96bae38e4b61802637",
+    "V2-fix": "df02b8bcb30e4362384d0cd8e4819458970feba27a5ef81d3a689becaf90eea1",
+    "adc4-copy": "1db35acfa1975c741c9b207eedbfb3c389b97938a5d12827f54b18a6bd9fc58d",
+    "adc4-copy-fix": "b83c688b73d1834b3d6169b60ae917a923707e47dbae5558f3e83d18dbae89d2",
+    "after-undo": "a5511b57f5f366fc26313d58c707fafbfaf0aa4e3015880d663cf82232ebb7f5",
+    "main-after-extend": "df02b8bcb30e4362384d0cd8e4819458970feba27a5ef81d3a689becaf90eea1",
+    "node4-copy": "26c69efe9091226d21bbf088795c17127c2939b050d648aa7721d5d8af499207",
+    "adc6-main-after": "bcbc7c6fc51c1954ea33868c25b2758de7121636b586fff4778633c546f19f73",
+    "adc6-node6-copy": "cf2226151f419dd403e4583f447e43945b2d9b7aedc503c90e63dc52961fa4e5",
+    "adc6-original": "405791f76188212411779efa165f9df6cfcfcb20f69d0ec6b3c7a89925cab6ee",
+    "node6-copy": "71405c2eba706c9857775dc3add65b2bd6bb5fd0e0731496f31d6be7b5fd4e05"
+  },
+  "originalC17": "OPEN",
+  "quoteComparison": {
+    "adc4": {
+      "groups": 11,
+      "template": "b83c688b73d1834b3d6169b60ae917a923707e47dbae5558f3e83d18dbae89d2",
+      "ledger": "ab7049f24f896539f55d4f20e593cc2af264a1a9de69e09d88ea2ace11d7182e",
+      "sameDownloadedFile": false,
+      "demoCNY": [
+        100.5,
+        127.5,
+        78.0
+      ]
+    },
+    "node4": {
+      "groups": 17,
+      "template": "26c69efe9091226d21bbf088795c17127c2939b050d648aa7721d5d8af499207",
+      "ledger": "73eff8055a58774c7f553cfb2507db8addaf36a9635c698359d29dd456bacbea",
+      "sameDownloadedFile": false,
+      "demoCNY": [
+        172.5,
+        208.5,
+        129.0
+      ]
+    }
+  },
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "allowPurchase": false,
+  "release": false
+}

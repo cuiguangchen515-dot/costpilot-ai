@@ -44,6 +44,13 @@ def settings():
 def connect(host):
     if (Path(__file__).resolve().parents[1]/'OFFLINE_ONLY').exists():
         raise Failure('OFFLINE_ONLY')
+    # Optional local CONNECT proxy. End-to-end certificate checks remain enabled.
+    port=os.getenv('COSTPILOT_TUNNEL_PORT')
+    if port:
+        if not re.fullmatch('[0-9]{1,5}',port) or not 1<=int(port)<=65535:raise Failure('CONFIG_INVALID')
+        c=http.client.HTTPSConnection('127.0.0.1',int(port),timeout=45,context=ssl.create_default_context())
+        c.set_tunnel(host,443)
+        return c
     return http.client.HTTPSConnection(host,timeout=45,context=ssl.create_default_context())
 
 @dataclass(frozen=True)
@@ -52,9 +59,11 @@ class DeepSeek:
     @property
     def model(self):return settings()[2]
     def complete(self,text,action,correction):
+        return self.complete_tools(text,prompt(action,correction),functions())
+    def complete_tools(self,text,instruction,tools):
         host,path,model,token=settings()
-        payload={'model':model,'messages':[{'role':'system','content':prompt(action,correction)},
-                    {'role':'user','content':text}],'tools':functions(),'stream':False}
+        payload={'model':model,'messages':[{'role':'system','content':instruction},
+                    {'role':'user','content':text}],'tools':tools,'stream':False}
         raw=json.dumps(payload,ensure_ascii=False).encode()
         if token.encode() in raw:
             raise Failure('SECRET_IN_PROMPT')

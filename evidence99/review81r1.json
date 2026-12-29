@@ -1,0 +1,42 @@
+{
+  "frames": {
+    "ui_pcb.png": {
+      "aria": "\u5de5\u7a0b\u7ebf\u6bb5\u548c\u8fc7\u5b54\u5750\u6807",
+      "bottom": 789,
+      "h": 779,
+      "left": 167,
+      "right": 1273,
+      "scrollY": 1493,
+      "top": 10,
+      "vh": 1200,
+      "vw": 1440,
+      "w": 1106
+    },
+    "ui_schematic.png": {
+      "aria": "\u539f\u7406\u56fe\u5750\u6807\u56de\u8bfb",
+      "bottom": 777,
+      "h": 767,
+      "left": 168,
+      "right": 1272,
+      "scrollY": 1494,
+      "top": 10,
+      "vh": 1200,
+      "vw": 1440,
+      "w": 1104
+    }
+  },
+  "freshNative": "NOT_RUN",
+  "kit": "ab8e9540af0b2289e06b17ff44b34c5475355691c9c387ad0c075433a19da676",
+  "manualReview": "Both frames visible. U1 reference overlaps a trace in PCB preview. Small pin names.",
+  "members": {
+    "notes.md": "aa4f160de0ee4eecb54c41baa4a2dc5331256cebfd20e713513d5723673f953c",
+    "replay.log": "f48506918e15c2308a6dffd8e742b9c084cc11bf83625a4e571668aeae7b45df",
+    "shots/ui_pcb.png": "37a3891b39704fd59e625897ed21819a5abaa6df543aa2053117a8aba088c8a8",
+    "shots/ui_schematic.png": "6e3924d6ed4bccb6acea3f84a81ae6ffcf30b57a0c5d4e84ea21a622395be83c",
+    "workbench.log": "c1191f8c89525cbbb26e8fd365c32e4592b6f23f317fd6c2dc29c24d227c4c56"
+  },
+  "release": false,
+  "replay": "MATCH",
+  "reply": "7298f525c225a079ce17564c83846c3ea74022b3ffeaca92c57c54664147c794",
+  "windowsDoubleClick": "NOT_RUN"
+}

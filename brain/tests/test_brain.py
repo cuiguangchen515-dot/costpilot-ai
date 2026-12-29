@@ -166,7 +166,9 @@ class Gates(unittest.TestCase):
         r=self.d.ask(Mock(),'3套','cost_tiers')
         prices={a['supplier']:['1.00','2.00'] for v in r['rows'] for a in v['items']}
         z=Dispatcher(self.out,{'prices':prices}).ask(Mock(),TEXT+'3套','cost_tiers')
-        self.assertEqual(z['status'],'ESTIMATED')
+        # An arbitrary file must not price the two synthetic placeholder keys.
+        self.assertEqual(z['status'],'QUOTE_INCOMPLETE')
+        self.assertEqual(z['rows'][1]['unboundRefs'],['J1','J2'])
         self.assertEqual(z['priceAsOf'],'UNKNOWN')
         self.assertFalse(z['comparison']['optimizationEligible'])
         self.assertFalse(z['comparison']['allowPurchase'])
@@ -176,7 +178,7 @@ class Gates(unittest.TestCase):
         quoted=c.cost_tiers(dict(Q,count=3),{'prices':prices,'source':'fixture','asOf':'2026-12-19'})
         self.assertEqual((quoted['priceSource'],quoted['priceAsOf']),('fixture','2026-12-19'))
         self.assertEqual(c.cost_tiers(dict(Q,count=3),{'asOf':'2026-02-31'})['status'],'INVALID_PRICE_BOOK')
-        self.assertEqual({v['tier']:v['totalCNY'] for v in z['rows']},{'direct':'9.00','standard':'15.00','guard':'18.00'})
+        self.assertEqual({v['tier']:v['totalCNY'] for v in z['rows']},{'direct':'9.00','standard':None,'guard':None})
         self.assertFalse(list(self.out.iterdir()))
 
     def test_no_key(self):

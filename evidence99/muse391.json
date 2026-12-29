@@ -1,0 +1,122 @@
+{
+  "sentSHA256": "f91d45ec2cee654284380535bad348d17c66d65c4c9e0f7945dd4c139a635342",
+  "returnSHA256": "a4b3ab629ffb32d131d24afbdd7235d69509f818b676ff3c83aca978ccb0f817",
+  "files": 75,
+  "manifest": 84,
+  "project": "CP39_FVL_H_G.epro2",
+  "projectSHA256": "05fac953aecab1311888bb1ada612c6cf6cbe49095285b8990aab00771eb4564",
+  "browser": {
+    "museChecks": 69,
+    "pngVerified": 24,
+    "steps": 21
+  },
+  "native": {
+    "pdfCreated": {
+      "open": "D:20261226034417+00'00'",
+      "schematic-drc": "D:20261226034445+00'00'",
+      "drc1": "D:20261226034705+00'00'",
+      "closed": "D:20261226034755+00'00'",
+      "reopened": "D:20261226034830+00'00'",
+      "drc2": "D:20261226034844+00'00'"
+    },
+    "schematicIssues": 0,
+    "rounds": [
+      {
+        "time": "11:47:02",
+        "checks": 126,
+        "issues": 0,
+        "unrouted": null
+      },
+      {
+        "time": "11:48:40",
+        "checks": 126,
+        "issues": 0,
+        "unrouted": 0
+      }
+    ],
+    "tabEvidence": "PCB reopen shown. Schematic reopen not shown."
+  },
+  "scenarios": [
+    {
+      "mode": "cost",
+      "boards": 100,
+      "eligible": 24,
+      "mainland": 2,
+      "beforeUSD": "2.7600",
+      "afterUSD": "2.1000",
+      "spec": {
+        "lanes": "FVL",
+        "family": "U",
+        "cap": "C327204",
+        "limit": "C286581"
+      }
+    },
+    {
+      "mode": "strict",
+      "boards": 100,
+      "decision": "ORIGIN_BLOCKED"
+    },
+    {
+      "mode": "reliability",
+      "boards": 100,
+      "eligible": 18,
+      "mainland": 1,
+      "beforeUSD": "2.7600",
+      "afterUSD": "2.6800",
+      "spec": {
+        "lanes": "FVL",
+        "family": "Y",
+        "cap": "C327204"
+      }
+    },
+    {
+      "mode": "domestic",
+      "boards": 100,
+      "eligible": 24,
+      "mainland": 6,
+      "beforeUSD": "2.7600",
+      "afterUSD": "2.3300",
+      "spec": {
+        "lanes": "FVL",
+        "family": "H",
+        "limit": "C286581"
+      }
+    },
+    {
+      "mode": "domestic",
+      "boards": 700,
+      "eligible": 24,
+      "mainland": 6,
+      "beforeUSD": "17.6400",
+      "afterUSD": "15.4700",
+      "spec": {
+        "lanes": "FVL",
+        "family": "H",
+        "limit": "C286581"
+      }
+    },
+    {
+      "mode": "domestic",
+      "boards": 701,
+      "eligible": 18,
+      "mainland": 6,
+      "beforeUSD": "19.6000",
+      "afterUSD": "20.1800",
+      "spec": {
+        "lanes": "FVL",
+        "family": "F",
+        "limit": "C286581"
+      }
+    }
+  ],
+  "pins": 24,
+  "nets": 7,
+  "gndLayers": [
+    1,
+    2
+  ],
+  "unbound": 6,
+  "status": "INCOMPLETE",
+  "verifiedSavings": null,
+  "release": false
+}

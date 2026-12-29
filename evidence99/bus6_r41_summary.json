@@ -1,0 +1,90 @@
+{
+  "after": {
+    "fills": {
+      "1": 1,
+      "15": 1,
+      "17": 1,
+      "18": 1,
+      "2": 1
+    },
+    "groups": 0,
+    "hintGroups": {},
+    "passed": true,
+    "stable": true,
+    "verdict": "PASS"
+  },
+  "before": {
+    "fills": {
+      "1": 0,
+      "15": 0,
+      "17": 0,
+      "18": 0,
+      "2": 0
+    },
+    "groups": 1,
+    "hintGroups": {
+      "GND": 1,
+      "VCC": 1,
+      "connectivity": 1,
+      "pad": 1,
+      "via": 1
+    },
+    "passed": false,
+    "stable": true,
+    "verdict": "FAIL"
+  },
+  "case": "CP99_R4_BUS6",
+  "confirm": {
+    "fills": {
+      "1": 1,
+      "15": 1,
+      "17": 1,
+      "18": 1,
+      "2": 1
+    },
+    "groups": 0,
+    "hintGroups": {},
+    "passed": true,
+    "stable": true,
+    "verdict": "PASS"
+  },
+  "copySha256": "3ed310bbda8f70853b7741fb1d8f25496ef47be12440da57768eebeea7c4ef4f",
+  "folder": "NOT_RUN",
+  "originalSha256": "4710844a9d6122f686cc7162ffbe7563c3a3b4d1ec119ca2a69abbc29082d601",
+  "precision": {
+    "apiEqualsRefTruncated": false,
+    "apiSizesEqualSourceTruncated": true,
+    "classification": "GRID_COMPATIBLE",
+    "fullGridPairs": 38,
+    "maxAbsDeltaMil": {
+      "hole": 4e-05,
+      "outer": 3e-05,
+      "x": 5e-05,
+      "y": 5e-05
+    },
+    "netExact": 38,
+    "netXYExact": 0,
+    "sourceCount": 38,
+    "sourceProfiles": {
+      "all4HalfEven": 36,
+      "all4HalfUp": 35,
+      "dimensions4": 0,
+      "exact": 0
+    },
+    "uniqueNetXYGrid": 38
+  },
+  "release": false,
+  "repour": "RETURNED",
+  "returnSha256": "6aeeb7c9b5fed68a5cc0b6bd3d9876d7d55f03cccefa1de3a815268703b670ae",
+  "returnedGroups": 5,
+  "selection": "NAMED_COPY",
+  "stage": "DONE",
+  "status": "REPOUR_DRC_RECOVERED",
+  "strict": "DIFF",
+  "utc": "2026-12-21T11:10:46.614879+00:00",
+  "version": "S9.9-R4.1",
+  "windows": {
+    "matched": 1,
+    "visible": 1
+  }
+}

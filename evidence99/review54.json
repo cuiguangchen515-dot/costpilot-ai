@@ -1,0 +1,277 @@
+{
+  "allowPurchase": false,
+  "altered": "BLOCKED",
+  "boardQuote": "INCOMPLETE",
+  "brandMainland": 12,
+  "budgetUSD": 14,
+  "changedPins": {
+    "C11.1": [
+      "MID1",
+      "OUT1"
+    ],
+    "C12.1": [
+      "OUT1",
+      null
+    ],
+    "C12.2": [
+      "GND",
+      null
+    ],
+    "C21.1": [
+      null,
+      "OUT2"
+    ],
+    "C21.2": [
+      null,
+      "GND"
+    ],
+    "R11.2": [
+      "MID1",
+      "OUT1"
+    ],
+    "R12.1": [
+      "MID1",
+      null
+    ],
+    "R12.2": [
+      "OUT1",
+      null
+    ],
+    "R23.1": [
+      "OUT2",
+      null
+    ],
+    "R23.2": [
+      "GND",
+      null
+    ]
+  },
+  "comparison": "CIRCUIT_CHANGED",
+  "drift": "BLOCKED",
+  "files": {
+    "CP42_FFL_F_G.epro2": "c7384f5548fe12e29e47e3113d1f36c5e7b83abc48fd15ca99702bffae8b3bde",
+    "S54_CP42_FFL_F_G.epro2_edit.json": "8c80c8ad0a1dc8e8f6743f14f4caeb4772f7058efeb19dfd757357a5bacb00bf",
+    "check54.log": "385a68a430066971cac9611b52a87d54c638e2fce62ea5d1853a73cdd1d3fc13",
+    "native/after.epro2": "ff4544d57bd398931e6f55b41b1a3fc5dad1f9ef9977b2ee5728319d0fe7f0dd",
+    "native/closed.pdf": "15200d3979ec8613ef43a5895f3ff353b29d763a495125035c5ccd85b999f587",
+    "native/drc1.pdf": "82e02d35f3bb974e50a513f966ab0402398e3a0366f169a374917ed148ec23e7",
+    "native/drc_after.pdf": "7c7ecf495a3f08542a779a539d1e2792cfb3f4063e1943532168caa516915114",
+    "native/pcb.enet": "84449dbabd5e83a1d5ad83ee8c4bda34db8ca2f0cf4d8963a006e67db7621200",
+    "native/pcb.pdf": "74d6057ed0c5aa87f7d67afb1388c5758fa1c61e6b199baff9d22b8d6bf82744",
+    "native/reopened.pdf": "7072846abfa3c52e8ac78a9c0269958a5e72d24b65632dd15486ec76510800d1",
+    "native/schematic.enet": "c7b3bee9989f6b0404c7b4b3f7b7324e8ed9db7daa4bb9e26d4a61838d9563e4",
+    "native/schematic.pdf": "81025805e96f5b92e48e92db6d9a5d3a080c0885fc1c0cd585967acb739a0ff7",
+    "native/schematic_drc.pdf": "723138e9ad2c3240dd1b6a48b0cba0a9781fb7e3dc3e531f4172d92e2198f4c2",
+    "test.log": "1aa1a23a57111e2f648fb00ba71ea0c438ef6d1d6032336e4ecb19bab2000e34",
+    "workbench.log": "449726704f56a4da2488b6d2e8447a463e6064beba99e85cdf9065e6ebfcdb1e"
+  },
+  "manifest": 109,
+  "members": {
+    "CP42_FFL_F_G.epru": "1df49d2baf795bb62020fbcb569d42ec7c2f42516b9af530862f491f3d8295a8",
+    "project2.json": "946451b829beb5d7261617006e53650fea21979e5c2b78d7f61111d65a3cc559"
+  },
+  "nativeStructure": "MATCH",
+  "originalCheck": "MISSING_AFTER_AT_CHECK_TIME",
+  "overBudgetUSD": 15.11,
+  "panels": {
+    "airwires": [
+      0,
+      0
+    ],
+    "canvasSHA256": {
+      "pcb": "f6d2ee19df2d963773ff5f4621f8a5c53f1849e22440bdbb2b068449fe70df56",
+      "reopened": "f07babd37b223eaabd593523bb7e9cd899431dedaf6f9524a92c4eb251176c4b",
+      "schematic": "884d2c406bd688c37ec33735935c05447ada744f3e625b9cb91f1795659354e3"
+    },
+    "checkedCN": {
+      "drc1": "20:25:37",
+      "drc_after": "20:26:33",
+      "schematic_drc": "20:23:47"
+    },
+    "nets": [
+      7,
+      7
+    ],
+    "pcbChecks": [
+      126,
+      126
+    ],
+    "pcbIssues": [
+      0,
+      0
+    ],
+    "savedAt": {
+      "closed": "2026-12-27T20:25:57+08:00",
+      "drc1": "2026-12-27T20:25:43+08:00",
+      "drc_after": "2026-12-27T20:26:36+08:00",
+      "pcb": "2026-12-27T20:24:39+08:00",
+      "reopened": "2026-12-27T20:26:23+08:00",
+      "schematic": "2026-12-27T20:23:38+08:00",
+      "schematic_drc": "2026-12-27T20:23:51+08:00"
+    },
+    "schematicIssues": 0
+  },
+  "pending": [
+    "BROWSER_EVIDENCE",
+    "SCHEMATIC_TAB_AFTER_REOPEN"
+  ],
+  "priceUSD100": [
+    13.71,
+    12.99
+  ],
+  "project": "CP42_FFL_F_G",
+  "recheck": [
+    "MATCH S54 | D return, E copy, edit record, 12 parts, 24 pins, 7 nets | release=false",
+    "MATCH S54 native structure | review DRC, diagrams and tabs separately"
+  ],
+  "reimport": {
+    "counts": {
+      "channels": 12,
+      "nets": 7,
+      "parts": 12,
+      "pins": 24,
+      "pours": 2,
+      "tracks": 26,
+      "vias": 3
+    },
+    "design": "MATCH",
+    "discardedFills": 2,
+    "file": "CP42_FFL_F_G.epro2",
+    "historical": null,
+    "inputSHA256": "ff4544d57bd398931e6f55b41b1a3fc5dad1f9ef9977b2ee5728319d0fe7f0dd",
+    "lanes": "FFL",
+    "requiresRepour": true
+  },
+  "release": false,
+  "replay": "MATCH",
+  "returnSHA256": "b6b624d87a23d75d918ccc20852f1119a2e377b2836f67e4f9c1de734ae4f7a1",
+  "sentSHA256": "88e5ec513ace8c232b49028103a664204c44316b64a346dd944bf61581a533e7",
+  "status": "PARTIAL",
+  "traces": {
+    "connectedNets": 7,
+    "excluded": [
+      "pours",
+      "via paths"
+    ],
+    "gridMM": 0.0001,
+    "nativeAirwires": [
+      0,
+      0
+    ],
+    "padCentersMM": {
+      "GND": {
+        "C11.2": [
+          18.5,
+          -6.25
+        ],
+        "C21.2": [
+          18.5,
+          -16.25
+        ],
+        "D31.1": [
+          18.5,
+          -26.275
+        ],
+        "J1.2": [
+          5.95,
+          -7.24
+        ],
+        "J2.2": [
+          30.95,
+          -7.24
+        ],
+        "J3.2": [
+          5.95,
+          -17.24
+        ],
+        "J4.2": [
+          30.95,
+          -17.24
+        ],
+        "J5.2": [
+          5.95,
+          -27.24
+        ],
+        "J6.2": [
+          30.95,
+          -27.24
+        ]
+      },
+      "IN1": {
+        "J1.1": [
+          3.05,
+          -4.7
+        ],
+        "R11.1": [
+          13.675,
+          -4.7
+        ]
+      },
+      "IN2": {
+        "J3.1": [
+          3.05,
+          -14.7
+        ],
+        "R21.1": [
+          13.675,
+          -14.7
+        ]
+      },
+      "IN3": {
+        "J5.1": [
+          3.05,
+          -24.7
+        ],
+        "R31.1": [
+          13.675,
+          -24.7
+        ]
+      },
+      "OUT1": {
+        "C11.1": [
+          18.5,
+          -4.7
+        ],
+        "J2.1": [
+          28.05,
+          -4.7
+        ],
+        "R11.2": [
+          15.325,
+          -4.7
+        ]
+      },
+      "OUT2": {
+        "C21.1": [
+          18.5,
+          -14.7
+        ],
+        "J4.1": [
+          28.05,
+          -14.7
+        ],
+        "R21.2": [
+          15.325,
+          -14.7
+        ]
+      },
+      "TAP3": {
+        "D31.2": [
+          18.5,
+          -24.7
+        ],
+        "J6.1": [
+          28.05,
+          -24.7
+        ],
+        "R31.2": [
+          15.325,
+          -24.7
+        ]
+      }
+    },
+    "topLayerTracks": 26
+  },
+  "verifiedSavings": null,
+  "workbenchLog": "MATCH"
+}

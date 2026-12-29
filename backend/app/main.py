@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import design, health, projects, schematic
+from .api import design, health, projects, schematic, studio
 from .core.config import get_settings
 from .core.exceptions import register_exception_handlers
 from .core.logging import setup_logging
@@ -38,6 +38,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(health.router, prefix="/api")
+    app.include_router(studio.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
     app.include_router(design.router, prefix="/api")
     app.include_router(schematic.router, prefix="/api")

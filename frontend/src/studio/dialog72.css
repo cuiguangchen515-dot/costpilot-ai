@@ -1,0 +1,11 @@
+.a60 .d72{border-top:1px solid #c7ded7;margin-top:14px;padding:16px 0 0;color:#21453f}
+.d72-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.d72-line strong{font-size:18px;color:#075e51}
+.d72 ol,.d72-view{background:#eef8f5;border-radius:10px;margin:12px 0;padding:14px 20px}
+.d72 ol{padding-left:36px;line-height:1.85}
+.d72-view{border:1px solid #aad4c9;background:#fff}
+.d72-view b{font-size:16px;color:#075e51}
+.d72 p[role=alert]{color:#802e17;background:#fff3e5;padding:12px}
+.d72 .d72-trail,.d72 small{font-size:13px;color:#48655f}
+.d72 textarea{margin:12px 0 8px;width:100%}
+.d72 .b30-bar{margin-top:12px}

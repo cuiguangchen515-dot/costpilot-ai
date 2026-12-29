@@ -1,0 +1,14 @@
+.mx33 .rv36{display:grid;gap:8px;margin:16px 0;grid-template-columns:minmax(0,1fr)}
+.mx33 .rv36 details,.mx33 .rv-pending,.mx33 .rv-option{background:#f5f9f8;border:1px solid #d8e6e0;border-radius:10px;padding:14px 16px}
+.mx33 .rv36 .rv-pass{background:#eff9f4;border-color:#b7dfce}
+.mx33 .rv36 summary,.mx33 .rv-pending{font-weight:600;font-size:14px;line-height:1.6}
+.mx33 .rv36 span{font-weight:400;color:#45635d;margin-left:14px}
+.mx33 .rv-pending{background:#fffaee;border-color:#ebdcbd;color:#795012}
+.mx33 .rv36 code{display:block;margin:4px 0 12px;font-size:12px;color:#405f59}
+.mx33 .rv-scroll{overflow:auto;margin:10px 0}
+.mx33 .rv-scroll table{min-width:540px}
+.mx33 .rv-option{margin:16px 0;color:#1e5147;border-left:4px solid #187962}
+.mx33 .rv-option span{font-size:14px;font-variant-numeric:tabular-nums}
+.mx33 .rv-option p{font-weight:500}
+@media(max-width:700px){.mx33 .rv36 span{display:block;margin-left:0}.mx33 .b30-file input{max-width:100%;margin:6px 0}}
+.mx33 p.rv-quote-error{padding:12px 14px;background:#fff5ee;border:1px solid #ebc7b8;border-left:4px solid #a73429;border-radius:8px;color:#83251d;overflow-wrap:anywhere}

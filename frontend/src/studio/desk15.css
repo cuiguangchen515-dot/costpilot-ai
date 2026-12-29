@@ -1,0 +1,14 @@
+.cp .d15-plan,.cp .d15-cost,.cp .d15-versions{border:1px solid #c6dfd7;background:#f4fbf8;border-radius:13px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
+.cp .d15-plan{border-left:4px solid var(--green);background:white}
+.cp .d15-line{border-top:1px solid #d7e6df;padding-top:10px;margin-top:10px}
+.cp .d15-line p,.cp .d15-plan p,.cp .d15-cost p{margin:8px 0}
+.cp .d15-tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.cp .d15-tabs button[aria-pressed=true]{background:#076953;color:#fff}
+.cp .d15-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.cp .d15-map div{border:1px solid var(--border);background:#fff;border-radius:8px;padding:8px;font-size:12px}
+.cp .d15-versions summary{margin-top:9px;cursor:pointer}
+.cp .d15-button{margin-top:10px}
+.cp .d15-plan small,.cp .d15-versions small{color:#4c6c63}
+.cp .d15-plan .cp-rail,.cp .d15-versions .cp-rail{flex-wrap:wrap}
+.cp .d15-plan b{color:#095c49}
+.cp .d15-parts{margin:16px 0;padding:12px;background:#f2f7f6;border-radius:10px;overflow-wrap:anywhere}.cp .d15-parts summary{cursor:pointer;font-weight:600}.cp .d15-parts input[type=search]{width:100%;margin-bottom:10px}.cp .d15-parts p{margin:7px 0}.cp .cp-dialog{max-height:85dvh;overflow:auto}

@@ -31,9 +31,10 @@ class Policy(unittest.TestCase):
             exe.touch()
             def fake(argv,**kw):
                 self.assertIn(argv[1],['--help','doctor','doc'])
-                stdout=(b'4.1.1 doc doctor' if argv[1]=='--help' else b'{"ok":true,"value":{"name":"DMT_Project"}}')
+                stdout=(b'{"ok":true,"value":{"connected":true,"versionMatch":true}}' if argv[1]=='doctor'
+                        else b'{"ok":true,"value":{"callPath":"dmt_Project","methods":[{"name":"getCurrentProjectInfo"}]}}')
                 return SimpleNamespace(returncode=0,stdout=stdout)
             v=probe(exe,fake)
-            self.assertEqual((v['status'],v['projectRead']),('CLI_DISCOVERY_ONLY','NOT_RUN'))
-            self.assertEqual(probe(exe,lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'{}'))['status'],'INCONCLUSIVE')
+            self.assertEqual((v['status'],v['projectRead']),('CLI_CONNECTED_ONLY','NOT_RUN'))
+            self.assertEqual(probe(exe,lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'{}'))['status'],'BLOCKED')
 if __name__=='__main__':unittest.main()

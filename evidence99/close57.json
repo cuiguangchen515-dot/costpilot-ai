@@ -1,0 +1,287 @@
+{
+  "allowPurchase": false,
+  "altered": "BLOCKED",
+  "boardQuote": "INCOMPLETE",
+  "files": {
+    "CP42_FFLT_H_G.epro2": "6b3543b3731a5e52fd4923d164bcfe11e9b6f604b104a439b98afc0f84d98cac",
+    "S57_CP42_FFLT_H_G.epro2_edit.json": "bf34540538efae967b1267c59d6b5a02212bedd8dac9197a05b6e4bc1cbd947b",
+    "check57.log": "971d8bc8d6ca434afb15946a97f44c6fb6453fb3b997feac3d989b5d21fef1b2",
+    "native/after.epro2": "6ba21c4803efbcff7b24751c520397965a83e21f91574f4f85db5e8afc792484",
+    "native/closed.pdf": "32975b72ca305ff20e12e398d10f0945eead001beea243b495226771698f06f7",
+    "native/drc1.pdf": "e72f379fdd6d5fea1e585d1d79eb9b2d4891ee1d6a1d72c266021883f25e5569",
+    "native/drc_after.pdf": "3a2018ce7eb2aee00bdc73ad09f5aa1ab628c67a60a5b32e1c58de66c7bcb734",
+    "native/pcb.enet": "04b90053eb5df00ba2a44e17a31f6ce434a43ab86732233b9e20461d2609102a",
+    "native/pcb.pdf": "391cfa7945d3833c85bbc194a490aa88daedf56de9bd44379c246faf763b97e0",
+    "native/reopened.pdf": "494abd789e23339238c3e542ef8ee038005b695941929b652ae5b08a8648dc5b",
+    "native/schematic.enet": "dfa46dc4a6167a6ef89a994161331d6ed5b8f2701d18edb6a86d17f4ab63b31f",
+    "native/schematic.pdf": "daf0c9f3ae9c7233e3212416e359bb1e0e2aedb46ba7e441a4d213ad9ce45072",
+    "native/schematic_drc.pdf": "5e351f8a6ffdf0d3a0e003f4421269d8059a094f8c072d08212ebd1c2e63f688",
+    "shots/00_expanded.png": "88260ebae9b3e59c9992461412244a163230a377fc81e4ecf1ff7544d19f8a8c",
+    "shots/00_home.png": "2500171a1859065d166d1f1f3db611dadba5d430cba273a293f35b5aa0e314b6",
+    "shots/01_S54E_check.png": "3150b3b6f586ca3c7158e5d8f350cebe4415bc2a349a743edbfbd95e88b5c006",
+    "shots/02_keep_75V.png": "08baf2fd1ef3c047777a4744b6fce59d4423191beae8dcabf73c6bfa058517e1",
+    "shots/03_keep_50V.png": "4814012cb1602bde2c9255b2277479f76c5dd1e881a51898814c9cd750183c07",
+    "shots/04_back75_preview_gone.png": "e57f8bd8ce76fe4a40e6b890de993beb1c7efd7790e6b57812f4ef09f50f4a4c",
+    "shots/05_ch4_75V_over.png": "486f28f9cd9228b93577ee01af29d35ccce24980cbcdfafe61644cc14580f2f5",
+    "shots/06_ch4_50V_pins.png": "037b959b744297d236ea1fc875ecad470404754c600c9a124d2124eb137b0523",
+    "shots/07_budget17_confirm_gone.png": "98dfcc2208e4e676ddf720b354e1beb25f9099a51cc36fcbc945d004a0fd65f4",
+    "shots/08_ch4_repreview.png": "33311bfd841fe211b5729865f6faa0cde1bc4ca32ead9b0501dbf35896a3f440",
+    "shots/09_confirmed_FFLT.png": "ce27b83872cd26d65c4c43e82571f478acb561ba11ae9bb58ed7d8bba2f17d96",
+    "shots/10_CH4_highlight.png": "181826f62a7afc1e5670b7c0b65008baa0f6d9cec3f4d2dbf5b179915f95cb70",
+    "shots/11_R42_highlight.png": "751996073ed5d461662e76163b7af59627a8b850efb94aee38c85c6980e4ee3e",
+    "shots/12_CH3_TAP3.png": "718dbf57eca0754cf61523294c7f88844364282bf55a3312af178f45a3970829",
+    "shots/13_undo_FFL.png": "9714d189331a9f0919a5e77e26dbc1ec88f2c820c3cd1e3772bbf1d87b0c4202",
+    "shots/14_redo_FFLT.png": "ce27b83872cd26d65c4c43e82571f478acb561ba11ae9bb58ed7d8bba2f17d96",
+    "shots/15_reprice_17.8500.png": "b7962d4287dd4e0635fd6fb6f8a4f14d85f435b5cf11321b328306a05cf0e8c6",
+    "shots/16_reopen_panel.png": "800a1da0d92c092fad1a1c012629731a1bf0cc466c120be4ae53e72da709767f",
+    "shots/17_reopened_FFLT.png": "17a0eb517f6e411a480ea9c2ce15e60e419aadb9d682fd47f6acc43c18375983",
+    "shots/18_recheck_S54E.png": "409939ea82c2590ce41c4c9464cc5a401319aaddbb4367d3b9b4358e6d6313ed",
+    "shots/19_record_match.png": "2be765d39197639bf3a2b8a1d1bec2174789d07a7b63341b4a640256148c4c8a",
+    "shots/20_altered57_rejected.png": "7375938e110f3fc63cef9b110d40675c5f12ffb5523f7ebc7bd1e65cc92b9291",
+    "test.log": "943f18d0744abc67ece3368a828c22f2c45ccd6ec812443a48d400d22a818a95",
+    "workbench.log": "9246f2c1f04c41f575a18bd28b918ef5fde5e98da08c5cd7286869fb8875c444"
+  },
+  "manifest": 114,
+  "manualReview": "Start page only, then both icons visible. PCB title clipped. R42 selected, CH3 clears selection.",
+  "members": {
+    "CP42_FFLT_H_G.epru": "29616fbf2c820610aaa5edd80a42983ab8eca42dd42c0af86642fef1e1821e44",
+    "project2.json": "3747b305678dd0b5c7540573b7013d6a2a6e851204c48592bb8ce5e1be7302e5"
+  },
+  "originMainland": 18,
+  "originalCheck": "PENDING_BEFORE_EXPORT",
+  "panels": {
+    "airwires": [
+      0,
+      0
+    ],
+    "canvasSHA256": {
+      "pcb": "3e965118f89c95acb261615712a5ccfeeb66a4fe9b38c42f21216ab3f49db27c",
+      "reopened": "f6bfa3de7a64c553faafafd9e61c02dbe7710c3794dd538720118a59b946e131",
+      "schematic": "f6bfa3de7a64c553faafafd9e61c02dbe7710c3794dd538720118a59b946e131"
+    },
+    "checkedCN": {
+      "drc1": "21:19:52",
+      "drc_after": "21:21:21"
+    },
+    "nets": [
+      10,
+      10
+    ],
+    "pcbChecks": [
+      126,
+      126
+    ],
+    "pcbIssues": [
+      0,
+      0
+    ],
+    "savedAt": {
+      "closed": "2026-12-27T21:20:38+08:00",
+      "drc1": "2026-12-27T21:19:56+08:00",
+      "drc_after": "2026-12-27T21:21:26+08:00",
+      "pcb": "2026-12-27T21:19:14+08:00",
+      "reopened": "2026-12-27T21:21:04+08:00",
+      "schematic": "2026-12-27T21:18:48+08:00",
+      "schematic_drc": "2026-12-27T21:19:03+08:00"
+    },
+    "schematicIssues": 0
+  },
+  "priceUSD100": [
+    12.99,
+    18.41,
+    17.85
+  ],
+  "project": "CP42_FFLT_H_G.epro2",
+  "recheck": [
+    "MATCH S57 | E return, FFLT copy, edit record, 18 parts, 36 pins, 10 nets | release=false",
+    "MATCH S57 native structure | review DRC, diagrams and tabs separately"
+  ],
+  "release": false,
+  "returnSHA256": "089b74671198701ee89b0d8a08e9185518655ad2fa9100e2af3d367d1a92581c",
+  "sameFunctionDelta": -5600,
+  "scope": "S55-S57 FFL to FFLT only",
+  "screenshots": 22,
+  "sentSHA256": "7626b6d889684a33de3b866f24baf30b5b81e92422f1538fd04ba09703985e2d",
+  "status": "PASS",
+  "traces": {
+    "connectedNets": 10,
+    "excluded": [
+      "pours",
+      "via paths"
+    ],
+    "gridMM": 0.0001,
+    "nativeAirwires": [
+      0,
+      0
+    ],
+    "padCentersMM": {
+      "GND": {
+        "C11.2": [
+          18.5,
+          -6.25
+        ],
+        "C21.2": [
+          18.5,
+          -16.25
+        ],
+        "C41.2": [
+          15.5,
+          -36.25
+        ],
+        "C42.2": [
+          23.5,
+          -36.25
+        ],
+        "D31.1": [
+          18.5,
+          -26.275
+        ],
+        "J1.2": [
+          5.95,
+          -7.24
+        ],
+        "J2.2": [
+          30.95,
+          -7.24
+        ],
+        "J3.2": [
+          5.95,
+          -17.24
+        ],
+        "J4.2": [
+          30.95,
+          -17.24
+        ],
+        "J5.2": [
+          5.95,
+          -27.24
+        ],
+        "J6.2": [
+          30.95,
+          -27.24
+        ],
+        "J7.2": [
+          5.95,
+          -37.24
+        ],
+        "J8.2": [
+          30.95,
+          -37.24
+        ]
+      },
+      "IN1": {
+        "J1.1": [
+          3.05,
+          -4.7
+        ],
+        "R11.1": [
+          13.675,
+          -4.7
+        ]
+      },
+      "IN2": {
+        "J3.1": [
+          3.05,
+          -14.7
+        ],
+        "R21.1": [
+          13.675,
+          -14.7
+        ]
+      },
+      "IN3": {
+        "J5.1": [
+          3.05,
+          -24.7
+        ],
+        "R31.1": [
+          13.675,
+          -24.7
+        ]
+      },
+      "IN4": {
+        "J7.1": [
+          3.05,
+          -34.7
+        ],
+        "R41.1": [
+          10.675,
+          -34.7
+        ]
+      },
+      "MID4": {
+        "C41.1": [
+          15.5,
+          -34.7
+        ],
+        "R41.2": [
+          12.325,
+          -34.7
+        ],
+        "R42.1": [
+          18.675,
+          -34.7
+        ]
+      },
+      "OUT1": {
+        "C11.1": [
+          18.5,
+          -4.7
+        ],
+        "J2.1": [
+          28.05,
+          -4.7
+        ],
+        "R11.2": [
+          15.325,
+          -4.7
+        ]
+      },
+      "OUT2": {
+        "C21.1": [
+          18.5,
+          -14.7
+        ],
+        "J4.1": [
+          28.05,
+          -14.7
+        ],
+        "R21.2": [
+          15.325,
+          -14.7
+        ]
+      },
+      "OUT4": {
+        "C42.1": [
+          23.5,
+          -34.7
+        ],
+        "J8.1": [
+          28.05,
+          -34.7
+        ],
+        "R42.2": [
+          20.325,
+          -34.7
+        ]
+      },
+      "TAP3": {
+        "D31.2": [
+          18.5,
+          -24.7
+        ],
+        "J6.1": [
+          28.05,
+          -24.7
+        ],
+        "R31.2": [
+          15.325,
+          -24.7
+        ]
+      }
+    },
+    "topLayerTracks": 39
+  },
+  "unitScale": 10000,
+  "verifiedSavings": null
+}

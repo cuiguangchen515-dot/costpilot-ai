@@ -1,0 +1,48 @@
+{
+  "board": "CP60_SIGNAL_R1_G3",
+  "status": "PASS",
+  "scope": "CP60 R1 G2 to G3, G3 native only",
+  "release": false,
+  "sourceSHA256": "7bc8bcf968bac80da9d558b5d1a97133686e900c6f6ca560911fdc7a1fd5811f",
+  "tabsSHA256": "c461ce2d8f99d4abeb2f265e70422d5a1621090531dc6215d630a8af8290e9c2",
+  "frames": {
+    "01_before": {
+      "captured": "2026-12-28T09:33:18+08:00",
+      "sha256": "d0186d6ff3a9e55a40879aaa0f0910e922a675239d1226ecf6c4681381a7db48"
+    },
+    "02_closed": {
+      "captured": "2026-12-28T09:34:13+08:00",
+      "sha256": "28ed8e7e1a55c0b3e9e8038f3132bf0923ca4e62405ed355dc40a8eb6dc7f756"
+    },
+    "03_reopened": {
+      "captured": "2026-12-28T09:34:39+08:00",
+      "sha256": "d501fb62cd34213141f0509187270856d9b772594161e95015e20e922061a2b2"
+    },
+    "04_drc": {
+      "captured": "2026-12-28T09:34:59+08:00",
+      "sha256": "829be9598f54ca8299df846765619c555f40b53618bf616c3412727325da2599"
+    }
+  },
+  "visualReview": [
+    "SCH and PCB",
+    "Start only",
+    "SCH and PCB, SCH active",
+    "PCB active"
+  ],
+  "originalPCBChecks": [
+    "2026-12-28T09:19:47+08:00",
+    "2026-12-28T09:20:50+08:00"
+  ],
+  "independentReopenCheck": "2026-12-28T09:34:55+08:00",
+  "checksEach": 126,
+  "issuesEach": 0,
+  "airwiresEach": 0,
+  "parts": 25,
+  "pins": 55,
+  "nets": 15,
+  "tracks": 89,
+  "vias": 19,
+  "boardQuote": "INCOMPLETE",
+  "verifiedSavings": null,
+  "allowPurchase": false
+}

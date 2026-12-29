@@ -1,0 +1,215 @@
+{
+  "stage": "S64-S66",
+  "status": "PASS",
+  "release": false,
+  "scope": "CP66 MCU LED. Native checks cover 4L only.",
+  "originalSHA256": "521776304c9dad3217d67e129f99887b581dde3a1822d58a9d847931fb575988",
+  "supplementSHA256": "bd2dd5c29ac36a0039ec012d4b8f790ddc0bcef9410eebf93fbacacf5e5fdb86",
+  "exports": "MATCH",
+  "workbenchViews": {
+    "all": "eb398d5bed892fcd15aea416f30b274c8e450f65aa496aa092444184f6bfcdc9",
+    "top": "1fa15e867b3d754bf5d10b402bad0e7d921dfc152efe5108064de630e9d51987",
+    "in1": "50df5074fdaddf9bde3b5478dade84a37313791202d19a69298725a2bca0896d",
+    "in2": "a3971744e4dbc24e1ce375db5a299538f948f20e0623e1697a5aa1c12db33eda",
+    "bottom": "9d7130f57c91452f7283462a55041f8455d5187ad360826b0a4e9d8be22037ff"
+  },
+  "quotes": {
+    "2L_100": {
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 218.51,
+      "fileSHA256": "36e4fd2830ecc0e14ed64bb53864581d166870d13b217d501bf3ac96a658984e"
+    },
+    "4L_100": {
+      "partialUSD": "8.5300",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 213.74,
+      "fileSHA256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    },
+    "4L_200": {
+      "partialUSD": "14.7400",
+      "missing": [
+        "C115325",
+        "C23162",
+        "C2846678",
+        "C5346354",
+        "C93816"
+      ],
+      "status": "INCOMPLETE",
+      "lengthMm": 213.74,
+      "fileSHA256": "cbef9ce89d3938e70cb3447606e4ff6e5cae8c75adcae64930aeab99123428e4"
+    }
+  },
+  "nativeStructure": "MATCH",
+  "enet": "MATCH",
+  "checks": {
+    "version": "4.1.128",
+    "schematicIssues": 0,
+    "pcb": {
+      "drc1": {
+        "time": "2026-12-28T14:33:14+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      },
+      "drc_after": {
+        "time": "2026-12-28T14:34:59+08:00",
+        "checks": 126,
+        "issues": 0,
+        "nets": 9,
+        "airwires": 0
+      }
+    },
+    "pdfCreated": {
+      "closed": "2026-12-28T14:33:42+08:00",
+      "drc1": "2026-12-28T14:33:18+08:00",
+      "drc_after": "2026-12-28T14:35:04+08:00",
+      "layers": "2026-12-28T14:31:02+08:00",
+      "pcb": "2026-12-28T14:30:02+08:00",
+      "reopened": "2026-12-28T14:34:41+08:00",
+      "schematic": "2026-12-28T14:30:12+08:00",
+      "schematic_drc": "2026-12-28T14:30:26+08:00"
+    }
+  },
+  "fills": {
+    "1": {
+      "net": "GND",
+      "innerPaths": 10
+    },
+    "15": {
+      "net": "GND",
+      "innerPaths": 3,
+      "offNetViaClearances": 3
+    },
+    "16": {
+      "net": "V33",
+      "innerPaths": 5,
+      "offNetViaClearances": 5
+    },
+    "2": {
+      "net": "GND",
+      "innerPaths": 3,
+      "offNetViaClearances": 3
+    }
+  },
+  "layerViews": [
+    {
+      "layer": 1,
+      "label": "\u9876\u5c42",
+      "net": "GND",
+      "created": "2026-12-28T14:49:15+08:00",
+      "viaClearances": [
+        1,
+        2,
+        3
+      ],
+      "pdfSHA256": "95d588b055805ed422390938c8f5c8769f483263d7710a0a21a87132a2a15769",
+      "imageSHA256": "b7749ba491364095d29829436d7d0e8534805cf86225b34d443a8f8e9045d65b"
+    },
+    {
+      "layer": 15,
+      "label": "In1.Cu",
+      "net": "GND",
+      "created": "2026-12-28T14:49:30+08:00",
+      "viaClearances": [
+        1,
+        2,
+        3
+      ],
+      "pdfSHA256": "982bb2d759a8c1831f8ad75d8b508fce0bf7edadc415ca2bdc22074313da80e9",
+      "imageSHA256": "132b997621b4b945e4b0fb82e9237299451793882f3b56b00ff6be52fc09d454"
+    },
+    {
+      "layer": 16,
+      "label": "In2.Cu",
+      "net": "V33",
+      "created": "2026-12-28T14:49:45+08:00",
+      "viaClearances": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "pdfSHA256": "e75692b6622eb5304cd25c7db7ad1ba76be9c18125940138e04c19cedba9514a",
+      "imageSHA256": "7f8f17b6be8d6ee97aa2f0279398b4096a4ecb103f7535dc16ca4b1eb45b6f4e"
+    },
+    {
+      "layer": 2,
+      "label": "\u5e95\u5c42",
+      "net": "GND",
+      "created": "2026-12-28T14:49:59+08:00",
+      "viaClearances": [
+        1,
+        2,
+        3
+      ],
+      "pdfSHA256": "185b28fbba9bf00130cd6870efce34d06adef0b30e78c1fbde27a28e32a92c66",
+      "imageSHA256": "2de01c17a63f8057a2e7ca2fe85f514964fd428b572d152a0165aba2685811a6"
+    }
+  ],
+  "viaPositionsMM": [
+    [
+      "V33",
+      12.0,
+      18.53
+    ],
+    [
+      "V33",
+      32.0,
+      23.3
+    ],
+    [
+      "V33",
+      33.5,
+      12.0
+    ],
+    [
+      "GND",
+      14.0,
+      14.365
+    ],
+    [
+      "GND",
+      21.475,
+      20.4
+    ],
+    [
+      "GND",
+      38.45,
+      10.5
+    ],
+    [
+      "GND",
+      8.25,
+      21.07
+    ],
+    [
+      "GND",
+      6.0,
+      12.4
+    ]
+  ],
+  "viaLayerChecks": 32,
+  "visualReview": "Layer visibility icons and complete board rasters separately inspected.",
+  "limitations": [
+    "Manufacturing stack not qualified",
+    "Incomplete quotes",
+    "CSS hover fix pending visual retest"
+  ]
+}

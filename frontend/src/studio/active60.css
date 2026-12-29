@@ -1,0 +1,9 @@
+.a60 .a60-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:16px 0}
+.a60-blocks>div,.a60 .a60-plan{border:1px solid #bad7cf;border-radius:10px;background:#f3faf7;padding:14px;color:#154d46}
+.a60-blocks strong{display:block;color:#136857;margin-bottom:5px}
+.a60 .a60-price,.a60 .a60-warn{padding:14px;margin:12px 0;border-radius:8px;background:#fff6e7;color:#74420a}
+.a60-price span{margin-left:16px;display:inline-block}
+.a60-price p{overflow-wrap:anywhere}
+.a60 input[inputmode=numeric]{width:86px;padding:6px;border-radius:6px;border:1px solid #b3c9c5}
+.a60 .cp-board{max-width:690px;margin:auto}
+.mx33 .n57-read button[aria-pressed=true]:hover{background:#074f44;color:white}

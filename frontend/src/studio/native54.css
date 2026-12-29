@@ -1,0 +1,14 @@
+.mx33 .n54{margin:16px 0;padding:15px 18px;border:1px solid #c5dbd5;border-radius:10px;background:#f8fbfa}
+.mx33 .n54 summary{font-size:15px;font-weight:650;color:#125c50}
+.mx33 .n54 summary small{font-weight:400;margin-left:8px}
+.mx33 .n54 .n54-source,.mx33 .n54 .n54-saved{padding:14px;margin:14px 0;background:#e1f3eb;color:#125748;border-radius:8px}
+.mx33 .n54-verify{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid #cfdfda}
+.mx33 .n54-diff{margin:15px 0;padding:16px;background:white;border-radius:8px;border:1px solid #dbe6e2}
+.mx33 .n54-changes,.mx33 .n54-price,.mx33 .n54-pins{display:flex;gap:10px 22px;flex-wrap:wrap;margin:12px 0}
+.mx33 .n54-changes span{padding:5px 10px;background:#edf5f3;border-radius:6px}
+.mx33 .n54-price>div{flex:1 1 205px;background:#eff6f4;padding:10px 15px;border-radius:8px;color:#115345}
+.mx33 .n54-price .n54-over{background:#fff2e0;color:#8a4400}
+.mx33 .n54-price strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.mx33 .n54 input:not([type=file]){width:88px;background:white;border:1px solid #9dbdb5;border-radius:5px;padding:7px}
+.mx33 .n54-pins code{min-width:190px}
+@media(max-width:640px){.mx33 .n54,.mx33 .n54-diff{padding:10px}.mx33 .n54 small{display:block}}

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "ADC4",
+    "file": "adc4/CP14_ADC_a7f02a6df50b.epro2",
+    "sha256": "1b51488f6426a3433d3d715b8c276bfc244e8693130ba1a4098708c024852864",
+    "input": "7b05561e3fb06560062d27d69e66f3ea9d78f532e659dca836fbc3208bdf6d81",
+    "score": 97.4,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE6",
+    "file": "node6/CP14_NODE_cd5e3c0fb611.epro2",
+    "sha256": "1e1be9e31a7e39867a21c9656f3eafa5526f15ac7f9013e84ee1ecd2a3a8ad9d",
+    "input": "2977923f4ecf45c5629650b0ad851590e97ada9d9c234be6ccafa348864b0064",
+    "score": 90.2,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "ADC6",
+    "file": "adc6/CP14_ADC_94ce0c14919f.epro2",
+    "sha256": "e9fdb5689944fed2fc1bd844591a1c45c6792d13c97852b02d453ef1fcb74e1c",
+    "input": "a66b87bfab3b9e96547b9254517b864aea49e73dffa728c37c6e37ecc9a3c11c",
+    "score": 96.0,
+    "pins": 73,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  },
+  {
+    "case": "NODE4",
+    "file": "node4/CP14_NODE_57f2e3cc5570.epro2",
+    "sha256": "3ea589b17933cb7744166d915963b283f662f6e46139cd31aad0e27eb03f74f6",
+    "input": "2a71533036fb72a83c8829a20d3034f216d6784bea1a7e479d4fdeab5606c83a",
+    "score": 92.3,
+    "pins": 142,
+    "nativeDRC": "NOT_RUN",
+    "release": false
+  }
+]

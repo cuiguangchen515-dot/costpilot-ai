@@ -1,0 +1,7 @@
+.mx33 .choice51{border-top:1px solid #bfd7d0;margin-top:14px;padding:14px 0 4px}
+.mx33 .choice51 h3{color:#104f48;font-size:16px;margin:0 0 6px}
+.mx33 .choice51 .b30-bar{gap:8px 14px;flex-wrap:wrap}
+.mx33 .choice51 small{color:#45665e;line-height:1.6}
+.mx33 .choice51 th small{display:block}
+.mx33 .choice51 p{overflow-wrap:anywhere}
+.mx33 .choice51 .b30-file:has(input:disabled){opacity:.55;cursor:default}

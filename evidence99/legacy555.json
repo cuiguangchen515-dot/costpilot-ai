@@ -1,0 +1,25 @@
+{
+  "version": "S9.9",
+  "release": false,
+  "status": "FOLDER_READ",
+  "folder": "FOLDER_READ",
+  "live": "NOT_RUN",
+  "nativeDRC": "NOT_RUN",
+  "stage": "DONE",
+  "counts": {
+    "pages": 1,
+    "schematicParts": 7,
+    "wires": 20,
+    "schematicLines": 20,
+    "pcbParts": 7,
+    "pads": 20,
+    "nets": 8,
+    "channels": 7,
+    "tracks": 58,
+    "vias": 7,
+    "zones": 0,
+    "indexPcbs": 2,
+    "excludedSheets": 3
+  },
+  "kind": "local_legacy_555_folder_example_not_BUS6"
+}

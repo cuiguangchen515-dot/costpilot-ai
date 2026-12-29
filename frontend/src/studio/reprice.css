@@ -1,0 +1,16 @@
+.cp-reprice{margin-top:16px;color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+.cp-reprice .rp-heading,.cp-reprice .rp-change{display:flex;align-items:baseline;gap:12px}
+.cp-reprice .rp-heading{justify-content:space-between}
+.cp-reprice .rp-demo{background:#fff3d9;color:#81521a;border-radius:6px;padding:7px 9px}
+.cp-reprice .rp-metric{padding:12px;color:#195849;background:#e7f5ed;border-radius:9px;margin:10px 0}
+.cp-reprice .rp-metric strong{display:block;font-size:16px}
+.cp-reprice small{display:block;color:#536864;line-height:1.6}
+.cp-reprice .rp-change{padding:5px 1px}
+.cp-reprice table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:12px;font-variant-numeric:tabular-nums;margin:10px 0}
+.cp-reprice th,.cp-reprice td{text-align:right;padding:7px 2px;border-bottom:1px solid #d7e4df}
+.cp-reprice th:first-child{width:17%;text-align:left}
+.cp-reprice tbody tr:nth-child(2){background:#ebf6ef}
+.cp-reprice details{padding:9px 0;border-bottom:1px solid #d7e4df}
+.cp-reprice summary{cursor:pointer;color:#076953}
+.cp-reprice .rp-line{margin:8px 0;background:#f3f6f4;padding:9px;border-radius:7px}
+.cp-reprice details+small{margin-top:10px}

@@ -1,0 +1,16 @@
+.origin39{border:1px solid #d7e6e0;background:#f8fbfa;margin:16px 0;padding:16px;border-radius:12px}
+.origin39 .o39-summary{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:22px}
+.origin39 .o39-ratio{font-size:30px;font-weight:650;color:#085847;line-height:1.4;font-variant-numeric:tabular-nums}
+.origin39 .o39-ratio small{font-weight:400;white-space:nowrap}
+.origin39 .o39-bar{display:flex;gap:3px;height:14px}
+.origin39 .o39-bar i{flex:1;border-radius:3px;background:#c4d1cf}
+.origin39 .o39-bar .o39-cn{background:#0c8064}
+.origin39 .o39-bar .o39-tw{background:#547aab}
+.origin39 .o39-key{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px;color:#405d56;font-size:13px}
+.origin39 .o39-key span:first-child{color:#06634e}
+.origin39 .o39-key span:nth-child(2){color:#305e97}
+.origin39 .o39-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.origin39 .o39-tabs button{border:1px solid #b6d1c7;border-radius:8px;padding:9px;background:white;color:#245746;font-size:14px}
+.origin39 .o39-tabs button[aria-pressed=true]{background:#08674f;border-color:#08674f;color:white;font-weight:600}
+.supply39 .o39-note{color:#784808;background:#fff3db;padding:10px;border-radius:8px}
+@media(max-width:740px){.origin39 .o39-summary{grid-template-columns:minmax(0,1fr);gap:8px}.origin39 .o39-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}

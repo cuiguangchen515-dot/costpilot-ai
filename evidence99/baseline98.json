@@ -1,0 +1,13 @@
+{
+  "source": "S9.8 local summary only",
+  "status": "CLI_BUS6_SUMMARY_MATCH",
+  "counts": {
+    "nets": 9,
+    "refs": 12,
+    "tracks": 107,
+    "vias": 38
+  },
+  "nativeDRC": "NOT_RUN",
+  "release": false,
+  "referenceSha256": "4710844a9d6122f686cc7162ffbe7563c3a3b4d1ec119ca2a69abbc29082d601"
+}

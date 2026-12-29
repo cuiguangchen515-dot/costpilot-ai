@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-23",
+  "patch": "ef2f5d9",
+  "kitSHA256": "12caf30416ca35b223f4555f2c16444308cfa044d2810caaf20313f1b80326ea",
+  "returnSHA256": "63593703aa993a6be4810bb9f9e35fa6c081c2cd9fb2cca28c0e45554dea0f6b",
+  "studioJS": "31c8a243da5923ab058ce662ccae1c315bc03bf2d98001ed59454a7771468a8e",
+  "reviewedScreens": [
+    {
+      "image": "shots/01-all-unchecked.png",
+      "sha256": "e998e36d402190a2e6ba7a007ecfb2a925d6a56c9bd2cb3e4dba7e29d3456a8e",
+      "query": "",
+      "onlyRecorded": false,
+      "manuallyObserved": 34,
+      "catalogCount": 34
+    },
+    {
+      "image": "shots/02-search-未绑定.png",
+      "sha256": "364b61f1021b28dc1918bef389d6de907d062af02054e806349f2572a8f354dd",
+      "query": "未绑定",
+      "onlyRecorded": false,
+      "manuallyObserved": 20,
+      "catalogCount": 20
+    },
+    {
+      "image": "shots/03-search-待绑定.png",
+      "sha256": "07221c40fd75010ba69e041f8de1da6d45046830fb850c4957d32447575a37be",
+      "query": "待绑定",
+      "onlyRecorded": false,
+      "manuallyObserved": 20,
+      "catalogCount": 20
+    },
+    {
+      "image": "shots/04-待绑定-checked.png",
+      "sha256": "54aa60cc705b6d2299561dde08256ffbb85cf41832b1570639b8f96b13a321ca",
+      "query": "待绑定",
+      "onlyRecorded": true,
+      "manuallyObserved": 0,
+      "catalogCount": 0
+    },
+    {
+      "image": "shots/05a-search-C2170129.png",
+      "sha256": "822ce8c651cf3b60a2c0b8970aefd34206e60b74970d8c9dac1428f751faf893",
+      "query": "C2170129",
+      "onlyRecorded": false,
+      "manuallyObserved": 2,
+      "catalogCount": 2
+    },
+    {
+      "image": "shots/05b-search-MCP3008.png",
+      "sha256": "f4fd56b14a834515c8f928556beb0e40ab68c802e6f71fe7cb480265c171e334",
+      "query": "MCP3008",
+      "onlyRecorded": false,
+      "manuallyObserved": 1,
+      "catalogCount": 1
+    }
+  ],
+  "source": "Muse Chromium screenshots",
+  "result": "PASS",
+  "scope": "S13_S15_SOFTWARE",
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "airwires": "UNKNOWN",
+  "release": false
+}

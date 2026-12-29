@@ -80,7 +80,7 @@ def validate(q):
         metrics=board['metrics']
     else:metrics={'layers':q['layers'],'modules':LABEL[n]}
     return result('VALID',parameters=q,metrics=metrics)
-def cost_tiers(q,prices=None):
+def cost_tiers(q,prices=None,*,_edits=None,_demo=False):
     if type(q)!=dict:return result('INVALID_SCHEMA',reason='OBJECT_REQUIRED')
     if type(q.get('id'))==str and q['id'] not in SIMPLE:
         return result('QUOTE_INCOMPLETE',reason='NO_COST_TIERS',rows=[])
@@ -105,7 +105,14 @@ def cost_tiers(q,prices=None):
         when=p.get('asOf')
         if when is not None and (not isinstance(when,str) or date.fromisoformat(when).isoformat()!=when):
             return result('INVALID_PRICE_BOOK')
-        payload=json.dumps(dict(id=q['id'],count=count,prices=p.get('prices',{}),rules=p.get('rules',{}),wire=p.get('wire',False)))
+        # Only the explicit, server-built demo may price generic placeholders.
+        # A local file's label or a supplier-like value must never unlock them.
+        offers=p.get('prices',{})
+        if type(offers)!=dict:return result('INVALID_PRICE_BOOK')
+        if not _demo:
+            offers={k:v for k,v in offers.items() if isinstance(k,str) and k.startswith('C')
+                    and k[1:].isascii() and k[1:].isdigit()}
+        payload=json.dumps(dict(id=q['id'],count=count,prices=offers,rules=p.get('rules',{}),wire=p.get('wire',False),edits=_edits))
         run=subprocess.run(['node',str(HERE/'quote.cjs')],input=payload.encode(),capture_output=True,timeout=15,env={k:v for k,v in os.environ.items() if k.upper() in ("PATH","SYSTEMROOT","TEMP","TMP","HOME")})
         if run.returncode:return result('INVALID_PRICE_BOOK')
         output=json.loads(run.stdout)
@@ -116,6 +123,8 @@ def cost_tiers(q,prices=None):
     except ValueError:return result('INVALID_PRICE_BOOK')
     except (OSError,subprocess.TimeoutExpired):return result('QUOTE_ENGINE_UNAVAILABLE')
     for r in rows:
+        r['unboundRefs']=sorted(ref for item in r['items'] if item['supplier'].startswith('待绑定/')
+                                    for ref in item['refs'])
         r['sameDimensions']=r['width']==q['width'] and r['height']==q['height']
         if not r['sameDimensions']:r['block'].append('候选尺寸与指定尺寸不同')
     return result('QUOTE_INCOMPLETE' if any(r['totalCNY'] is None for r in rows) else 'ESTIMATED',
@@ -130,6 +139,9 @@ def audit(path,want):
     refs={k.split('.')[0] for k in want}
     check(set(table)==refs,'REFS')
     sch=page(doc)
+    import rc_sheet
+    if rc_sheet.active(doc):
+        rc_sheet.audit(doc)
     fields=[children(sch,i) for i,_ in items(sch,'COMPONENT')]
     src=unique((a['Designator'],a) for a in fields if a.get('Designator') in refs)
     channels=set()
@@ -142,7 +154,56 @@ def audit(path,want):
     check(items(pc,'POUR') and not items(pc,'POURED'),'FILL_CACHE')
     return dict(parts=len(table),pins=len(want),nets=len(set(want.values())),tracks=len(items(pc,'LINE')),
                 vias=len(items(pc,'VIA')),pours=len(items(pc,'POUR')),channels=len(channels))
-def _materialize(q,target):
+OUTPUT_VERSION='S9.9'
+
+
+def sync_new_frame(doc,title,*,verify=False):
+    """Keep generated non-RC sheets in sync. Never stamp legacy or archived RC sheets."""
+    heads=[v['value'] for _,v in items(page(doc),'TEXT')
+           if v.get('value','').startswith('COSTPILOT    /    '+OUTPUT_VERSION+'    /    ')]
+    if not heads:
+        return False
+    check(len(heads)==1,'AMBIGUOUS_FRAME')
+    from rc_sheet import frame
+    sheet,symbol,device=frame(doc)
+    for k,val in [('File',title),('Rev',OUTPUT_VERSION),('Title',heads[0].split('    /    ')[-1])]:
+        for obj,field,want in [(sheet[k],'value',val),(symbol[k],'value',val),(device,k,' '+val)]:
+            if verify:
+                check(obj[field]==want,'FRAME_DRIFT_'+k)
+            else:
+                obj[field]=want
+    return True
+
+
+def restore_frame(before,back,title):
+    old=next(v['title'] for _,v in items(page(before),'META'))
+    if sync_new_frame(before,old,verify=True):
+        check(sync_new_frame(back,title,verify=True),'FRAME_REMOVED')
+        sync_new_frame(back,old)
+
+def _materialize(q,target,*,organized=False):
+    # Stamp only the new output. The original templates and prior releases are unchanged.
+    with tempfile.TemporaryDirectory() as tmp:
+        source=Path(tmp)/target.name
+        counts=_template(q,source)
+        data=docs(source)
+        heading,=[v for _,v in items(page(data),'TEXT') if v.get('value','').startswith('COSTPILOT    /    ')]
+        prefix,old,label=heading['value'].split('    /    ')
+        check(old in {'S07','S8.6','S8.7'},'UNEXPECTED_TEMPLATE_HEADING')
+        if q['id']=='RC':
+            import rc_sheet
+            rc_sheet.layout(data,target.stem)
+        else:
+            heading['value']='    /    '.join([prefix,OUTPUT_VERSION,label])
+            sync_new_frame(data,target.stem)
+        if organized and q['id'] in ('ADC','NODE'):
+            from acquisition18 import organize_main
+            organize_main(data,q['id'])
+        bridge.encode(source,data,target)
+        check(docs(target)==data,'VERSION_READBACK')
+        return counts
+
+def _template(q,target):
     n=q['id']
     if n in SIMPLE and n!='LDO':
         template=HERE/'templates'/('CP73_'+n+'_NATIVE.epro2')
@@ -175,7 +236,7 @@ def _write_validated(q,out,valid):
     title='CPAI1_'+q['id']+str(q.get('layers',''))+'_'+secrets.token_hex(5)
     with tempfile.TemporaryDirectory() as tmp:
         project=Path(tmp)/(title+'.epro2')
-        counts=_materialize(q,project)
+        counts=_materialize(q,project,organized=True)
         content=project.read_bytes()
     out=Path(out);out.mkdir(exist_ok=True,parents=True)
     with (out/project.name).open('xb') as f:f.write(content)

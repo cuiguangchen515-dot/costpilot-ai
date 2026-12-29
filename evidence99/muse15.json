@@ -1,0 +1,395 @@
+{
+  "baseline": "016a8f2380812cb45dfb037897e2679d4444f28a",
+  "kitSHA256": "f41c6911f343bb031190779faafa36ad9972de73d71ace1810332ddf5be1b73e",
+  "returnSHA256": "77e5554d36fcd463ff514b9bc55b0982cf6f013ba93d586152df90550d9634b5",
+  "manifestFiles": 310,
+  "date": "2026-12-23",
+  "drcSource": "Manual review of the 20 UI pages bound to this exact return archive",
+  "nativeWebReported": "V4.1.128",
+  "projects": [
+    {
+      "case": "rc",
+      "frozen": "CP99_C5_RC_3193f33be523.epro2",
+      "sha256": "fb1db8a6bdddd679fee32088c6a0b87e29c6c8b3de29f334f6abf0c248a3d778",
+      "counts": {
+        "parts": 4,
+        "pins": 8,
+        "nets": 3,
+        "tracks": 13,
+        "vias": 4,
+        "pours": 2,
+        "channels": 4
+      },
+      "geometryScore": 92.1,
+      "records": [
+        1286,
+        1288
+      ],
+      "traceSteps": 20,
+      "normalizedPairs": {
+        "CPAI1_RC_8f42a6d493.epro2": "CPAI1_RC_4b81ebca34.epro2",
+        "CP99_C5_RC_0893e3904c12.epro2": "CP99_C5_RC_3193f33be523.epro2",
+        "CP95_RC_1a174ffbedfe.epro2": "CP95_RC_87474b84b4fa.epro2"
+      },
+      "dualNetlists": "MATCH",
+      "nativeDesign": "MATCH",
+      "airwires": "UNKNOWN",
+      "reviewedTabs": [
+        "open",
+        "closed",
+        "reopened"
+      ],
+      "reviewedDRC": [
+        {
+          "time": "13:24:00",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "13:24:11",
+          "checked": 126,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "case": "bus",
+      "frozen": "CP14_BUS4_4749b5bbaa.epro2",
+      "sha256": "64cb381ea93b2bf26fbafbdffe9f4a4fd8d269d80b781605c428b1d3fdbcb373",
+      "counts": {
+        "parts": 12,
+        "pins": 49,
+        "nets": 9,
+        "tracks": 113,
+        "vias": 33,
+        "pours": 4,
+        "channels": 12
+      },
+      "geometryScore": 88.6,
+      "records": [
+        2042,
+        2046
+      ],
+      "traceSteps": 6,
+      "normalizedPairs": {
+        "CPAI1_BUS4_0993ec9322.epro2": "CPAI1_BUS4_ea9ef76d86.epro2",
+        "CP14_BUS4_38eddf04aa.epro2": "CP14_BUS4_4749b5bbaa.epro2",
+        "CP11_NODE4_9c048b45c4.epro2": "CP11_NODE4_25d5998f27.epro2"
+      },
+      "dualNetlists": "MATCH",
+      "nativeDesign": "MATCH",
+      "airwires": "UNKNOWN",
+      "reviewedTabs": [
+        "open",
+        "closed",
+        "reopened"
+      ],
+      "reviewedDRC": [
+        {
+          "time": "13:30:18",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "13:30:30",
+          "checked": 126,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "case": "node",
+      "frozen": "CP10_NODE_6a475b2dd8.epro2",
+      "sha256": "b3aaa38d2ecac12b5516cc5caaecdbf10b35dbce1a70763e217d5954107c0277",
+      "counts": {
+        "parts": 42,
+        "pins": 142,
+        "nets": 35,
+        "tracks": 275,
+        "vias": 98,
+        "pours": 5,
+        "channels": 42
+      },
+      "geometryScore": 90.2,
+      "records": [
+        6594,
+        6599
+      ],
+      "traceSteps": 12,
+      "normalizedPairs": {
+        "CPAI1_NODE6_919b91c77b.epro2": "CPAI1_NODE6_400e3e3d7b.epro2",
+        "CP14_NODE_c29c9501acc6.epro2": "CP14_NODE_18b62a7c183a.epro2",
+        "CP14_NODE_ddd9d77a8ada.epro2": "CP14_NODE_b2f96a97b4b9.epro2",
+        "CP10_NODE_3745c68d30.epro2": "CP10_NODE_6a475b2dd8.epro2"
+      },
+      "dualNetlists": "MATCH",
+      "nativeDesign": "MATCH",
+      "airwires": "UNKNOWN",
+      "reviewedTabs": [
+        "open",
+        "closed",
+        "reopened"
+      ],
+      "reviewedDRC": [
+        {
+          "time": "13:36:40",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "13:36:54",
+          "checked": 126,
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "case": "adc",
+      "frozen": "CP10_ADC_fcaaaf9aa5.epro2",
+      "sha256": "1080b1138f1fda39638fc906a808562ec2f2d2c89a79121418dca579337216a7",
+      "counts": {
+        "parts": 25,
+        "pins": 73,
+        "nets": 22,
+        "tracks": 100,
+        "vias": 24,
+        "pours": 4,
+        "channels": 25
+      },
+      "geometryScore": 97.4,
+      "records": [
+        2726,
+        2730
+      ],
+      "traceSteps": 12,
+      "normalizedPairs": {
+        "CPAI1_ADC4_6be0259890.epro2": "CPAI1_ADC4_49a61090c4.epro2",
+        "CP14_ADC_bfc787289694.epro2": "CP14_ADC_3d15d67bb313.epro2",
+        "CP14_ADC_9b152c87623f.epro2": "CP14_ADC_4b6cd92f071a.epro2",
+        "CP10_ADC_c9753db877.epro2": "CP10_ADC_fcaaaf9aa5.epro2"
+      },
+      "dualNetlists": "MATCH",
+      "nativeDesign": "MATCH",
+      "airwires": "UNKNOWN",
+      "reviewedTabs": [
+        "open",
+        "closed",
+        "reopened"
+      ],
+      "reviewedDRC": [
+        {
+          "time": "13:44:14",
+          "checked": 126,
+          "issues": 0
+        },
+        {
+          "time": "13:44:32",
+          "checked": 126,
+          "issues": 0
+        }
+      ]
+    }
+  ],
+  "simulatedThreeSetsRC": [
+    {
+      "tier": "direct",
+      "previousCNY": "6.00",
+      "totalCNY": "6.75",
+      "deltaCNY": "0.75"
+    },
+    {
+      "tier": "standard",
+      "previousCNY": "12.00",
+      "totalCNY": "12.75",
+      "deltaCNY": "0.75"
+    },
+    {
+      "tier": "guard",
+      "previousCNY": "15.00",
+      "totalCNY": "15.75",
+      "deltaCNY": "0.75"
+    }
+  ],
+  "browserClicks": "MISSING_EVIDENCE",
+  "realQuote": "INCOMPLETE",
+  "verifiedSavingsCNY": null,
+  "release": false,
+  "files": {
+    "rc/before.epro2": {
+      "source": "native/browser-download-20261223T052236.980473362Z-1-CP99_C5_RC_3193f33be523_before.epro2",
+      "sha256": "29a7e9e9d7f8d3715f975192e774b59be9fc67f39dc04aa6a00a7f1b886f9fe7"
+    },
+    "rc/after.epro2": {
+      "source": "native/browser-download-20261223T052459.720870449Z-6-CP99_C5_RC_3193f33be523_after.epro2",
+      "sha256": "b0565ef0f97c142d044b42ac47b9a87fbd3c52a1cb6f2bbc50c18e076f24a98c"
+    },
+    "rc/pcb.enet": {
+      "source": "native/browser-download-20261223T052530.128585188Z-7-CP99_C5_RC_3193f33be523_pcb.enet",
+      "sha256": "dcdf47412e777e189fafccfa3752b6e8a9fe5de2fee41bc3f31e584be33f2025"
+    },
+    "rc/pcb.png": {
+      "source": "native/browser-download-20261223T052553.917516334Z-8-CP99_C5_RC_3193f33be523_pcb.png",
+      "sha256": "1838b3ee2a433317f3053764ecb2ce38fd84be4ebb97011bbd644fa6be2f57cf"
+    },
+    "rc/schematic.enet": {
+      "source": "native/browser-download-20261223T052627.783796716Z-9-CP99_C5_RC_3193f33be523_schematic.enet",
+      "sha256": "18689489f05764fbafca1077b6ed921db706490bd55343f504d2f20799175fd2"
+    },
+    "rc/schematic.png": {
+      "source": "native/browser-download-20261223T052646.782129811Z-10-SCH_CP99_C5_RC_3193f33be523_1-CP99_C5_RC_3193f33be523_2026-12-23.png",
+      "sha256": "c9d5b26d5ef9b1da559d09aad1ac535a0c0d636bb6d4b26e7944754695986117"
+    },
+    "bus/before.epro2": {
+      "source": "native/browser-download-20261223T052911.350470390Z-12-CP14_BUS4_4749b5bbaa_before.epro2",
+      "sha256": "4bf31815271f9b97e1ed5331bf40ac682fea0e7598dc2a693c3db727a9c4298f"
+    },
+    "bus/after.epro2": {
+      "source": "native/browser-download-20261223T053100.083933045Z-17-CP14_BUS4_4749b5bbaa_after.epro2",
+      "sha256": "a3305b5509596451ad97abeba03d558664ed8668eb6a5d7a22bf1cbc835f4cf0"
+    },
+    "bus/pcb.enet": {
+      "source": "native/browser-download-20261223T053126.529834929Z-18-CP14_BUS4_4749b5bbaa_pcb.enet",
+      "sha256": "d13f8802163d88f9ac6a50643666f4baa54c734e3c4a70db0e04d7c6ecb11648"
+    },
+    "bus/pcb.png": {
+      "source": "native/browser-download-20261223T053215.817309038Z-19-CP14_BUS4_4749b5bbaa_pcb.png",
+      "sha256": "b14bfebaa6eacd6d1ae97fe77d55f0e0abaf3bc042975d246409bdd538c6ed6d"
+    },
+    "bus/schematic.enet": {
+      "source": "native/browser-download-20261223T053257.904777378Z-20-CP14_BUS4_4749b5bbaa_schematic.enet",
+      "sha256": "699ed491e7af1e794ef1f5118b19335cc08621eaa3dafc3eada129910b8ab7af"
+    },
+    "bus/schematic.png": {
+      "source": "native/browser-download-20261223T053319.264855159Z-21-SCH_CP14_BUS4_4749b5bbaa_1-CP14_BUS4_4749b5bbaa_2026-12-23.png",
+      "sha256": "f9105e83203c1e139f70ca50c0fddc82ddcee08a196d21a82d082a92db945812"
+    },
+    "node/before.epro2": {
+      "source": "native/browser-download-20261223T053534.294070647Z-23-CP10_NODE_6a475b2dd8_before.epro2",
+      "sha256": "6fcda86fe8c18560f129782bb30a29f930469d6c6e9394394cb9a403de010292"
+    },
+    "node/after.epro2": {
+      "source": "native/browser-download-20261223T053726.851692445Z-28-CP10_NODE_6a475b2dd8_after.epro2",
+      "sha256": "83ba950801ed7187dd7490eed99741e460e91bb131a816da99df5fa7b2c12cd2"
+    },
+    "node/pcb.enet": {
+      "source": "native/browser-download-20261223T053808.526231387Z-29-CP10_NODE_6a475b2dd8_pcb.enet",
+      "sha256": "2fded13fd8a7f8d73c6d16426b34c3e0b1c309e11f8800aa5f571504c705b4ce"
+    },
+    "node/pcb.png": {
+      "source": "native/browser-download-20261223T053830.861983138Z-30-CP10_NODE_6a475b2dd8_pcb.png",
+      "sha256": "9801bbc4028f6b94a993f7e5e425103dc7928d7767dd31e906d78ce7f632ba7f"
+    },
+    "node/schematic.enet": {
+      "source": "native/browser-download-20261223T053916.647366161Z-31-CP10_NODE_6a475b2dd8_schematic.enet",
+      "sha256": "3104eea8529de696e0b972805eccde6c1eb8e4a3972aca5d1bd93acfde93b2cc"
+    },
+    "node/schematic.png": {
+      "source": "native/browser-download-20261223T053938.299470811Z-32-SCH_CP10_NODE_6a475b2dd8_1-CP10_NODE_6a475b2dd8_2026-12-23.png",
+      "sha256": "e336c90e06ae36944c4dd32dcc8f9240aee72a0148bdf81866baedb1c17f52f3"
+    },
+    "adc/before.epro2": {
+      "source": "native/browser-download-20261223T054150.881332084Z-34-CP10_ADC_fcaaaf9aa5_before.epro2",
+      "sha256": "a0a1a887386da012cb1f53e2aabc991f2bc743a645a54a8262217cb8713c3ab6"
+    },
+    "adc/after.epro2": {
+      "source": "native/browser-download-20261223T054505.384221034Z-39-CP10_ADC_fcaaaf9aa5_after.epro2",
+      "sha256": "7954929d69c2f63e328f964be7fd3740da87ae90ce2082f296fb268de1ab0d7b"
+    },
+    "adc/pcb.enet": {
+      "source": "native/browser-download-20261223T054540.221582918Z-40-CP10_ADC_fcaaaf9aa5_pcb.enet",
+      "sha256": "3896569c8d1a0da97b2c8f816a2f4f9b9d82527230833c5a6e15a3af34b1f8ee"
+    },
+    "adc/pcb.png": {
+      "source": "native/browser-download-20261223T054604.365855094Z-41-CP10_ADC_fcaaaf9aa5_pcb.png",
+      "sha256": "d16f4240d54f0aa656d70bba9b744aaa0f382ee2175c5b7670537ba04134e9d5"
+    },
+    "adc/schematic.enet": {
+      "source": "native/browser-download-20261223T054640.787639237Z-42-CP10_ADC_fcaaaf9aa5_schematic.enet",
+      "sha256": "d5aecdad7303d0ed119e5c494a4d89dbf6b3f065629970c3bdfeb7e58ed53504"
+    },
+    "adc/schematic.png": {
+      "source": "native/browser-download-20261223T054719.904941071Z-43-SCH_CP10_ADC_fcaaaf9aa5_1-CP10_ADC_fcaaaf9aa5_2026-12-23.png",
+      "sha256": "97c768f46608abee0cc6f02e8635ddfb3499e54cdef11f01c9dbb15271924eb1"
+    },
+    "rc/open.pdf": {
+      "source": "native/browser-page-20261223T052207.692633948Z-0.pdf",
+      "sha256": "3bad9b96e0309866ea7188e322f95a8279a65d8c4d6aa2df6eeac8c87092831c"
+    },
+    "rc/closed.pdf": {
+      "source": "native/browser-page-20261223T052328.933178391Z-2.pdf",
+      "sha256": "13ed570a3e04c1f3b720f8714ca73d390e2e183f439e6795175548a4badc468c"
+    },
+    "rc/reopened.pdf": {
+      "source": "native/browser-page-20261223T052347.258986471Z-3.pdf",
+      "sha256": "0f5eb48d3352ff55056eb65c9bea1203b6217890cc2eea9817fb8f7188bd67f2"
+    },
+    "rc/drc1.pdf": {
+      "source": "native/browser-page-20261223T052401.950599420Z-4.pdf",
+      "sha256": "7f332099f1a30ca70e6568a599a43ff6e32af8519799fbdab1af8a01cca452b8"
+    },
+    "rc/drc2.pdf": {
+      "source": "native/browser-page-20261223T052414.392621323Z-5.pdf",
+      "sha256": "25a04e3158a0d48eb60b016c9a75f59dda2f262b187f4b4614a7a70a9eee1b90"
+    },
+    "bus/open.pdf": {
+      "source": "native/browser-page-20261223T052830.778059812Z-11.pdf",
+      "sha256": "c2cae50177dab7be8835edc0afa77221180eb9266380a3d7e6ae04717a26e95a"
+    },
+    "bus/closed.pdf": {
+      "source": "native/browser-page-20261223T052948.412350676Z-13.pdf",
+      "sha256": "8c1e8ee65c7d288f58518fcd20ccb458bd16b2fcc17b7e9110a44627b0bde815"
+    },
+    "bus/reopened.pdf": {
+      "source": "native/browser-page-20261223T053009.987907741Z-14.pdf",
+      "sha256": "97041dbe2ab5d34015e2fb65fd2087ff4f74524737782939c45cfd00aef2e2b2"
+    },
+    "bus/drc1.pdf": {
+      "source": "native/browser-page-20261223T053022.097483443Z-15.pdf",
+      "sha256": "c7d9850fb0f825b2d65a669b8574c1349b4d150eff1649f73b87aa8cb1a44506"
+    },
+    "bus/drc2.pdf": {
+      "source": "native/browser-page-20261223T053034.975337429Z-16.pdf",
+      "sha256": "9bbbb8b0aa5bba1c5676942a3a66a348a76ce80aec447d85e751509fd5c8b0f3"
+    },
+    "node/open.pdf": {
+      "source": "native/browser-page-20261223T053513.657792984Z-22.pdf",
+      "sha256": "69b501f682d2f202705a61ed4351158c019e4e39d012dd099cff63dd9b3ebe54"
+    },
+    "node/closed.pdf": {
+      "source": "native/browser-page-20261223T053605.715344957Z-24.pdf",
+      "sha256": "fcfa066aba2787a9d4b2c5b356ab3804d088ea4facf575b87442a1e47a8ea05d"
+    },
+    "node/reopened.pdf": {
+      "source": "native/browser-page-20261223T053631.104722748Z-25.pdf",
+      "sha256": "f40039787172bc4689013e6be9e38d0613e61a354216765424f761d105338c2b"
+    },
+    "node/drc1.pdf": {
+      "source": "native/browser-page-20261223T053644.586534172Z-26.pdf",
+      "sha256": "06eb69b5163524da4fbf558e38f42e36f240822cb6b10c1d2700733a120fdbe2"
+    },
+    "node/drc2.pdf": {
+      "source": "native/browser-page-20261223T053659.435520801Z-27.pdf",
+      "sha256": "8586bcf0f8694169af8387abd4adbd5b1584270f96f454b1b4a272be4785f9f7"
+    },
+    "adc/open.pdf": {
+      "source": "native/browser-page-20261223T054127.664394314Z-33.pdf",
+      "sha256": "54fcdae39d752ebe2b51f982c53b5a5cef6d1c127fda36b795b11c7da87e1389"
+    },
+    "adc/closed.pdf": {
+      "source": "native/browser-page-20261223T054227.332418128Z-35.pdf",
+      "sha256": "f5113bbcd795e6cd2bf7672696d66deb723456a9eddd23857e597b3564d78730"
+    },
+    "adc/reopened.pdf": {
+      "source": "native/browser-page-20261223T054255.743195899Z-36.pdf",
+      "sha256": "1a20e543f11c70452db336ccd681d7f476505a0530908031e7e3a7f3c10540c5"
+    },
+    "adc/drc1.pdf": {
+      "source": "native/browser-page-20261223T054421.260101160Z-37.pdf",
+      "sha256": "93c2b0f1c042db453aced60adaca9c84f632b63821d4b3b53dd14a531926a4f6"
+    },
+    "adc/drc2.pdf": {
+      "source": "native/browser-page-20261223T054437.121904625Z-38.pdf",
+      "sha256": "09ac043426ed3caf0c2644b812ba91b3126fc689ca68e44f83a1c00bd4214166"
+    }
+  }
+}
