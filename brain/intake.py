@@ -134,6 +134,9 @@ def assist(text, consent, client=None):
 
 def action(body):
     op=body.get('op')
+    if op=='schematic':
+        from sheet_native import run
+        return run(body)
     if op=='plan':
         from planning import run
         return run(body)

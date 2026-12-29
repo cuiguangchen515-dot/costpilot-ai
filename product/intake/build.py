@@ -5,8 +5,8 @@ import sys, zipfile, json, hashlib, io, re
 BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
-DOWNLOAD='CostPilot_Planner_R1_Windows.zip'
-VERSION='1.2.0-plan.2'
+DOWNLOAD='CostPilot_Schematic_Windows.zip'
+VERSION='1.3.0-sch.1'
 
 
 def sha(data):
@@ -34,7 +34,7 @@ def assets(site):
 def launch():
     text=(RC/'start.py').read_text('utf8')
     text=text.replace("VERSION = '1.0.0-rc.1'","VERSION = '"+VERSION+"'")
-    text=text.replace("'brain/OFFLINE_ONLY',","'brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
+    text=text.replace("'brain/OFFLINE_ONLY',","'brain/sheet_logic.py','brain/sheet_native.py','brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
     text=text.replace("catalog['version']==VERSION","catalog['version']=='1.0.0-rc.1'")
     text=text.replace("    args = parser.parse_args()","    parser.add_argument('--intake-ai',action='store_true')\n    args = parser.parse_args()")
     text=text.replace("    os.environ.pop('DEEPSEEK_API_KEY',None)","    if not args.intake_ai or args.check or args.verify:\n        os.environ.pop('DEEPSEEK_API_KEY',None)")
@@ -63,6 +63,11 @@ def launch():
         assert len(result['alternatives'])==3 and not result['release']
         assert result['quoteStatus']=='INCOMPLETE'
     assert len(list((ROOT/'demos').glob('*.design.json')))==2
+    from sheet_native import run as draft
+    sample=planning.run(dict(design=json.loads((ROOT/'demos/greenhouse.design.json').read_bytes())))['plan']
+    data=draft({'saved':sample})
+    assert draft({'saved':sample,'archive':data['archive']})['checked']['pins']==72
+    print('SCHEMATIC SELF-CHECK MATCH | draft only | release=false',flush=True)
     print('PLANNER SELF-CHECK MATCH | two inputs, three tiers, release=false',flush=True)
     print('INTAKE SELF-CHECK MATCH | conflict blocked | release=false',flush=True)
     print('RC1 SELF-CHECK MATCH""")
@@ -80,7 +85,7 @@ def build(out,site):
         if not name.startswith('web/') and name!='brain/serve_studio.py':
             assert sha(data)==pin,name
         files[name]=data
-    for f in ('planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
+    for f in ('sheet_logic.py','sheet_native.py','planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
         files['brain/'+f]=(ROOT/'brain'/f).read_bytes()
     files['start.py']=launch()
     for path,content in files.items():
@@ -89,7 +94,7 @@ def build(out,site):
     cmd=(RC/'Start.cmd').read_text('utf8')
     files['Start.cmd']=windows(cmd)
     files['Start_AI.cmd']=windows(cmd.replace('set "DEEPSEEK_API_KEY="','').replace('start.py %*','start.py --intake-ai %*'))
-    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'PLANNER.md').read_text('utf8')+'\n\n'+(BASE/'USER.md').read_text('utf8'))
+    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'SCHEMATIC.md').read_text('utf8')+'\n\n'+(BASE/'PLANNER.md').read_text('utf8')+'\n\n'+(BASE/'USER.md').read_text('utf8'))
     for item in sorted((BASE/'examples').iterdir()):
         if item.is_file():
             files['examples/'+item.name]=item.read_bytes()

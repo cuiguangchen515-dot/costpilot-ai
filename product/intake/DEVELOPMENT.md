@@ -1,13 +1,13 @@
 # 资料与电路方案工作台 · 开发与复测
 
-预览版 1.2.0-plan.2。适用基线为 costpilot-ai 的 388d4fc，亦可在包含该内容的合并提交 1b9d00f 上应用。S81 原包与新预览各自校验。若基线为 c050771，请只应用 Development/planner-R1-only.patch。三个基线补丁按所在提交选择一个。当前源码分支请使用 product/intake/build.py，原 product/rc1 构建清单仅适用于原 S81 提交。
+预览版 1.3.0-sch.1。S81 基线 388d4fc 用 Development/schematic-from-s81.patch，方案 R1 基线 267888e 用 Development/schematic-from-planner-r1.patch。二选一，在干净分支执行。其他基线先检查差异。当前源码分支使用 product/intake/build.py 构建，原 product/rc1 构建清单仅适用于原 S81 提交。
 
 ## 使用同包内源码
 
 正常体验只需解压后打开 CostPilot/Start.cmd。Development 供复测与恢复源码使用。若仓库尚未包含本功能，请在干净的基线新分支中执行以下命令，路径换成解压后的实际位置。已应用源码的工作区跳过这两行。
 
-    git apply --check <解压位置>/Development/circuit-planner.patch
-    git apply <解压位置>/Development/circuit-planner.patch
+    git apply --check <解压位置>/Development/schematic-from-s81.patch
+    git apply <解压位置>/Development/schematic-from-s81.patch
 
 补丁包含 Python 与 React 源码、测试资料与两份演示设计输入、构建脚本和测试。第三方 pypdf 6.21.4 未写入补丁，可从解压包的 CostPilot/brain/pdf_reader.zip 拷贝到仓库 brain/pdf_reader.zip，或在构建时传入含该版本及许可证的 site-packages 目录。不要将客户资料、密钥或项目快照提交至公开仓库。
 
@@ -29,7 +29,13 @@
     python -I -B -S -X utf8 product/intake/plan_ui_fixture.py <解压位置>/CostPilot <临时目录>/cases.json
     node product/intake/plan_ui.cjs <临时目录>/cases.json
 
-Development/circuit-planner.patch 为 S81 起点的累计补丁，包含第一大功能。若已应用 661c5c7 版本，请仅应用 Development/planner-from-R1.patch。每个基线只应用对应的一份补丁。不要直接覆盖有未提交改动的工作区。
+    python -I -B -S -X utf8 product/intake/test_sheet.py <解压位置>/CostPilot
+    python -I -B -S -X utf8 product/intake/sheet_ui_fixture.py <解压位置>/CostPilot <临时目录>/sheet.json
+    node product/intake/sheet_ui.cjs <临时目录>/sheet.json
+
+## 原理图接口
+
+同源 POST /api/intake，op 为 schematic，saved 为本次复算后的完整方案。可传 archive（Base64 的 .epro2）做只读比对，返回 checked。省略时生成 sheet 和 archive。后端忽略任何外部输入的原理图指令，先用已确认的需求和历史重算，比较缓存内容后才组装图纸。库符号使用内部编号，核对程序从压缩包读回引脚位置、器件属性和带网络名的线段再逐端比对。复核不会验证所有图形、注释和电气特性，不能替代编辑器或工程师审查。
 
 ## 从源码重建
 
