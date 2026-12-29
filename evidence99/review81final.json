@@ -1,0 +1,82 @@
+{
+  "boardQuote": "INCOMPLETE",
+  "candidate": "bf1f2cfee6bcd9453837b2a554850ede7263e8a0c0556ee12952d6d68873a31f",
+  "enet": {
+    "components": 11,
+    "ledPath": {
+      "D1.1": "GND",
+      "D1.2": "LED_A",
+      "R3.1": "LED_A",
+      "R3.2": "LED_IO",
+      "U1.3": "LED_IO"
+    },
+    "nets": 9,
+    "pins": 28,
+    "sameProject": true
+  },
+  "hashes": {
+    "native/after.epro2": "6fde415b84b904d1781d59ad9a90beffe4458fb76c00bc255a4498d9d0c1d757",
+    "native/pcb.enet": "e1321e87fbeb12a31620aa0c8e5754a4476103cdd47c1e224b3c87dadc80e078",
+    "native/schematic.enet": "17aee557fa420a177a8e2f389350124f5269abc887e59eeca0164a5d2573c250",
+    "notes.md": "2be17672b6221841dd07656cfce4ed0b41a139c72821c9cb2a506435099d848c"
+  },
+  "independentProcessReview": "INCOMPLETE",
+  "isolatedTitle": "CP63_MCU_LED_S81_20261229_0945",
+  "kit": "03d0d63f345947333741b206f0ee42681a0194e0190168ef426f7a3640db4bdf",
+  "led": "7d4ded971235972f11316fb54240dad5daeb0919f242cc8d9bbc1b26b17614e5",
+  "release": false,
+  "replay": [
+    "CANDIDATE MATCH bf1f2cfee6bcd9453837b2a554850ede7263e8a0c0556ee12952d6d68873a31f 94 files including manifest",
+    "MATCH 93 files | CostPilot AI 1.0.0-rc.1 | offline | release=false",
+    "HANDLERS MATCH | static, catalog, invalid file and origin | in memory only",
+    "MATCH adc bf5667eaee19 100 C23162_C2846678 baseline USD x10000 347800",
+    "MATCH led 7d4ded971235 100 C23162_C6119883 baseline USD x10000 336600",
+    "MATCH reopened 7d4ded971235 100 C23162_C6119883 baseline USD x10000 336600",
+    "MATCH led200 7d4ded971235 200 C23162_C2846678 baseline USD x10000 599600",
+    "MATCH CP63_MCU_LED.epro2 7d4ded971235 100 REFERENCE C23162_C6119883 amount10000= 328300 release=false",
+    "S63 input members MATCH | LED historical native evidence only | new DRC NOT_RUN",
+    "S78 EXPORTS MATCH | 4 projects | 4 reports | receipt | candidate BOM | release=false",
+    "RC1 EXPORT CHECK MATCH | release=false",
+    "POUR / POURED 2 2",
+    "MATCH S63 native structure | 11 parts, 28 pins, 9 nets. Review both DRC rounds and screenshots separately.",
+    "RC1 NATIVE STRUCTURE MATCH | inspect DRC, airwires and tab evidence separately"
+  ],
+  "reply": "32f08ce1b9bc0c05037ef7c823774aff38d5e78140b89b1df34d88ecd0363df1",
+  "screenshotsProvided": 0,
+  "stage": "S81",
+  "structure": {
+    "changedHeaderFields": [
+      "client",
+      "updateTime",
+      "user",
+      "version"
+    ],
+    "comparedRecords": 1535,
+    "documents": 34,
+    "editor": "4.1.128",
+    "fillsAdded": 2,
+    "model": "MATCH",
+    "pcbSaved": "2026-12-29T09:48:42.808000+08:00"
+  },
+  "verifiedSavings": null,
+  "version": "1.0.0-rc.1",
+  "witnessOnly": {
+    "airwires": [
+      0,
+      0
+    ],
+    "cleanUser": "UNKNOWN",
+    "pcbChecks": [
+      126,
+      126
+    ],
+    "pcbIssues": [
+      0,
+      0
+    ],
+    "reopenedBoth": true,
+    "schematicCheckCount": "UNKNOWN",
+    "schematicIssues": 0,
+    "windows": "START_STOP_RESTART_REPORTED_PASS"
+  }
+}

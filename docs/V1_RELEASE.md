@@ -4,7 +4,7 @@
 
 ## 当前候选版本
 
-2026-12-29　[Windows V1.0 RC1](S81_RC1.md) 采用 S78 已核验引擎。默认进入布局布线，使用指南提供 MCU 从空白开始的示例。[首轮回传复核](S81_REVIEW.md)已确认 Linux 工作台记录及 10 件导出复算，[R1 复核](S81_R1_REVIEW.md)已确认两张工作台全图，待补 Windows 双击与重启、本轮嘉立创原生验收。release=false。
+2026-12-29　[Windows V1.0 RC1](S81_RC1.md) 采用 S78 已核验引擎。默认进入布局布线，使用指南提供 MCU 从空白开始的示例。[首轮回传复核](S81_REVIEW.md)已确认 Linux 工作台记录及 10 件导出复算，[R1 复核](S81_R1_REVIEW.md)已确认两张工作台全图，[Final 复核](S81_FINAL_REVIEW.md)已通过本轮嘉立创原生结构与双侧网表检查。Muse 报告 Windows 启停及原生双轮检查通过，待补过程画面和干净用户环境说明。release=false。
 
 ## 历史版本与阶段依据
 
