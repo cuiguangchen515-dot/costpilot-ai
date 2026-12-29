@@ -40,6 +40,27 @@ def number(x):
     return f'{float(x):.12f}'.rstrip('0').rstrip('.')
 
 
+# Keep explicit sensor designations even when no component model exists.
+_SENSOR_KIND=r'(?:浊度|温湿度|温度|湿度|压力|水位|流量|电流|光照|气体|液位|距离|加速度|红外|霍尔|水质|PH|CO2)?传感器'
+_SENSOR_CODE=r'(?<![A-Z0-9_-])(?=[A-Z0-9_.-]{0,47}\d)[A-Z][A-Z0-9]*(?:[-_.][A-Z0-9]+)*(?![A-Z0-9_-])'
+_SENSOR_JOIN=r'\s*(?:的?型号)?\s*(?:为|选用|采用|使用|指定|[:=|])?\s*'
+_SENSOR_AFTER=re.compile('('+_SENSOR_KIND+')'+_SENSOR_JOIN+'('+_SENSOR_CODE+')',re.I)
+_SENSOR_BEFORE=re.compile('('+_SENSOR_CODE+r')\s*('+_SENSOR_KIND+')',re.I)
+
+
+def sensor_models(line):
+    for phrase in re.split('[。；;，,、\\n]',norm(line)):
+        if re.search('不需要|无需|不要|禁止|不使用|取消|不可用|禁用|不接|移除|不采用|不选|不装|删除|去掉',phrase):
+            continue
+        matches=[m.groups() for m in _SENSOR_AFTER.finditer(phrase)]
+        if not matches:
+            matches=[(kind,code) for code,kind in _SENSOR_BEFORE.findall(phrase)]
+        for kind,code in matches:
+            if (len(code)<=48 and not re.fullmatch(MODEL,code,re.I)
+                    and not re.fullmatch(r'I2C|RS-?485|UART\d+|SPI\d+|ADC\d+|GPIO\d+|P[A-K]\d+|USB\d+|CAN\d+|[URCJ]\d+',code,re.I)):
+                yield kind,code.upper()
+
+
 def scan(documents,note):
     hits={k:[] for k in FIELDS}
     notices=[]
@@ -107,6 +128,8 @@ def scan(documents,note):
                     if re.search('无需接口|不需要接口',s):record('interfaces','无')
                     record('extra',s)
                     continue
+                sensors=list(sensor_models(s))
+                for kind,code in sensors:record('interfaces',kind+' '+code)
                 goal=re.search(r'(?:项目目标|主要功能|功能需求|用途|功能|目标|需求)\s*[:|]\s*(.+)',s)
                 if goal:record('purpose',goal[1])
                 elif re.search(r'设计|制作|实现|监测|采集|测量|报警|控制板|记录仪|监控|采样板|控制器|检测板|开发板|驱动板',s):
@@ -155,7 +178,7 @@ def scan(documents,note):
                     dev=assignments[pin.upper()].setdefault(canonical,dev)
                     record('pins',pin.upper()+' → '+dev)
                 for x in re.findall(PORT,s,re.I):
-                    if x not in models and not re.fullmatch(MODEL,x,re.I):
+                    if x not in models and not re.fullmatch(MODEL,x,re.I) and not any(x.upper() in (kind.upper(),code) for kind,code in sensors):
                         record('interfaces',x.upper().replace('IIC','I2C'))
                 if re.search('温度范围|采样率|精度|频率|防水|防尘|工作温度|误差|阻抗|散热|输出电压|隔离|保护',s):record('extra',s)
     conflicts={}

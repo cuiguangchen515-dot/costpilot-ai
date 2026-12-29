@@ -23,4 +23,7 @@ step(design=a,history=[c],edit='无法解析的操作')
 step(saved=p)
 step(design=b)
 step(design=b,history=[],edit='高可靠性优先')
+f=root/'water/01_水质需求.md'
+w=intake.confirm(dict(name='水质监测板',note='',docs=[intake.extract(f.name,f.read_bytes())],answers={},ack=True))
+step(design=w)
 Path(sys.argv[2]).write_bytes(json.dumps(items,ensure_ascii=False).encode())

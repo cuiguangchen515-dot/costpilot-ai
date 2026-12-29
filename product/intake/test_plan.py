@@ -146,6 +146,61 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(p['alternatives'],plan()['alternatives'])
         self.assertEqual(choice(request(design=browser['design']))['lines'],choice(p)['lines'])
 
+    def water_input(self):
+        f=ROOT/'water/01_水质需求.md'
+        doc=intake.extract(f.name,f.read_bytes())
+        return intake.confirm(dict(name='水质监测板',docs=[doc],note='',answers={},ack=True))
+
+    def test_water_input(self):
+        d=self.water_input()
+        self.assertIn('浊度传感器 ZQ-UNK-9000',d['requirements']['interfaces'])
+        p=request(design=d)
+        for x in p['alternatives']:
+            self.assertEqual(x['state'],'BLOCKED')
+            self.assertEqual(x['missing'],2)
+            self.assertIsNone(x['margin'])
+            self.assertFalse(x['pins'])
+            part,=[row for row in x['lines'] if row['model']=='ZQ-UNK-9000']
+            self.assertEqual(part['units'],0)
+            self.assertIsNone(part['unitFen'])
+            self.assertIsNone(part['subtotal'])
+            self.assertEqual(part['requestedSensor']['source'],'01_水质需求.md')
+            self.assertNotIn('指定传感器',str(x['wires']))
+            self.assertTrue(any('ZQ-UNK-9000' in row['text'] and row['level']=='BLOCK' for row in x['issues']))
+        self.assertEqual(request(saved=p),p)
+
+    def test_legacy_sensor_evidence(self):
+        d=self.water_input()
+        d['requirements']['interfaces']='RS485'
+        d['evidence']['interfaces']=[h for h in d['evidence']['interfaces'] if h['value']=='RS485']
+        legacy=request(design=d)
+        self.assertIn('ZQ-UNK-9000',str(choice(legacy)['lines']))
+        self.assertEqual(legacy['design'],d)
+        d['manualFields']=['interfaces']
+        self.assertNotIn('ZQ-UNK-9000',str(choice(request(design=d))['lines']))
+
+    def test_sensor_generic(self):
+        for sensor in ['压力传感器型号为 MP-123-X','MP-123-X 水位传感器']:
+            d=intake.confirm(dict(name='测试',docs=[],note='功能：液位监测。主控 ESP32-S3，输入 5V，I2C，板框 30x40 mm，50 套。'+sensor,answers={},ack=True))
+            x=choice(request(design=d))
+            self.assertTrue(any(t['model']=='MP-123-X' for t in x['lines']))
+            self.assertEqual(x['state'],'BLOCKED')
+            d['bom']=[dict(ref='S1',model='MP-123-X',quantity='2',package='待核')]
+            x=choice(request(design=d))
+            part,=[row for row in x['lines'] if row['model']=='MP-123-X']
+            self.assertEqual(part['units'],2)
+
+    def test_no_misplaced_sensor(self):
+        for note in ['不需要压力传感器 MP-123-X','传感器 I2C','传感器 RS485']:
+            d=demo()
+            d['originalBrief']=note
+            self.assertNotIn('指定传感器',choice(request(design=d))['groups'])
+        d=demo()
+        d['requirements']['interfaces']+='；温湿度传感器 SHT40'
+        for x in request(design=d)['alternatives']:
+            self.assertEqual([t['model'] for t in x['lines'] if t['group']=='温湿度'],['SHT40'])
+            self.assertNotIn('指定传感器',x['groups'])
+
     def test_route(self):
         body=json.dumps(dict(op='plan',design=demo())).encode()
         h=object.__new__(serve_studio.Handler)

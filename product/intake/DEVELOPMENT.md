@@ -1,6 +1,6 @@
 # 资料与电路方案工作台 · 开发与复测
 
-预览版 1.2.0-plan.1。适用基线为 costpilot-ai 的 388d4fc，亦可在包含该内容的合并提交 1b9d00f 上应用。S81 原包与新预览各自校验。当前源码分支请使用 product/intake/build.py，原 product/rc1 构建清单仅适用于原 S81 提交。
+预览版 1.2.0-plan.2。适用基线为 costpilot-ai 的 388d4fc，亦可在包含该内容的合并提交 1b9d00f 上应用。S81 原包与新预览各自校验。若基线为 c050771，请只应用 Development/planner-R1-only.patch。三个基线补丁按所在提交选择一个。当前源码分支请使用 product/intake/build.py，原 product/rc1 构建清单仅适用于原 S81 提交。
 
 ## 使用同包内源码
 
@@ -24,12 +24,12 @@
 
     node product/intake/ui.cjs <解压位置>/CostPilot
 
-方案组件采用已打包的 Python 引擎录制 8 次调用，再用 React 组件逐次比对请求并回放响应。测试数据路径使用临时目录。
+方案组件采用已打包的 Python 引擎录制 9 次调用，再用 React 组件逐次比对请求并回放响应。测试数据路径使用临时目录。
 
     python -I -B -S -X utf8 product/intake/plan_ui_fixture.py <解压位置>/CostPilot <临时目录>/cases.json
     node product/intake/plan_ui.cjs <临时目录>/cases.json
 
-Development/circuit-planner.patch 为 S81 起点的累计补丁，包含第一大功能。若已应用 661c5c7 版本，请仅应用 Development/planner-from-R1.patch。两份补丁二选一。不要直接覆盖有未提交改动的工作区。
+Development/circuit-planner.patch 为 S81 起点的累计补丁，包含第一大功能。若已应用 661c5c7 版本，请仅应用 Development/planner-from-R1.patch。每个基线只应用对应的一份补丁。不要直接覆盖有未提交改动的工作区。
 
 ## 从源码重建
 

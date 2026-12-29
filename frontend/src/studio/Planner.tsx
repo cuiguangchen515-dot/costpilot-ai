@@ -5,7 +5,7 @@ type Edit=string|{sku:string,fen:number}
 type Part={model:string,sku:string,units:number,ref:string,group:string,brand:string,note:string,url?:string,basis:string,unitFen:number|null,subtotal:number|null}
 type Variant={title:string,estimate:number,batch:number,missing:number,margin:number|null,state:string,groups:Record<string,string>,lines:Part[],issues:{level:string,text:string}[],logicMa:number,regulatorA:number|null,originCount:number,
  pins:{pin:string,signal:string,source:string}[],wires:{a:string,net:string,b:string}[],flags:string[]}
-type Plan={design:{name:string,requirements:Record<string,string>,sourceDigest:string},digest:string,history:Edit[],alternatives:Variant[],state:{tier:number,qty:number,origin:string,vin:number[],budget:[number,boolean]|null},disclaimer:string}
+type Plan={design:{name:string,requirements:Record<string,string>,sourceDigest:string},digest:string,history:Edit[],alternatives:Variant[],selected:string,state:{tier:number,qty:number,origin:string,vin:number[],budget:[number,boolean]|null},disclaimer:string}
 type Props={incoming?:object,save:(n:string,b:Blob)=>void,back:()=>void}
 const money=(v:number|null)=>v===null?'待询价':'¥'+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
 const describe=(v:Edit)=>typeof v==='string'?v:v.sku+' 单价 '+money(v.fen)
@@ -14,7 +14,7 @@ function Matrix({v}:{v:Variant}){
   const branches=Object.keys(v.groups).filter(k=>k!=='主控'&&k!=='输入电源')
   return <section className="pl-matrix">
     <div className="pl-hub"><small>逻辑电源</small><b>{v.groups['输入电源']}</b>
-      <span>3.3 V 域 · 负载假设 {v.logicMa} mA</span></div>
+      <span>3.3 V 域 · 已建模负载假设 {v.logicMa} mA</span></div>
     <div className="pl-hub pl-cpu"><small>控制核心</small><b>{v.groups['主控']}</b>
       <span>{v.pins.length} 个信号已分配候选引脚</span></div>
     <div className="pl-edges">{branches.map(k=><article key={k}><b>{k}</b><p>{v.groups[k]}</p>
@@ -33,7 +33,7 @@ export function Planner({save,incoming,back}:Props){
   const [notice,M]=useState(''),[error,E]=useState(''),[dirty,D]=useState(false)
   const ref=useRef<HTMLInputElement>(null),seq=useRef(0)
   const current=plan?.alternatives[plan.state.tier]
-  async function run(body:object,replace=false){
+  async function run(body:object,replace=false,opened=''){
     const id=++seq.current
     B(true);E('');M('')
     try{
@@ -46,14 +46,18 @@ export function Planner({save,incoming,back}:Props){
       if(out.status!=='OK'||out.release!==false||out.plan?.release!==false)throw Error(out.reason||'未生成方案。')
       const next:Plan=out.plan
       const chosen=next.alternatives[next.state.tier]
-      if(replace){T(0);M('已按确认的需求重新计算。请先检查待解决项。')}
+      if(replace){
+        T(0)
+        const summary=next.design.name+' · '+next.selected+' · '+next.history.length+' 次修改'
+        M(opened?'已重开并复算 '+opened+'　'+summary:'已按确认的需求重新计算。请先检查待解决项。')
+      }
       else if(current){
         const delta=chosen.estimate-current.estimate
         const old=plan!.state.qty
         const change=old===next.state.qty?'':'数量 '+old+' → '+next.state.qty+' 套。'
         M(change+(chosen.missing||current.missing?'缺少单价，不比较差价。':'单板估算变化 '+(delta>0?'+':'')+money(delta)+'，整批变化 '+money(chosen.batch-current.batch)+'。')+' 原需求文件保持不变。')
       }
-      P(next);X('');D(true)
+      P(next);X('');D(!('saved' in body))
     }catch(e){if(id===seq.current)E((e as Error).message+(plan?' 仍显示上一次成功的方案。':''))}
     finally{if(id===seq.current)B(false)}
   }
@@ -64,17 +68,19 @@ export function Planner({save,incoming,back}:Props){
     window.addEventListener('beforeunload',fn);return()=>window.removeEventListener('beforeunload',fn)},[dirty])
   async function open(f:File){
     if(!canReplace())return
+    E('');M('');B(true)
     try{
       if(f.size>24000000)throw Error()
       const a=JSON.parse(await f.text())
-      await run(a?.schema==='costpilot.circuit-plan/1'?{saved:a}:{design:a},true)
-    }catch{E('请选择原始 .design.json 或 .plan.json。原方案已保留。')}
+      await run(a?.schema==='costpilot.circuit-plan/1'?{saved:a}:{design:a},true,f.name||'方案文件')
+    }catch{B(false);E('请选择原始 .design.json 或 .plan.json。原方案已保留。')}
   }
   function edit(v:Edit){if(plan&&!busy)void run({design:plan.design,history:plan.history,edit:v})}
   function undo(all=false){if(plan&&!busy)void run({design:plan.design,history:all?[]:plan.history.slice(0,-1)})}
   const name='CP_'+(plan?.design.name||'').replace(/[^\w\u4e00-\u9fff-]+/g,'_')
   function download(csv=false){
     if(!plan||!current)return
+    E('');M('')
     if(csv){
       const rows=[['用途','候选物料','原位号','品牌线索','每板用量','整批用量','单价 CNY','每板小计 CNY','依据','备注','状态'],
         ...current.lines.map(x=>[x.group,x.model,x.ref,x.brand,x.units||'待定',x.units?x.units*plan.state.qty:'待定',x.unitFen===null?'':(x.unitFen/100).toFixed(2),x.subtotal===null||!x.units?'':(x.subtotal/100).toFixed(2),x.basis,x.note,'规划估算 · 禁止直接下单'])]
@@ -84,14 +90,15 @@ export function Planner({save,incoming,back}:Props){
       save(name+'.plan.json',new Blob([JSON.stringify(plan)],{type:'application/json'}))
       D(false)
     }
-    M(csv?'已请求下载当前方案的初步 BOM。':'已请求保存方案，内含完整原需求和修改历史，请本机保管。')
+    const file=csv?name+'_'+current.title+'_BOM.csv':name+'.plan.json'
+    M('已请求下载 '+file+'。'+(text.trim()?'未应用的输入不包含在文件中。':'')+(csv?'':'文件含完整需求和修改记录，请本机保管。'))
   }
   const st=plan?.state,r=plan?.design.requirements
   const blockers=current?.issues.filter(x=>x.level==='BLOCK')||[]
   return <section className="pl">
     <div className="pl-top"><div><h2>{plan?.design.name||'电路方案设计'}</h2>
     <p>{plan?'独立方案快照 · 需求指纹 '+plan.design.sourceDigest.slice(0,10)+' · 修改 '+plan.history.length+' 次':'从确认过的项目需求开始，比较架构、物料与连接。'}</p></div>
-    <div className="pl-actions"><input type="file" accept=".json" hidden aria-label="导入设计或方案" ref={ref} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/>
+    <div className="pl-actions"><input type="file" accept=".plan.json,.design.json,.json" hidden aria-label="导入设计或方案" ref={ref} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/>
       <button className="cp-outline" disabled={busy} onClick={()=>ref.current?.click()}>打开设计 / 方案</button>
       {plan&&<button className="cp-primary" disabled={busy} onClick={()=>download()}>保存方案{dirty?' ·':''}</button>}</div></div>
     {(busy||error||notice)&&<div role="status" className={'pl-msg'+(error?' pl-error':'')}>{busy?'正在复算…':error||notice}</div>}
@@ -120,7 +127,7 @@ export function Planner({save,incoming,back}:Props){
           {current.pins.map(x=><tr key={x.signal}><td>{x.signal}</td><td>{x.pin}</td><td>{x.source}</td></tr>)}</tbody></table>
           <table><thead><tr><th>端点 A</th><th>网络 / 关系</th><th>端点 B</th></tr></thead><tbody>
           {current.wires.map((v,i)=><tr key={i}><td>{v.a}</td><td>{v.net}</td><td>{v.b}</td></tr>)}</tbody></table></div>}
-        {tab===3&&<><p className="pl-meta">逻辑电源负载假设 {current.logicMa} mA，未计外部动力负载。{current.regulatorA?'调压候选 '+current.regulatorA+' A 级。':''}</p>
+        {tab===3&&<><p className="pl-meta">已建模逻辑负载假设 {current.logicMa} mA，未计外部动力及未知器件。{current.regulatorA?'调压候选 '+current.regulatorA+' A 级。':''}</p>
           {[...blockers,...current.issues.filter(x=>x.level!=='BLOCK')].map((x,i)=><p key={i} className={'pl-item '+(x.level==='BLOCK'?'pl-stop':'')}><b>{x.level==='BLOCK'?'阻断':'复核'}</b>{x.text}</p>)}</>}
         {tab===4&&<><p className="pl-meta">原始要求保留在设计输入中。以下改动按顺序复算，正式变更请更新需求。</p>
           {plan.history.map((v,i)=><p className="pl-item" key={i}><b>{i+1}</b>{describe(v)}</p>)}

@@ -2,7 +2,7 @@
 import re
 from decimal import Decimal
 from intake_files import need
-from intake_rules import FIELDS, SIZE, VOLT, norm
+from intake_rules import sensor_models, FIELDS, SIZE, VOLT, norm
 from intake import checksum, string
 
 NAMES=['低成本','均衡','高可靠性优先']
@@ -139,6 +139,31 @@ def capabilities(r,state):
     return flags
 
 
+def specified_sensors(d,r):
+    """Legacy plans may contain the part in an evidence excerpt only."""
+    found={}
+    def collect(text,src,at):
+        if not isinstance(text,str):return
+        for kind,code in sensor_models(text):
+            need(len(found)<60 or code in found,'指定传感器过多，请拆分方案')
+            if code not in found or found[code]['source']=='已确认接口' and at:
+                found[code]=dict(kind=kind,source=src,at=at)
+    collect(r['interfaces'],'已确认接口','')
+    if 'interfaces' not in d.get('manualFields',[]):
+        collect(r['purpose'],'已确认用途','')
+        roles={x['sha256']:x['role'] for x in d.get('sources',[])}
+        seen=set()
+        for rows in d.get('evidence',{}).values():
+            for item in rows:
+                if item.get('id')!='note' and roles.get(item.get('id'))!='需求':continue
+                text=item.get('quote','')
+                if text not in seen:
+                    seen.add(text)
+                    collect(text,item.get('source','需求原文'),item.get('at',''))
+        collect(d.get('originalBrief',''),'我的说明','')
+    return found
+
+
 def proposal(d,r,st,tier):
     parts=[];links=[];alerts=[];groups={}
     def issue(text,block=False):
@@ -155,6 +180,7 @@ def proposal(d,r,st,tier):
             basis='用户录入' if manual else '假设' if fen is not None else '待询价',
             brand=brand,note=note,url=url,subtotal=amt*cost if cost is not None else None))
     def link(a,signal,b):links.append(dict(a=a,net=signal,b=b))
+    specified=specified_sensors(d,r)
     F=capabilities({**r,'bom':d['bom']},st)
     vin=st['vin'];lo,hi=vin
     domestic=st['origin']!='不限'
@@ -267,12 +293,15 @@ def proposal(d,r,st,tier):
         if not (F&{'温湿度','OLED'}):
             add('I2C','I2C 信号排针',45)
             link('I2C','SDA / SCL','外部端口')
-    if '温湿度' in F:
+    fixed=[code for code,h in specified.items() if h['kind']=='温湿度传感器' or code in ('AHT20','SHT40','SHT45')]
+    if fixed and '温湿度' not in F:issue('需求指定了温湿度器件，请核实移除或保留。',True)
+    if '温湿度' in F and (not fixed or len(fixed)==1 and fixed[0] in ('AHT20','SHT40','SHT45')):
         group('温湿度','数字温湿度采集')
-        if domestic or tier==0:
+        if (fixed and fixed[0]=='AHT20') or (not fixed and (domestic or tier==0)):
             add('温湿度','AHT20',375,brand='奥松 · 大陆',note='I2C，地址 0x38')
         else:
-            add('温湿度','SHT40' if tier==1 else 'SHT45',740 if tier==1 else 1600,brand='Sensirion · 海外')
+            sht=fixed[0] if fixed else ('SHT40' if tier==1 else 'SHT45')
+            add('温湿度',sht,740 if sht=='SHT40' else 1600,brand='Sensirion · 海外')
         link('I2C','SDA / SCL','温湿度');load+=10
     if 'OLED' in F:
         group('显示','默认 3.3 V I2C 模组，核实地址和电平')
@@ -320,6 +349,7 @@ def proposal(d,r,st,tier):
     for sig in sorted((explicit|set(st['pinEdits']))-used):
         issue('保留但未映射的信号 '+sig+'，请核实接口用途。',True)
     for word in re.split('[；;，,、/]',r['interfaces']):
+        if any(word.strip().upper()==(v['kind']+' '+k).upper() for k,v in specified.items()):continue
         if word.strip() and not re.fullmatch(r'(?:CAN(?:-FD)?|I2C|IIC|OLED|LED|显示屏|USB-C|USB|TYPE-C|SPI|UART|RS-?485|编码器|温湿度传感器|电机驱动接口|按键|蜂鸣器|蓝牙|WIFI|无)',word.strip(),re.I):
             issue('接口未完整覆盖 · '+word.strip()[:90],True)
     if not used and not F:issue('没有可自动规划的外设，需补充接口定义。',True)
@@ -356,9 +386,23 @@ def proposal(d,r,st,tier):
         add(name,mpn or '型号待定',1280 if driver and amt else None,amt,
             'TI · 海外' if driver else '待核',src['package'],ref,sku='客户/'+mpn+'/'+src['package'])
         parts[-1]['source']=[src]
+    # A requested part with no model must remain unpriced and unconnected.
+    # Merge by exact identity with existing BOM rows; no default quantity.
+    for code,sensor in specified.items():
+        existing=[x for x in parts if x['model'].strip().upper()==code]
+        if existing and all(x['group']=='温湿度' for x in existing):continue
+        loc=' '.join([sensor['source'],sensor['at']]).strip()
+        detail=sensor['kind']+' · '+loc+' · 未核实接口、供电及用量'
+        if not existing:
+            group('指定传感器','保留客户型号，待补充规格书及用量')
+            add('指定传感器',code,None,0,note=detail,sku='指定传感器/'+code)
+            existing=[parts[-1]]
+        for x in existing:
+            x['requestedSensor']=sensor
+        issue(sensor['kind']+' '+code+' 尚未建模，未计入电源负载。请核对型号、用量、供电和接口。来源 '+loc,True)
     for warning in d['cautions']:issue(warning,'只有一个位号' in warning)
     for g in list(groups):
-        if g not in (power,core,'USB-C','电机','客户物料'):
+        if g not in (power,core,'USB-C','电机','客户物料','指定传感器'):
             link(power,'3V3 / GND · 复核',g)
     if not esp and not stm:issue('无法计算未知主控的电源负载。',True)
     if rated and load>rated*1000:issue('逻辑负载假设超过当前稳压器额定输出。',True)
@@ -374,7 +418,7 @@ def proposal(d,r,st,tier):
         issue('暂未确认完整电机驱动型号。',True)
     if st['origin']=='国产优先' and any('海外' in x['brand'] for x in parts):
         issue('存在海外候选，国产优先未覆盖全部物料，需逐项核对替代料。')
-    if domestic and '温湿度' in F:issue('国产偏好已用于传感器候选，指定主控和原单不自动替换。')
+    if domestic and '温湿度' in F and not fixed:issue('国产偏好已用于传感器候选，指定主控和原单不自动替换。')
     if d['normalized']['board_mm']:issue('按原尺寸和安装约束保留，未校验实物占位与布线可行性。')
     known=sum(x['subtotal'] or 0 for x in parts)
     need(known*st['qty']<=9007199254740991,'批次金额超出可精确显示范围，请减少数量或核实单价')

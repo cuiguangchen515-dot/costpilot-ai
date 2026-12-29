@@ -5,8 +5,8 @@ import sys, zipfile, json, hashlib, io, re
 BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
-DOWNLOAD='CostPilot_Planner_Windows.zip'
-VERSION='1.2.0-plan.1'
+DOWNLOAD='CostPilot_Planner_R1_Windows.zip'
+VERSION='1.2.0-plan.2'
 
 
 def sha(data):
@@ -98,6 +98,7 @@ def build(out,site):
     for item in sorted((BASE/'demos').glob('*.design.json')):
         files['demos/'+item.name]=item.read_bytes()
     assert b'pl-matrix' in files['web/studio.css'] and b'pl-matrix' in files['web/studio.js']
+    files['water/01_水质需求.md']=(BASE/'water/01_水质需求.md').read_bytes()
     files['VERSION.json']=json.dumps(dict(version=VERSION,base='1.0.0-rc.1',release=False,live=False,
         optionalIntakeAI='DeepSeek, explicit startup and per-request approval',files=len(files)+1),indent=2).encode()
     assert b'/api/intake' in files['web/studio.js'] and b'ci-drop' in files['web/studio.css']
