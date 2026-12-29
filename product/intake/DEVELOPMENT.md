@@ -1,6 +1,6 @@
 # 资料与电路方案工作台 · 开发与复测
 
-预览版 1.3.0-sch.1。S81 基线 388d4fc 用 Development/schematic-from-s81.patch，方案 R1 基线 267888e 用 Development/schematic-from-planner-r1.patch。二选一，在干净分支执行。其他基线先检查差异。当前源码分支使用 product/intake/build.py 构建，原 product/rc1 构建清单仅适用于原 S81 提交。
+预览版 1.3.0-sch.2。S81 基线 388d4fc 用 Development/schematic-from-s81.patch，方案 R1 基线 267888e 用 Development/schematic-from-planner-r1.patch。已使用原理图首版 87a79b2 时选 Development/schematic-R1-only.patch。三选一，在干净分支执行。其他基线先检查差异。当前源码分支使用 product/intake/build.py 构建，原 product/rc1 构建清单仅适用于原 S81 提交。
 
 ## 使用同包内源码
 
@@ -59,3 +59,5 @@
 POST /api/intake 沿用同源和 X-CostPilot 检查。op 为 plan。首次传 design，修改时传 design、history 和 edit。edit 可为中文指令，或包含 sku 与 fen 的价格记录。撤销使用删去最后一项的历史。重开时传 saved，载入程序校验输入与历史的一致性并重算各档。校验摘要只能发现意外改动，不认证文件来源。不要依赖外部输入中缓存的合计。
 
 方案文件 costpilot.circuit-plan/1 的价格单位为分。state.tier 为选中方案的零基序号，state.qty 是新数量，state.vin 为当前供电。alternatives[].lines、pins、wires 分别记录候选物料、逻辑引脚和功能关系。design 保留原始确认数据。下游必须根据修改记录及所选方案另行核实，禁止把原始要求、候选方案和最终网表混用。
+
+R1 导出 costpilot.schematic-draft/2。原生工程包括候选 FOOTPRINT、器件及实例引用，并逐脚核对未接标记、焊盘数量及几何。复核只支持原理图文件，不应据此断言 ERC、布线和生产已通过。

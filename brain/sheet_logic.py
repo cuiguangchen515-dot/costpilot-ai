@@ -31,7 +31,7 @@ def compose(plan):
     need(not set(gpio)&{'IO0','IO3','IO45','IO46','IO19','IO20','IO35','IO36','IO37'},
          '所选 GPIO 与启动、存储或下载功能冲突。')
     parts=[]
-    notes=['符号只表达逻辑连接，尚未绑定封装。标号、接口顺序和外围初值须对照最终器件复核。',
+    notes=['已绑定评审用候选封装，尚未核准。标号、接口顺序和外围初值须对照最终器件复核。',
            '原方案按功能包估算。展开后的元件未逐项核价，禁止直接按此采购或投板。',
            '复核启动配置、供电峰值、天线净空、下载口电平和 ESD 防护。未用引脚保持悬空供复核。']
     def part(col,ref,value,labels,nets,kind='block',numbers=None):
@@ -46,11 +46,11 @@ def compose(plan):
     usb=bool(flags&{'USB','TYPE-C'})
     supply='V33' if st['vin'][0]==3.3 else 'VBUS' if protected else 'VIN'
     if usb:
-        part(0,'J1','USB-C POWER','GND VBUS CC1 CC2 VBUS GND',
-             'GND '+supply+' CC1 CC2 '+supply+' GND',numbers='A1 A9 A5 B5 B9 B1')
+        part(0,'J1','USB4125','GND VBUS CC1 CC2 VBUS GND SH',
+             'GND '+supply+' CC1 CC2 '+supply+' GND GND',numbers='A12 A9 A5 B5 B9 B12 SH')
         pair(0,'R7','5.1k','CC1','GND')
         pair(0,'R8','5.1k','CC2','GND')
-        notes.append('USB-C 按六端子受电口草拟。仅取电，无数据或 PD，须确认插座触点、外壳地、浪涌和源端可供电流。')
+        notes.append('USB-C 按 GCT USB4125 候选图样，4 个外壳焊脚共用 SH 接地，适配板厚及槽孔待核。仅取电，无数据或 PD，须确认插座触点、外壳地、浪涌和源端可供电流。')
     else:
         part(0,'J1','DC IN','IN GND',supply+' GND')
     if protected:

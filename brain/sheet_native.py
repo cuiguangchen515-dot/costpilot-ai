@@ -7,6 +7,7 @@ import core_tools as c
 from core_tools import items
 from intake_files import need
 from sheet_logic import compose
+import sheet_packages as pkg
 import planning
 
 TEMPLATE=Path(__file__).with_name('templates')/'CP73_MCU_NATIVE.epro2'
@@ -63,6 +64,9 @@ def component(lib,seed,a,name):
                                align=('LEFT_MIDDLE' if side<0 else 'RIGHT_MIDDLE') if label else 'CENTER_MIDDLE',
                                fontSize=9 if label else 7,valueVisible=True)
             add(s,'ATTR',row)
+        if p['ncReason']:
+            attr=next(v for _,v in items(original,'ATTR') if v['key']=='Pin Type')
+            add(s,'ATTR',dict(attr,parentId=id,key='NO_CONNECT',value='yes',keyVisible=False,valueVisible=False))
     prefix=a['ref'].rstrip('0123456789')+'?'
     attrs=dict(Name=name,Designator=prefix,Value=a['value'])
     for _,v in items(original,'ATTR'):
@@ -83,12 +87,15 @@ def build(title,parts,canvas):
     page=[('CANVAS','CANVAS',dict(originX=0,originY=0))]
     def note(x,y,value,size):
         add(page,'TEXT',dict(items(old,'TEXT')[0][1],x=x,y=y,value=value,fontSize=size))
-    note(45,43,title+'   /   LOGIC DRAFT   /   NO FOOTPRINTS',15)
+    note(45,43,title+'   /   LOGIC DRAFT   /   CANDIDATE PACKAGES',15)
     for head in canvas['heads']:note(head['x'],head['y'],head['title'],13)
     tag=next(q for _,q in items(old,'ATTR') if q['key']=='NET')
     instance=seeds['U1'][0]
     sample=next(i for i,v in items(old,'COMPONENT') if v==instance)
+    base=lib['FOOTPRINT',items(lib['DEVICE',seeds['R1'][1]['Device']],'META')[0][1]['attributes']['Footprint']]
     for a in parts:
+        fid=uid(a['package'])
+        if ('FOOTPRINT',fid) not in doc:doc['FOOTPRINT',fid]=pkg.footprint(base,a)
         ref,x,y=a['ref'],a['x'],a['y']
         sid,did,key=[uid(k+ref) for k in ('sym','dev','uid')]
         name='CP_'+ref+'_'+sid[:6]
@@ -96,11 +103,11 @@ def build(title,parts,canvas):
         sym,props=component(lib,seed,a,name)
         doc['SYMBOL',sid]=sym
         props.update(Symbol=sid,Nominal=a['value'],Supplier='UNBOUND',Description='Logic draft',
-                     Footprint='',**{'Add into BOM':'yes','Origin Footprint':''})
+                     Footprint=fid,**{'Add into BOM':'yes','Origin Footprint':'CostPilot:'+a['package']})
         meta=dict(items(lib['DEVICE',seed['Device']],'META')[0][1],title=name,attributes=props)
         doc['DEVICE',did]=[('META','META',meta)]
         obj=add(page,'COMPONENT',dict(instance,x=x,y=y,attrs={'Unique ID':key}))
-        values=dict(props,Device=did,Designator=ref,Footprint=None,**{'Unique ID':key})
+        values=dict(props,Device=did,Designator=ref,Footprint=fid,**{'Unique ID':key})
         for _,v in items(old,'ATTR'):
             if v['parentId']!=sample:continue
             attr=v['key']
@@ -122,12 +129,12 @@ def build(title,parts,canvas):
     page.append(('META','META',dict(title=title,schematic=uid('sch'),source='',zIndex=1)))
     doc['SCH_PAGE',uid('page')]=page
     doc['CONFIG','CONFIG']=lib['CONFIG','CONFIG']
-    return {k:doc[k] for kind in ('SYMBOL','DEVICE','BOARD','SCH','SCH_PAGE','CONFIG') for k in doc if k[0]==kind}
+    return {k:doc[k] for kind in ('SYMBOL','FOOTPRINT','DEVICE','BOARD','SCH','SCH_PAGE','CONFIG') for k in doc if k[0]==kind}
 
 
 def audit(doc,parts,nets):
     """Read actual symbol pin tips and attributed wire endpoints, independent of IDs."""
-    need(not any(k in ('PCB','FOOTPRINT') for k,_ in doc),'仅可检查未绑定封装的草图。')
+    need(not any(k=='PCB' for k,_ in doc),'仅检查不含 PCB 的原理图。')
     page=c.page(doc)
     table={a['ref']:a for a in parts}
     seen=set()
@@ -142,14 +149,15 @@ def audit(doc,parts,nets):
         symbol=doc['SYMBOL',fields['Symbol']]
         dev=items(doc['DEVICE',fields['Device']],'META')[0][1]['attributes']
         need(fields['Value']==a['value'] and dev['Symbol']==fields['Symbol'] and
-             not ins['rotation'] and not ins['isMirror'] and not dev.get('Footprint') and
-             not fields.get('Footprint'),'属性或方向发生变化 · '+ref)
+             not ins['rotation'] and not ins['isMirror'],'属性或方向发生变化 · '+ref)
+        pkg.check_binding(doc,a,dev,fields)
         expected={p['num']:p for p in a['pins']}
         for pid,pin in items(symbol,'PIN'):
             data=c.children(symbol,pid)
             n=data['Pin Number']
             p=expected.pop(n)
             need(data['Pin Name']==p['label'],'引脚定义变化 · '+ref+'.'+n)
+            need(data.get('NO_CONNECT','no')==('yes' if p['ncReason'] else 'no'),'未接标记异常 · '+ref+'.'+n)
             point=xy(ins['x']+pin['x'],ins['y']+pin['y'])
             need(point not in terminals,'引脚坐标重叠')
             terminals[point]=ref+'.'+n
@@ -189,8 +197,9 @@ def run(body):
     plan=planning.run({'saved':body['saved']})['plan']
     need(plan==body['saved'],'方案派生数据不一致，请用工作台重新打开并复算。')
     parts,nets,notes=compose(plan)
+    pkg.prepare(parts)
     canvas=layout(parts)
-    title='CP_SCH_'+plan['digest'][:12].upper()
+    title='CP_SCH_R1_'+plan['digest'][:12].upper()
     if 'archive' in body:
         try:
             need(len(body['archive'])<=2_000_000,'工程过大')
@@ -207,7 +216,7 @@ def run(body):
         c.bridge.encode(TEMPLATE,doc,target)
         raw=target.read_bytes()
     count=verify(raw,parts,nets)
-    sheet=dict(schema='costpilot.schematic-draft/1',digest=plan['digest'],filename=title+'.epro2',
+    sheet=dict(schema='costpilot.schematic-draft/2',digest=plan['digest'],filename=title+'.epro2',
                sha256=sha(raw),release=False,quoteStatus='INCOMPLETE',approvedForFabrication=False,
                readyForAutomaticRouting=False,nativeERC='NOT_RUN',parts=parts,nets=nets,
                pins=count,notes=notes,canvas=canvas)

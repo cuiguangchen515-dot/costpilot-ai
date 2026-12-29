@@ -46,7 +46,7 @@ class Tests(unittest.TestCase):
         q=plan()
         r=request(saved=q)
         s=r['sheet']
-        self.assertEqual((len(s['parts']),len(s['nets']),s['pins']),(25,15,72))
+        self.assertEqual((len(s['parts']),len(s['nets']),s['pins']),(25,15,73))
         self.assertEqual(s['nets']['SDA'],['U1.4','R1.2','U3.4','J3.4'])
         self.assertEqual(s['nets']['SCL'],['U1.5','R2.2','U3.3','J3.3'])
         self.assertEqual(set(s['nets']['VBUS']),{'J1.A9','J1.B9','F1.1'})
@@ -65,7 +65,7 @@ class Tests(unittest.TestCase):
         q=plan('数量改为 200 套，增加蜂鸣器，切换到低成本方案',{'sku':'AHT20','fen':425})
         self.assertEqual(q['alternatives'][0]['batch'],611200)
         s=request(saved=q)['sheet']
-        self.assertEqual((len(s['parts']),len(s['nets']),s['pins']),(28,16,78))
+        self.assertEqual((len(s['parts']),len(s['nets']),s['pins']),(28,16,79))
         self.assertEqual(s['nets']['BEEP'],['U1.18','R11.1'])
         self.assertEqual(s['nets']['LX'],['U2.3','L1.1'])
         self.assertNotIn('FUSED',s['nets'])
@@ -123,6 +123,54 @@ class Tests(unittest.TestCase):
                 last[x]=y+h+20
                 self.assertLess(last[x],s['canvas']['height'])
                 self.assertTrue(150<=x<=s['canvas']['width']-150)
+    def test_binding(self):
+        for history,count,open_count in [([],118,34),(['低成本','增加蜂鸣器'],122,32)]:
+            r=request(saved=plan(*history))
+            s=r['sheet']
+            self.assertEqual(sum(p['landCount'] for p in s['parts']),count)
+            doc=sn.c.bridge.docs(io.BytesIO(base64.b64decode(r['archive'])))
+            page=sn.c.page(doc)
+            nos=[]
+            for i,component in sn.items(page,'COMPONENT'):
+                fields=sn.c.children(page,i)
+                dev=sn.items(doc['DEVICE',fields['Device']],'META')[0][1]['attributes']
+                self.assertEqual(fields['Footprint'],dev['Footprint'])
+                fp=doc['FOOTPRINT',fields['Footprint']]
+                pads=[v['num'] for _,v in sn.items(fp,'PAD')]
+                sym=doc['SYMBOL',fields['Symbol']]
+                defs=[sn.c.children(sym,pid) for pid,_ in sn.items(sym,'PIN')]
+                self.assertEqual(set(pads),{a['Pin Number'] for a in defs})
+                for a in defs:
+                    if a.get('NO_CONNECT')=='yes':
+                        nos.append(fields['Designator']+'.'+a['Pin Number'])
+                if fields['Designator']=='U1':self.assertEqual(pads.count('41'),9)
+                if fields['Designator']=='J1':
+                    self.assertEqual(pads.count('SH'),4)
+                    self.assertEqual(set(pads),{'A12','B12','A5','B5','A9','B9','SH'})
+            self.assertEqual(len(nos),open_count)
+            self.assertTrue(set(nos).isdisjoint(sum(s['nets'].values(),[])))
+            self.assertTrue({'J1.A12','J1.B12','J1.SH'}<=set(s['nets']['GND']))
+            self.assertEqual(s['nets']['CC2'],['J1.B5','R8.1'])
+    def test_wrong_package_link(self):
+        q=plan()
+        data=request(saved=q)['archive']
+        broken=corrupt(data,b'"key":"Footprint","value":"',b'"key":"Footprint","value":"invalid')
+        request(saved=q,archive=broken,ok=False)
+    def test_pad_drift(self):
+        q=plan()
+        data=request(saved=q)['archive']
+        for a,b in [(b'"num":"SH"',b'"num":"X"'),(b'"centerX":',b'"centerX":12345,"unused":')]:
+            request(saved=q,archive=corrupt(data,a,b),ok=False)
+    def test_nc_drift(self):
+        q=plan()
+        data=request(saved=q)['archive']
+        request(saved=q,archive=corrupt(data,b'"key":"NO_CONNECT","value":"yes"',
+                                        b'"key":"NO_CONNECT","value":"no"'),ok=False)
+        bad=copy.deepcopy(request(saved=q)['sheet']['parts'])
+        p=next(a for a in bad if a['ref']=='U3')
+        p['pins'][2]['net']=''
+        with self.assertRaises(ValueError):sn.pkg.prepare(bad)
+
     def test_nondefault_ref(self):
         d=demo()
         d['bom'][1]['ref']='R7'

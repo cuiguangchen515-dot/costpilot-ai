@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import './schematic.css'
 
-type Pin={num:string,label:string,x:number,y:number,net:string,side:number}
-type Part={ref:string,value:string,pins:Pin[],kind:string,x:number,y:number,w:number,h:number}
+type Pin={ncReason:string,num:string,label:string,x:number,y:number,net:string,side:number}
+type Part={package:string,landCount:number,ref:string,value:string,pins:Pin[],kind:string,x:number,y:number,w:number,h:number}
 type Sheet={digest:string,parts:Part[],nets:Record<string,string[]>,notes:string[],pins:number,
   filename:string,sha256:string,canvas:{heads:{title:string,x:number,y:number}[],width:number,height:number}}
 type Result={sheet:Sheet,archive:string}
@@ -20,6 +20,8 @@ function SymbolView({a,focus,choose}:{a:Part,focus:string,choose:(s:string)=>voi
       <path d={'M'+(a.w*p.side)+' 0H'+p.x} stroke="#294863"/>
       {block&&<><text x={p.side*64} fontSize="9" textAnchor={p.side<0?'start':'end'}>{p.label}</text>
         <text x={80*p.side} y="-6" fontSize="7" fill="#596d83">{p.num}</text></>}
+      {p.ncReason&&<g transform={'translate('+p.x+' 0)'} stroke="#a24d22"><title>{p.num+' · '+p.ncReason}</title>
+        <path d="M-3 -3L3 3M-3 3L3 -3" strokeWidth="1.25"/></g>}
       {p.net&&<g style={{cursor:'pointer'}} onClick={()=>choose(p.net)}
         opacity={!focus||p.net===focus?1:0.27} fill={focus===p.net?'#be4810':'#007560'}>
         <title>{a.ref+'.'+p.num+' · '+p.net}</title>
@@ -53,7 +55,7 @@ export function Schematic({plan,blocked,save}:Props){
       if(res.status!=='OK'||res.release!==false)throw Error(res.reason||'生成失败。')
       if(file){
         if(!sheet||res.checked?.digest!==plan.digest)throw Error('无法匹配当前方案。')
-        M(file.name+' · '+res.checked.pins+' 个连接端点一致。'+(sheet.sha256===res.checked.sha256?'文件字节一致。':'文件字节已变化，仅端点映射一致。'))
+        M(file.name+' · '+res.checked.pins+' 个连接端点及候选封装一致。'+(sheet.sha256===res.checked.sha256?'文件字节一致。':'文件字节已变化，仅受检字段一致。'))
       }else{
         if(res.sheet?.digest!==plan.digest||res.sheet.release!==false||!res.archive)throw Error('返回的版本与当前方案不符。')
         setOutput(res)
@@ -69,7 +71,7 @@ export function Schematic({plan,blocked,save}:Props){
   }
   return <section className="sc-draft">
     <div className="sc-head"><div><b>嘉立创原理图 · {plan.selected}</b>
-      <p>按已生效的方案生成，修改后须重新生成。未绑定封装，不能直接转 PCB 或投板。</p></div>
+      <p>按已生效的方案生成，修改后须重新生成。已配候选封装，未经工程核准，禁止直接投板。</p></div>
       {!sheet&&<button className="cp-primary" disabled={blocked||busy} onClick={()=>run()}>生成原理图</button>}</div>
     {blocked?<p className="sc-alert">当前方案有阻断项，请在「检查结果」核对后再生成。</p>:
       !sheet&&<p>支持 ESP32-S3-WROOM-1、AHT20、I2C OLED、按键、LED、蜂鸣器和 UART / SPI 排针。5 V 支持低成本及均衡档，外部稳压 3.3 V 仅支持低成本档。</p>}
@@ -80,7 +82,7 @@ export function Schematic({plan,blocked,save}:Props){
         <label>复核本地工程<input type="file" accept=".epro2" disabled={busy} aria-label="复核本地工程"
           onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void run(f)}}/></label>
       </div>
-      <p>已从生成文件读回 {sheet.parts.length} 个元件 · {Object.keys(sheet.nets).length} 条网络 · {sheet.pins} 个连接端点。复核只比较符号和端点，未运行嘉立创 ERC。</p>
+      <p>已从生成文件读回 {sheet.parts.length} 个元件 · {Object.keys(sheet.nets).length} 条网络 · {sheet.pins} 个连接端点。另检查封装引用、焊盘与未接标记。嘉立创原生检查待执行。</p>
     </>}
     {(busy||error||notice)&&<p className={error?'sc-alert':'sc-notice'} role="status">{busy?'正在本机处理…':error||notice}</p>}
     {sheet&&<>
@@ -99,11 +101,16 @@ export function Schematic({plan,blocked,save}:Props){
           <text x={h.x} y={h.y} fontSize={14} fontWeight="700" fill="#087562">{h.title}</text></g>)}
         {sheet.parts.map(a=><SymbolView key={a.ref} a={a} focus={focus} choose={v=>F(v===focus?'':v)}/>)}
       </svg></div>
-      <details><summary>展开位号、型号与引脚映射</summary>
-        <div className="pl-scroll"><table><thead><tr><th>位号</th><th>元件</th><th>已连接引脚</th></tr></thead>
-          <tbody>{sheet.parts.map(a=><tr key={a.ref}><td>{a.ref}</td><td>{a.value}</td>
+      <p>候选封装覆盖 {sheet.parts.length} 个元件，共 {sheet.parts.reduce((n,a)=>n+a.landCount,0)} 个焊盘。× 表示本方案未接，共 {sheet.parts.flatMap(a=>a.pins).filter(p=>p.ncReason).length} 脚。</p>
+      <details><summary>展开位号、候选封装与引脚映射</summary>
+        <div className="pl-scroll"><table><thead><tr><th>位号</th><th>元件</th><th>候选封装 / 焊盘数</th><th>已连接引脚</th></tr></thead>
+          <tbody>{sheet.parts.map(a=><tr key={a.ref}><td>{a.ref}</td><td>{a.value}</td><td>{a.package} · {a.landCount}</td>
             <td>{a.pins.filter(p=>p.net).map(p=>p.num+' '+p.label+' → '+p.net).join('　')}</td></tr>)}</tbody></table></div></details>
+      <details><summary>展开未接脚及原因</summary>
+        {sheet.parts.filter(a=>a.pins.some(p=>p.ncReason)).map(a=><p key={a.ref}><b>{a.ref}　</b>
+          {a.pins.filter(p=>p.ncReason).map(p=>p.num+' '+p.label).join('、')}　·　{[...new Set(a.pins.map(p=>p.ncReason).filter(Boolean))].join('、')}</p>)}</details>
       <h4>导入前请核对</h4>
+      <p>封装按型号图样或通用尺寸候选。TBD、连接器、按键、蜂鸣器、电感及保护器件需落实具体料号和尺寸。未生成 PCB，不能据此下单。</p>
       {sheet.notes.map(s=><p key={s}>{s}</p>)}
       <p>在嘉立创 EDA 专业版中导入 .epro2 为独立工程，打开原理图并检查同名网络。更改请另存副本，复核不会写回工作台。</p>
     </>}
