@@ -1,0 +1,55 @@
+.cp .ci{--muted:#536d65;--line:#dbe5df;line-height:1.55;padding:2px 0 40px;color:#183932}
+.cp .ci-heading,.cp .ci-inline,.cp .ci-section,.cp .ci-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cp .ci-heading{margin:20px 0}
+.cp .ci h2{font-size:24px;letter-spacing:-.5px}
+.cp .ci h3{font-size:16px;overflow-wrap:anywhere}
+.cp .ci p,.cp .ci small,.cp .ci-section span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.cp .ci-heading p{font-size:14px;margin-top:4px}
+.cp .ci-grid{margin:0;padding:0;display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.2fr);gap:20px;align-items:start;border:0;min-width:0}
+.cp .ci-card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0;box-shadow:0 4px 18px #13352504}
+.cp .ci-section{margin:12px 0 6px}
+.cp .ci-section:first-child{margin:0 0 14px}
+.cp .ci-section b{font-size:18px}
+.cp .ci label{font-size:14px;font-weight:600}
+.cp .ci input:not([type]),.cp .ci textarea,.cp .ci select{padding:10px 12px;border:1px solid #ccdcd5;box-shadow:none;width:100%;border-radius:8px;background:white;min-width:0;line-height:1.55;color:#193f35;outline-offset:1px;font-weight:400}
+.cp .ci textarea{display:block;resize:vertical;min-height:74px}
+.cp .ci input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;vertical-align:middle}
+.cp .ci input[type=file]{max-width:100%}
+.cp .ci input[hidden]{display:none}
+.cp .ci label input:not([type]),.cp .ci label textarea{margin-top:7px}
+.cp .ci :is(input,textarea)::placeholder{color:#71847e;font-weight:400;font-size:13px}
+.cp .ci .ci-drop{border:1px dashed #84b5a1;display:flex;flex-direction:column;gap:3px;width:100%;background:#f1f9f5;border-radius:12px;padding:22px 10px;margin:16px 0 10px}
+.cp .ci .ci-drop strong{font-size:16px;margin-bottom:3px}
+.cp .ci .ci-drop span{font-size:12px;line-height:1.6}
+.cp .ci .ci-drop.ci-over{background:#d0efdf}
+.cp .ci-doc{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 94px 28px;gap:6px;border-bottom:1px solid var(--line);padding:9px 3px}
+.cp .ci-doc.ci-on{background:#f3f8f6}
+.cp .ci-doc .ci-left{display:block;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.cp .ci-doc small,.cp .ci-lines small,.cp .ci-field small{display:block;font-size:12px}
+.cp .ci-doc select{font-size:13px;padding:6px}
+.cp .ci .ci-help{font-size:12px;line-height:1.75;margin:12px 0}
+.cp .ci-source{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.cp .ci-source>input{margin-top:12px}
+.cp .ci-drawing img{display:block;width:100%;height:auto;cursor:crosshair;margin:10px 0;border-radius:6px}
+.cp .ci-drawing .ci-inline{flex-wrap:nowrap;margin:8px 0}
+.cp .ci-drawing button{flex-shrink:0}
+.cp .ci-lines{max-height:295px;overflow:auto;overflow-wrap:anywhere;padding:0 12px;background:#f6f9f8;border-radius:8px;margin:10px 0;font-size:13px}
+.cp .ci-lines>div{padding:8px 0;border-bottom:1px solid var(--line)}
+.cp .ci-actions button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.cp .ci nav{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);margin:0 0 14px}
+.cp .ci nav button{padding:9px 12px;color:var(--muted);border-radius:0;border-bottom:3px solid transparent}
+.cp .ci nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.cp .ci .ci-next,.cp .ci-banner{padding:12px 14px;border-radius:9px;background:#edf6f1;color:#265949;margin:12px 0;overflow-wrap:anywhere;white-space:pre-line}
+.cp .ci .ci-next p+p{margin-top:5px}
+.cp .ci .ci-next b{margin-right:6px}
+.cp .ci .ci-red{background:#fff0e9;color:#9c4027}
+.cp .ci .ci-field .ci-section{margin:0 0 4px;min-height:24px}
+.cp .ci .ci-field+.ci-field{margin-top:12px}
+.cp .ci .ci-field button{padding:2px 5px;font-size:12px}
+.cp .ci .ci-warn>input{background:#fffaf1;border-color:#d8ba80}
+.cp .ci .ci-warn>small{color:#84551a;margin-top:3px}
+.cp .ci-refs>*{display:block;margin:12px 0}
+.cp .ci .ci-end{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.cp .ci .ci-end button{display:flex;width:100%;margin:12px 0}
+.cp .ci .ci-end p{font-size:12px}
+@media(max-width:820px){.cp .ci-grid{grid-template-columns:minmax(0,1fr)}.cp .ci-card{padding:16px}.cp .ci nav button{padding:8px 6px;font-size:13px}.cp .ci-heading{align-items:start}.cp .cp-tags{flex-wrap:wrap}.cp .ci .ci-section{gap:4px}.cp .ci-heading .ci-inline{gap:6px}.cp .ci-section b{font-size:16px}}

@@ -1,0 +1,4 @@
+﻿教学虚构器件，勿用于实际设计。
+Recommended operating voltage 3.0–3.6 V
+Absolute maximum ratings 4.0 V
+工作温度 0–50 ℃
