@@ -60,12 +60,15 @@ export function Delivery({plan,blocked,save}:Props){
         if(!out.archive||out.report?.digest!==plan.digest||out.report.release!==false||out.report.approvedForFabrication!==false)throw Error('方案或交付状态异常。')
         R(out)
       }
-    }catch(e){E((e as Error).message)}finally{B(false)}
+    }catch(e){
+      const message=(e as Error).message
+      E(check?'复核未通过 · '+(check.name||'所选 ZIP')+' · '+message:message)
+    }finally{B(false)}
   }
   function download(){
     if(!result||result.report.digest!==plan.digest||busy)return
     save(result.filename,new Blob([Uint8Array.from(atob(result.archive),ch=>ch.charCodeAt(0))],{type:'application/zip'}))
-    E('');N('已请求下载 '+result.filename)
+    N('已请求下载 '+result.filename)
   }
   return <section className="dl" aria-busy={busy}>
     <div className="pl-top"><div><h3>工程检查与交付</h3>
@@ -79,8 +82,11 @@ export function Delivery({plan,blocked,save}:Props){
       {files[k]&&<button type="button" aria-label={'移除'+label} disabled={busy} onClick={()=>choose(k)}>×</button>}</div>)}</div>
     <details><summary>如何补齐独立验板证据</summary>
       <p>先下载评审包，取出 Evidence/record.json。按同目录说明记录原理图检查、首轮 DRC、关标签、重开、第二轮 DRC 与飞线面板。记录和六张 PNG 压在 ZIP 根目录，随另存工程及网表一起选择。这里只登记材料，需人工核实画面。</p></details>
-    {(busy||error||notice)&&<p role="status" className={error?'sc-alert':'sc-notice'}>{busy?'正在本机复算方案、核对网络并回读图层…':error||notice}</p>}
+    {error&&<div className="dl-failure" role="alert"><strong>{error}</strong>
+      {result&&<p>请重新选择本次生成的原始 ZIP。下方仅可下载本机生成的原包，所选文件未通过复核。</p>}</div>}
+    {(busy||notice)&&<p role="status" className="sc-notice">{busy?'正在本机复算方案、核对网络并回读图层…':notice}</p>}
     {r&&result&&<div className="dl-result">
+      {!error&&!busy&&<>
       <h4>本地检查通过 · 制造审批未完成</h4>
       <div className="dl-metrics">{[['器件',r.local.components],['焊盘',r.local.pads],['已解释未接脚',r.local.unassigned],['板上未连',r.local.unconnected],['最小铜间距',r.local.minGap+' mm']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
       <p>工程与网表　{r.native.status==='MATCH'?'与当前方案一致':'未提供'}　 · 　独立 ERC / DRC　{r.evidence.status==='PENDING_HUMAN'?'材料已登记，待人工审核':'待补证'}</p>
@@ -92,9 +98,10 @@ export function Delivery({plan,blocked,save}:Props){
       <div className="pl-scroll"><table><thead><tr><th>状态</th><th>位置</th><th>发现</th><th>处理建议</th></tr></thead>
         <tbody>{r.risks.map((x,i)=><tr key={i}><td>{x.level}</td><td>{x.where}</td><td>{x.what}</td><td>{x.fix}</td></tr>)}</tbody></table></div>
       <p>含可编辑工程、方案快照、BOM、坐标、引脚表、估算、风险报告和 {Object.keys(r.gerber).length} 个评审用 Gerber 图层。含原始需求资料，分享前请脱敏。报价不完整，禁止直接投板。</p>
-      <div className="sc-actions"><button className="cp-primary" disabled={busy} onClick={download}>下载评审包</button>
+      </>}
+      <div className="sc-actions"><button className="cp-primary" disabled={busy} onClick={download}>{error?'重新下载本机原包':'下载评审包'}</button>
         <label>复核评审包<input aria-label="复核评审包" disabled={busy} type="file" accept=".zip" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void run(f)}}/></label>
-        <small>SHA-256　{result.sha256.slice(0,16)}…</small></div>
+        <small>本机原包 SHA-256　{result.sha256.slice(0,16)}…</small></div>
     </div>}
   </section>
 }

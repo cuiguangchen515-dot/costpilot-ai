@@ -1,10 +1,10 @@
-# CostPilot AI 1.5.0-review.1 · 开发和复测
+# CostPilot AI 1.5.0-review.2 · 开发和复测
 
 本次代码包含资料、方案、原理图、PCB 和工程检查与交付工作台。仅作软件评审，release=false。普通用户直接打开 CostPilot/Start.cmd。以下命令从仓库根目录运行，$pkg 指向完整解压目录的绝对路径，$archive 指向交付 ZIP 的绝对路径。
 
 ## 还原源码
 
-在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 delivery-from-s81.patch。已有PCB 提交 e69b07878ef9cd2bd1486eb323825ea79278bab2 使用 delivery-from-pcb.patch。两份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
+在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 delivery-from-s81.patch。已有 PCB 提交 e69b07878ef9cd2bd1486eb323825ea79278bab2 使用 delivery-from-pcb.patch。已有第五大功能初版 f0e02cc6fcb2e0b3c26f5199b3ce9ceb1ac5bc6c 使用 delivery-from-review1.patch。三份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
 
     $patch = Join-Path $pkg 'Development/delivery-from-s81.patch'
     git apply --check $patch

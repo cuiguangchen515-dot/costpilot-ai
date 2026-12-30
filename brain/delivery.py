@@ -8,7 +8,7 @@ import planning, review_gerber
 from intake_files import need, InputError
 from providers import strict
 
-VERSION='1.5.0-review.1'
+VERSION='1.5.0-review.2'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pack(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False).encode()
 def blob(s,limit):
