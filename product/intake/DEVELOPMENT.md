@@ -1,4 +1,4 @@
-# CostPilot AI 1.6.0-preview.2 · 开发与验收
+# CostPilot AI 1.6.0-preview.4+rfq.1 · 开发与验收
 
 源码补丁任选一份，不能叠加。在新分支使用 git apply --check 通过后再 git apply。已有其他改动时请先比对。
 
@@ -77,3 +77,7 @@ POST /api/intake 沿用同源和 X-CostPilot 检查。op 为 plan。首次传 de
 方案文件 costpilot.circuit-plan/1 的价格单位为分。state.tier 为选中方案的零基序号，state.qty 是新数量，state.vin 为当前供电。alternatives[].lines、pins、wires 分别记录候选物料、逻辑引脚和功能关系。design 保留原始确认数据。下游必须根据修改记录及所选方案另行核实，禁止把原始要求、候选方案和最终网表混用。
 
 R1 导出 costpilot.schematic-draft/2。原生工程包括候选 FOOTPRINT、器件及实例引用，并逐脚核对未接标记、焊盘数量及几何。复核只支持原理图文件，不应据此断言 ERC、布线和生产已通过。
+
+## 询价验收 R2
+
+允许先收录已绑定料号的现货报价，兼容性未逐件确认时整组不计价。同一单据、选料与费用完全重复的档位不能签收。完成对账后，报告 byRef 以位号列出三档链接、凭证文件和分摊金额（分）。外置 quote_desk.py 为离线表格导入工具，需配合交付包中的询价表和原件使用。

@@ -120,7 +120,7 @@ def stamp(grid,i,net):
     if 0<=i<len(grid) and grid[i]!=net:
         grid[i]=net if grid[i]==0 else -1
 
-def route(pads,order,size=(W,H),antenna=ANT):
+def route(pads,order,size=(W,H),antenna=ANT,sensorZones=()):
     # All grid state is request-local. Legacy defaults keep previous routes stable.
     W,H=size
     NX,NY=W*S+1,H*S+1
@@ -154,6 +154,31 @@ def route(pads,order,size=(W,H),antenna=ANT):
                 if dist<.33:
                     stamp(walls,i,k)
                     if p['through']:stamp(walls,i+L,k)
+    # Keep both layers clear under AHT20-F except for outward top pad escapes.
+    # Extra half-grid clearance covers diagonal steps between sample points.
+    for cx,cy,angle in sensorZones:
+        for iy in range(max(0,floor((cy-2.1)*S)),min(NY,ceil((cy+2.1)*S)+1)):
+            for ix in range(max(0,floor((cx-2.1)*S)),min(NX,ceil((cx+2.1)*S)+1)):
+                i=iy*NX+ix
+                dx,dy=ix/S-cx,iy/S-cy
+                if angle%180:dx,dy=dy,dx
+                radius=max(abs(dx),abs(dy))
+                if radius<=1.5+VIA/2+.10:via[i]=1
+                if radius<=1.75:
+                    walls[i+L]=-1
+                    if abs(dx)<.93 or abs(dy-round(dy))>.065 or abs(dy)>1.07:
+                        walls[i]=-1
+        # Reserve each exit until its own net is routed. Avoid a via closing
+        # the only remaining path from a neighbouring pad.
+        for pad in pads:
+            dx,dy=pad['x']-cx,pad['y']-cy
+            if max(abs(dx),abs(dy))>1.01 or not pad['net']:continue
+            step=NX*(1 if dy>0 else -1) if angle%180 else (1 if dx>0 else -1)
+            for j in range(1,S+1):
+                i=index(pad)+j*step
+                for dv in stencil(.43):stamp(walls,i+dv,codes[pad['net']])
+                for dv in stencil(.73):
+                    if 0<=i+dv<L:via[i+dv]=1
     traces=[];holes=[]
     moves=[(1,10),(-1,10),(NX,10),(-NX,10),(NX+1,14),(NX-1,14),(-NX+1,14),(-NX-1,14)]
     def connect(start,target,k):
@@ -235,11 +260,18 @@ def route(pads,order,size=(W,H),antenna=ANT):
             tree.update(path);tree.update(starts)
     return (traces,holes),''
 
-def generate(pads,size=(W,H),antenna=ANT):
+def generate(pads,size=(W,H),antenna=ANT,sensorZones=()):
     order=sorted({p['net'] for p in pads if p['net']},key=lambda n:(
         {'LX':0,'FB':1,'VIN':2,'FUSED':3,'VBUS':4,'V33':6,'GND':7}.get(n,5),n))
+    initial=order[:]
     for _ in range(4):
-        result,fail=route(pads,order,size,antenna)
+        result,fail=route(pads,order,size,antenna,sensorZones)
         if result:return result
         order.remove(fail);order.insert(0,fail)
+    # A narrow sensor exit can make the same two nets displace one
+    # another. Try interleaving signal and power nets before giving up.
+    if sensorZones and len(initial)==4:
+        for indices in ((0,2,3,1),(1,3,0,2),(3,2,1,0),(2,0,3,1)):
+            result,fail=route(pads,[initial[i] for i in indices],size,antenna,sensorZones)
+            if result:return result
     need(False,'未完成布线 · '+fail+'。请调整器件位置或增大板框。')

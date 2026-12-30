@@ -9,6 +9,11 @@ from providers import strict
 
 TIERS=['低成本','均衡','高可靠性优先']
 PUBLIC={'AHT20':('C503357','515997'),'RS-03K4701FT':('C116693','117947')}
+# Validated product-page identities, not electrical or mechanical approval.
+CAPS={'0603B104K160NT':('C2846678','3041402'),'TCC0603X7R104K160CT':('C20539422','21878090'),
+      'CGA0603X7R104K160JT':('C6119883','7062589')}
+FILTER={'RS-03K3600FT':('C136585','147901'),'TCC0805X5R106K100FT':('C380331','352736')}
+CATALOG={**PUBLIC,**CAPS,**FILTER,'AHT20-F':('C3012622','3517691'),'PZ254V-11-04P':('C2691448','2801085')}
 def today():return datetime.now(timezone(timedelta(hours=8))).date().isoformat()
 def nonempty(s):return type(s)==str and 0<len(s.strip())<=180 and s.strip() not in ('TBD','UNBOUND','待核实','-')
 def money(s,places=2):
@@ -27,7 +32,7 @@ def mpn_ok(mpn,expected):
     if 'TBD' in mpn.upper() or mpn==expected['package']:return False
     return True
 
-def template(digest,qty,parts,*,legacy=False):
+def template(digest,qty,parts,*,legacy=False,r3=False):
     bom=[]
     for a in sorted(parts,key=lambda a:a['ref']):
         mpn=a['value']
@@ -39,6 +44,10 @@ def template(digest,qty,parts,*,legacy=False):
             valid=(mpn=='AHT20' and pkg in ('GEN_AHT20','CP_R1_AHT20_3X3_P1')) or (
                    mpn=='RS-03K4701FT' and pkg in ('GEN_0603','CP_R1_R_0603') and re.fullmatch('R[0-9]+',a['ref']))
             if not valid:mpn=cid=url=''
+        if mpn=='' and a['value']=='AHT20-F' and a['package']=='GEN_AHT20':
+            mpn='AHT20-F'
+            cid,url=CATALOG[mpn]
+            if r3:url=''  # Exact 1.6.0-preview.4 template for archive comparison only.
         bom.append(dict(ref=a['ref'],value=a['value'],package=a['package'],mpn=mpn,code=cid,
                         url='https://item.szlcsc.com/'+url+'.html' if url else '',fitChecked=False))
     return dict(schema='costpilot.stock/1',digest=digest,qty=qty,currency='CNY',offers={},
@@ -57,16 +66,19 @@ def evaluate(form,book,proofs,reviewer,day=None):
         if not ok and why not in missing:missing.append(why)
         return bool(ok)
     def evidence(name):
-        return type(name)==str and re.fullmatch('[a-zA-Z0-9_-]{1,70}[.](?:pdf|png|json|csv|xlsx)',name) and name.lower() in proofs
+        return type(name)==str and re.fullmatch('[a-zA-Z0-9_-]{1,70}[.](?:pdf|png|jpg|jpeg|json|csv|xlsx)',name) and name.lower() in proofs
     def dates(t):
         try:return t['date']==now and date.fromisoformat(t['validTo'])>=date.fromisoformat(now)
         except (TypeError,ValueError,KeyError):return False
+    choices=set()
     for source,opt in zip(form['options'],opts):
         tier=source['tier']
         need(type(opt)==dict and set(opt)==set(source) and opt['tier']==tier and type(opt['qty'])==int and opt['qty']==qty,
              tier+' · 批量或档位与原板不一致。')
         need(type(opt['items'])==list and len(opt['items'])==len(source['items']),tier+' · 物料数量改变。')
         key=(opt['process'],opt['destination'],opt['days'])
+        require(all(str(v).strip().lower() not in ('待定','待确认','待供应商确认','未知','unknown','n/a','tbd','暂无','未确认') for v in key[:2]),
+                tier+' · 工艺或交付地区尚未确认')
         require(dates(opt) and opt['taxIncluded'] is True and all(nonempty(s) for s in key[:2]) and units(key[2])
              and nonempty(opt['quoteId']) and evidence(opt['evidence']),tier+' · 缺今日含税 PCB、贴装及交期凭证')
         if condition is None:condition=key
@@ -77,21 +89,54 @@ def evaluate(form,book,proofs,reviewer,day=None):
             need(type(row)==dict and row.keys()==expected.keys() and all(row[k]==expected[k] for k in ('ref','package','value')),
                  tier+' · 位号、标称值或封装变化 · '+ref)
             code=row['code']
+            sensor=expected['package'] in ('GEN_AHT20','CP_R1_AHT20_3X3_P1')
+            model=row['mpn']
+            if sensor:
+                need(code!='C842826' and row['url']!='https://item.szlcsc.com/902239.html',
+                     ref+' · C842826 是 TVS 保护器件，不能作温湿度传感器。')
+            if code=='C3012622' or (isinstance(model,str) and model.strip().upper()=='AHT20-F') or (sensor and expected['value']=='AHT20-F'):
+                need(sensor and expected['value']=='AHT20-F' and model=='AHT20-F' and code=='C3012622',
+                     ref+' · AHT20-F 对应 C3012622，请先用独立候选板核对，禁止套用原板。')
+                if not require(link(row['url']),tier+' · '+ref+' 待核实 C3012622 的立创商城国内商品链接'):continue
+            if sensor and expected['value']=='AHT20' and nonempty(model):
+                need(model=='AHT20',ref+' · 替换传感器请先生成并复核新板。')
             if not require(type(code)==str and re.fullmatch('C[1-9][0-9]{2,10}',code) and link(row['url'])
-                    and mpn_ok(row['mpn'],expected) and row['fitChecked'] is True,tier+' · '+ref+' 待核定料号、链接和兼容性'):continue
+                    and mpn_ok(row['mpn'],expected),tier+' · '+ref+' 待核定料号、链接和兼容性'):continue
             spec=(row['mpn'],row['package'],row['url'])
             need(skuMap.setdefault(code,spec)==spec and links.setdefault(row['url'],code)==code,code+' · 同料不同封装、型号或链接冲突。')
             if row['mpn']=='AHT20':
                 need(row['package'] in ('GEN_AHT20','CP_R1_AHT20_3X3_P1'),ref+' · AHT20 与封装不匹配。')
+            # Check the component and the requested value, not just a legitimate URL.
+            if model in FILTER or model=='RS-03K4701FT' or model in CAPS:
+                category,package,values={
+                    'RS-03K3600FT':('R','0603',{'360','360r','360ω'}),
+                    'RS-03K4701FT':('R','0603',{'4.7k','4k7','4700','4700r','4700ω'}),
+                    'TCC0805X5R106K100FT':('C','0805',{'10u','10uf','10µf','10μf'})
+                }.get(model,('C','0603',{'100n','100nf','0.1u','0.1uf','0.1µf','0.1μf'}))
+                need(ref.startswith(category) and row['package'].endswith('_'+package)
+                     and (row['value']==model or row['value'].lower() in values),
+                     ref+' · 商城型号与标称值或封装不一致。')
             if row['mpn']=='RS-03K4701FT':
                 need(row['package'] in ('GEN_0603','CP_R1_R_0603') and re.fullmatch('R[0-9]+',ref),ref+' · 电阻封装或位号不匹配。')
-            if row['mpn'] in PUBLIC:
-                cid,pid=PUBLIC[row['mpn']]
-                need(code==cid and row['url']=='https://item.szlcsc.com/'+pid+'.html',ref+' · 已知商城映射不符。')
+            if row['mpn'] in CAPS:
+                need(row['package'].endswith('_0603') and re.fullmatch(r'C[0-9]+',ref),ref+' · 电容封装或位号不匹配。')
+            if row['mpn']=='PZ254V-11-04P':
+                need(row['package']=='GEN_HDR4' and re.fullmatch(r'J[0-9]+',ref),ref+' · 排针封装或位号不匹配。')
+            for name,(cid,pid) in CATALOG.items():
+                url='https://item.szlcsc.com/'+pid+'.html'
+                if name==row['mpn'] or cid==code or url==row['url']:
+                    need((name,cid,url)==(row['mpn'],code,row['url']),ref+' · 已知商城映射不符。')
+            # Stock quotes may arrive before the fit review. Never cost a partial group.
+            used.add(code)
+            if code=='C503357':
+                require(False,tier+' · '+ref+' C503357 商城页已停售，请复核替代板')
+                continue
+            require(row['fitChecked'] is True,tier+' · '+ref+' 待核对兼容性')
             groups[code].append(ref)
         lines=[]
         for code,refs in sorted(groups.items()):
-            o=offers.get(code);used.add(code)
+            o=offers.get(code)
+            if any(r['fitChecked'] is not True for r in opt['items'] if r['code']==code):continue
             if not require(type(o)==dict,code+' · 缺现货阶梯价'):continue
             need(set(o)==set('mpn url date validTo taxIncluded stock moq multiple tiers evidence'.split()),code+' · 阶梯价字段错误。')
             model,package,url=skuMap[code]
@@ -122,7 +167,11 @@ def evaluate(form,book,proofs,reviewer,day=None):
             amount=sum(l['fen'] for l in lines)+sum(fees[k] for k in fees if k!='total')
             require(amount==fees['total'],tier+' · 物料、制板、贴装、运费及其他费用与整批总价未对平')
         byTier.append(dict(tier=tier,lines=lines,fees=fees,totalFen=amount))
+        if not missing:
+            # Do not infer a saving by cloning the same quote under another filename.
+            choices.add((tuple(r['code'] for r in opt['items']),tuple(sorted(fees.items())),opt['quoteId'],de.sha(proofs[opt['evidence'].lower()])))
     need(set(offers)<=used,'存在未绑定的供应商报价。')
+    if not missing:require(len(choices)==3,'三档中有相同选料、费用和单据的副本，请核对原件。')
     complete=not missing
     confirmed=complete and nonempty(reviewer)
     delta=None
@@ -141,6 +190,10 @@ def evaluate(form,book,proofs,reviewer,day=None):
         status='REVIEWED' if confirmed else 'PENDING_REVIEW' if complete else 'INCOMPLETE',
         verifiedSavings=byTier[1]['totalFen']-byTier[0]['totalFen'] if confirmed else None,
         scope='CNY_FEN_BATCH_BALANCED_MINUS_LOW',reconciliation=delta,options=byTier,missing=missing,
+        # Explicit per-position source mapping, including packaging and rounding residues.
+        byRef={ref:[dict(code=l['code'],mpn=l['mpn'],url=l['url'],proof=l['proof'],
+                         fen=share(t)[ref]) for t in byTier for l in t['lines'] if ref in l['refs']]
+               for ref in delta if not ref.startswith('@')} if complete else {},
         reviewer=reviewer if confirmed else None,evidence={k:de.sha(v) for k,v in proofs.items()},
         bookSHA256=de.sha(de.pack(book)),supplierAuthenticated=False)
 
@@ -150,7 +203,9 @@ def bundle(body,form):
     need('quotes.json' in files,'请将 quotes.json 和原件放在 ZIP 根目录。')
     book=strict(files.pop('quotes.json').decode('utf-8-sig'))
     for name,raw in files.items():
-        need(re.fullmatch(r'[a-z0-9_-]{1,70}\.(pdf|png|json|xlsx|csv)',name) and len(raw)>64,'原件为空、路径不符或格式不受支持。')
+        need(re.fullmatch(r'[a-z0-9_-]{1,70}\.(pdf|png|jpg|jpeg|json|xlsx|csv)',name) and len(raw)>64,'原件为空、路径不符或格式不受支持。')
+        if name.endswith(('.jpg','.jpeg')):
+            need(raw.startswith(b'\xff\xd8\xff') and raw.endswith(b'\xff\xd9'),'JPEG 文件头或结尾异常。')
         if name.endswith('.pdf'):need(raw.startswith(b'%PDF-'),'PDF 文件头异常。')
         if name.endswith('.png'):need(raw.startswith(b'\x89PNG\r\n\x1a\n'),'PNG 文件头异常。')
         if name.endswith('.xlsx'):need(raw.startswith(b'PK\x03\x04'),'表格文件头异常。')

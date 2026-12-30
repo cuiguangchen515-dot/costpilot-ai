@@ -84,6 +84,9 @@ def parse(spec):
             pins.append(dict(num=str(i),label=label,net='' if name=='NC' else name,ncReason='用户指定未接' if name=='NC' else ''))
         connected=[p['net'] for p in pins if p['net']]
         need(connected and (len(pins)!=2 or len(set(connected))==2),ref+' · 存在孤立器件、二脚同网或悬空。')
+        if val.upper()=='AHT20-F':
+            need(pkg=='AHT20' and ref.startswith('U') and val=='AHT20-F',ref+' · 请使用 AHT20-F 与 AHT20 六脚评审封装。')
+            need([pin['label'] for pin in pins[1:5]]==['VDD','SCL','SDA','GND'],ref+' · AHT20-F 第 2–5 脚请依次标注 VDD、SCL、SDA、GND。')
         if pkg=='AHT20':need(not pins[0]['net'] and not pins[5]['net'] and all(p['net'] for p in pins[1:5]),ref+' · AHT20 需保留 1、6 脚 NC。')
         need((not x and not y and not ang) or (all(re.fullmatch(r'\d{1,2}(?:\.\d{1,3})?',k) for k in [x,y]) and ang in ('','0','90','180','270')),
              ref+' · 锁位请同时填 X、Y，角度为 0/90/180/270。')
@@ -203,7 +206,8 @@ def compare_content(given,files,board,parts):
     path='Tables/quotes.json'
     old=received[path]!=files[path]
     if old:
-        expected[path]=de.pack(stock.template(board['digest'],board['qty'],parts,legacy=True))
+        prior=de.pack(stock.template(board['digest'],board['qty'],parts,r3=True))
+        expected[path]=prior if received[path]==prior else de.pack(stock.template(board['digest'],board['qty'],parts,legacy=True))
     expected['SHA256SUMS']=''.join(de.sha(v)+'  '+k+'\n' for k,v in sorted(expected.items()) if k!='SHA256SUMS').encode()
     for k in sorted(expected):
         if k!='SHA256SUMS':need(received[k]==expected[k],'评审文件变化 · '+k)
@@ -232,7 +236,8 @@ def run(body):
     canvas=sn.layout(parts)
     for j,h in enumerate(canvas['heads']):h['title']='NETLIST   /   '+str(j+1).zfill(2)
     places,pads=place(parts,size)
-    tracks,vias=rt.generate(pads,size,None)
+    zones=[(r['x'],r['y'],r['angle']) for r in places if r['value']=='AHT20-F']
+    tracks,vias=rt.generate(pads,size,None,zones)
     schematic=sn.build(title,parts,canvas)
     doc=bd.make_doc(schematic,places,tracks,vias,title,size)
     with TemporaryDirectory() as tmp:

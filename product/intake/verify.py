@@ -24,6 +24,15 @@ if __name__=='__main__':
             z.extractall(t)
         root=t/'CostPilot'
         py(root/'start.py','--check')
+        # External quote tools use blank fixtures only. Never copy customer originals to CI.
+        for folder in ('RFQ','RFQ_RC'):
+            shutil.copytree(base/'closeout'/folder,t/folder)
+            (t/folder/'proof').mkdir()
+        for name in ('quote_desk','test_quote_desk','test_rc_quote'):
+            shutil.copyfile(base/(name+'.py'),t/(name+'.py'))
+        py(t/'test_quote_desk.py')
+        py(t/'test_rc_quote.py')
+        py(base/'review_flow.py',t/'flow.zip')
         for suite in ['custom','stock','delivery','intake','plan','sheet','pcb','install']:
             py(base/('test_'+suite+'.py'),archive if suite=='install' else root)
         for suite in ['custom','delivery','plan','sheet','pcb']:

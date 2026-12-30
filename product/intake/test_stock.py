@@ -85,4 +85,49 @@ class Stock(unittest.TestCase):
     self.assertEqual(s.bundle(body,self.form)['quote']['verifiedSavings'],8)
     self.e['test.csv']+=b'changed';body.update(proof=proof())
     with self.assertRaises(InputError):s.bundle(body,self.form)
+ def test_wait_fit(self):
+    self.b['options'][0]['items'][0]['fitChecked']=False
+    q=self.runbook()
+    self.assertEqual(q['status'],'INCOMPLETE')
+    self.assertEqual(q['options'][0]['lines'],[])
+    self.assertIsNone(q['verifiedSavings'])
+ def test_copy(self):
+    a,b,c=self.b['options']
+    for o in (b,c):
+        self.b['offers'].pop(o['items'][0]['code'])
+        o.update(items=copy.deepcopy(a['items']),total=a['total'])
+    self.assertEqual(self.runbook()['status'],'INCOMPLETE')
+ def test_reverse_catalog(self):
+    a=self.b['options'][0]
+    a['items'][0]['code']='C503357'
+    with self.assertRaisesRegex(InputError,'已知商城映射'):self.runbook()
+ def test_ref_sources(self):
+    q=self.runbook()
+    for ref,rows in q['byRef'].items():
+        self.assertEqual(len(rows),3)
+        self.assertEqual(rows[1]['fen']-rows[0]['fen'],q['reconciliation'][ref][0])
+        self.assertEqual([r['code'] for r in rows],['C900','C901','C902'])
+ def test_domestic_sensor_url(self):
+    form=s.template('d',100,[dict(value='AHT20-F',package='GEN_AHT20',ref='U1')])
+    for opt in form['options']:
+        row=opt['items'][0]
+        self.assertEqual((row['code'],row['url'],row['fitChecked']),('C3012622','https://item.szlcsc.com/3517691.html',False))
+    wrong=copy.deepcopy(form)
+    wrong['options'][1]['items'][0]['url']='https://item.szlcsc.com/999999999999.html'
+    with self.assertRaises(InputError):s.evaluate(form,wrong,{},'')
+    for opt in wrong['options']:opt['items'][0]['url']='https://item.szlcsc.com/999999999999.html'
+    with self.assertRaisesRegex(InputError,'已知商城映射'):s.evaluate(form,wrong,{},'')
+ def test_sensor_guard(self):
+    def probe(value,mpn,code,url=''):
+        form=s.template('d',100,[dict(value=value,package='GEN_AHT20',ref='U1')])
+        b=copy.deepcopy(form)
+        for opt in b['options']:opt['items'][0].update(mpn=mpn,code=code,url=url,fitChecked=True)
+        return s.evaluate(form,b,{},'')
+    with self.assertRaisesRegex(InputError,'TVS'):probe('AHT20-F','AHT20-F','C842826')
+    with self.assertRaisesRegex(InputError,'C3012622'):probe('AHT20-F','AHT20-F','C11111')
+    with self.assertRaisesRegex(InputError,'独立候选板'):probe('AHT20','AHT20-F','C3012622')
+    for value,code,url,msg in [('AHT20','C503357','https://item.szlcsc.com/515997.html','停售'),('AHT20-F','C3012622','','国内商品链接')]:
+        q=probe(value,value,code,url)
+        self.assertIn(msg,str(q['missing']))
+        self.assertIsNone(q['verifiedSavings'])
 if __name__=='__main__':unittest.main()

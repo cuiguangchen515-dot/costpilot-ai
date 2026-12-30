@@ -1,0 +1,6 @@
+{
+  "csv": "ref,value,package,pins,x,y,angle\nJ1,I2C,HDR4,V33 GND SCL SDA,4,12,90\nU1,AHT20-F,AHT20,NC VDD:V33 SCL:SCL SDA:SDA GND:GND NC,,,\nR1,RS-03K4701FT,0603,V33 SDA,,,\nR2,RS-03K4701FT,0603,V33 SCL,,,\nC1,100n,0603,V33 GND,,,",
+  "height": 25,
+  "qty": 100,
+  "width": 38
+}

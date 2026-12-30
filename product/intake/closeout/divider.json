@@ -1,0 +1,6 @@
+{
+  "width": 40,
+  "height": 28,
+  "qty": 100,
+  "csv": "ref,value,package,pins,x,y,angle\nJ1,SENSE,HDR4,INA GND INB GND,4,14,90\nJ2,ADC,HDR4,OUTA GND OUTB GND,36,14,90\nR1,4.7k,0603,INA OUTA,12,8,0\nR2,4.7k,0603,OUTA GND,20,8,0\nR3,4.7k,0603,INB OUTB,12,20,0\nR4,4.7k,0603,OUTB GND,20,20,0\nC1,100n,0603,OUTA GND,28,8,0\nC2,100n,0603,OUTB GND,28,20,0"
+}
