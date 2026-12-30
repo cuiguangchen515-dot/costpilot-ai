@@ -90,7 +90,7 @@ def verify_native(raw,enet,original,parts,board):
     need(len(empty)<=1 and all(v['netName'] for t in ['LINE','VIA'] for i,v in items(pc,t)),
          '存在无网络导线、过孔或重复空网络。')
     if empty:pc.remove(empty[0])
-    bd.audit(doc,parts,board['nets'],board['parts'])
+    bd.audit(doc,parts,board['nets'],board['parts'],(board['width'],board['height']),board['antenna'])
     need(set(k for k,i,v in pc)==set(k for k,i,v in before),'PCB 记录类别变化，需人工检查。')
     for kind in sorted(set(k for k,i,v in before)):
         need(items(pc,kind)==items(before,kind),f'PCB · {kind} 记录变化，请核对另存前后的布局、走线或规则。')

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import './planner.css'
+import {Stock} from './Stock'
 import {Delivery} from './Delivery'
 import {CircuitPCB} from './CircuitPCB'
 import {Schematic} from './Schematic'
@@ -12,7 +13,7 @@ type Plan={design:{name:string,requirements:Record<string,string>,sourceDigest:s
 type Props={incoming?:object,save:(n:string,b:Blob)=>void,back:()=>void}
 const money=(v:number|null)=>v===null?'待询价':'¥'+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
 const describe=(v:Edit)=>typeof v==='string'?v:v.sku+' 单价 '+money(v.fen)
-const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图','PCB 布局布线','工程检查与交付']
+const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图','PCB 布局布线','工程检查与交付','现货核价']
 function Matrix({v}:{v:Variant}){
   const branches=Object.keys(v.groups).filter(k=>k!=='主控'&&k!=='输入电源')
   return <section className="pl-matrix">
@@ -123,11 +124,12 @@ export function Planner({save,incoming,back}:Props){
           <p>{['基础配置，保留需求模块','增加反接及过流保护预留','增加监测与接口防护预留'][i]}</p>
           <span><small>整批 {money(v.batch)}</small><small>{v.missing?v.missing+' 项未计':v.margin===null?'暂无可比预算':(v.margin<0?'超出 ':'余量 ')+money(Math.abs(v.margin))+(st.budget?.[1]?'/批':'/块')}</small></span>
         </button>)}</div>
-      <p className="pl-meta">单价默认使用演算假设，可逐项更改。真实报价 INCOMPLETE，未计 PCB、贴装、税运和采购阶梯。各档均需工程复核。</p>
+      <p className="pl-meta">单价默认使用演算假设，可逐项更改。此处未计 PCB、贴装、税运和采购阶梯。已展开的板上物料请另看「现货核价」。各档均需工程复核。</p>
       <div className={'pl-check'+(blockers.length?' pl-block':'')}><div><b>{blockers.length?blockers.length+' 项阻断 · 仅可保存草案':'候选方案 · 待工程复核'}</b>
         <p>{blockers[0]?.text||'未完成封装、负载、原理图、布线和 DRC 验证，不可直接投板。'}</p></div><button onClick={()=>T(3)}>查看检查结果 →</button></div>
       <div className="pl-panel">
         <nav>{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>T(i)}>{label}{i===3?' ('+current.issues.length+')':''}</button>)}</nav>
+        {tab===8&&<Stock key={plan.digest} input={{op:'stock',saved:plan}} save={save}/>}
         {tab===7&&<Delivery key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/>}
         {tab===6&&<CircuitPCB key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/>}
         {tab===5&&<Schematic key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/> }

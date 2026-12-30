@@ -5,21 +5,21 @@ type Part={x:number,y:number,angle:number,ref:string,value:string,package:string
 type Track={x:number,y:number,u:number,v:number,width:number,layer:number,net:string}
 type Dot={x:number,y:number,net:string}
 type Pad=Dot&{ref:string,num:string,w:number,h:number,through:boolean}
-type Board={digest:string,filename:string,sha256:string,release:boolean,approvedForFabrication:boolean,
+export type Board={digest:string,filename:string,sha256:string,release:boolean,approvedForFabrication:boolean,
   width:number,height:number,minGap:number,length:number,antenna:number[],nativeDRC:string,unconnected:number,
   parts:Part[],pads:Pad[],tracks:Track[],vias:Dot[],nets:Record<string,string[]>,review:string[]}
 type Result={board:Board,archive:string}
 type Props={plan:{digest:string,selected:string},blocked:boolean,save:(n:string,b:Blob)=>void}
 
-function BoardDrawing({b,layer,net,pick,zoom}:{b:Board,layer:number,net:string,pick:(n:string)=>void,zoom:number}){
+export function BoardDrawing({b,layer,net,pick,zoom}:{b:Board,layer:number,net:string,pick:(n:string)=>void,zoom:number}){
   const [x,y,r,d]=b.antenna
   const dim=(v:string)=>net&&v!==net ? 0.12 : 1
-  return <div className="br-scroll" tabIndex={0}><svg role="img" aria-label="PCB 布局布线预览" viewBox="-2 -2 54 44" style={{width:zoom+'%',minWidth:480}}>
+  return <div className="br-scroll" tabIndex={0}><svg role="img" aria-label="PCB 布局布线预览" viewBox={'-2 -2 '+(b.width+4)+' '+(b.height+4)} style={{width:zoom+'%',minWidth:480}}>
     <defs><pattern id="br-grid" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".023" fill="#b1c8bb" opacity=".35"/></pattern></defs>
     <rect width={b.width} height={b.height} fill="#11392f" stroke="#a4d5b8" strokeWidth=".09"/>
-    <rect width="50" height="40" fill="url(#br-grid)"/>
-    <rect x={x} y={y} width={r-x} height={d-y} fill="#957435" fillOpacity=".32" stroke="#efcd72" strokeDasharray=".4 .3" strokeWidth=".07"/>
-    <text x={(x+r)/2} y={4} fontSize=".95" textAnchor="middle" fill="#ffe197">天线净空 · 双层禁铜</text>
+    <rect width={b.width} height={b.height} fill="url(#br-grid)"/>
+    {b.antenna.length===4&&<><rect x={x} y={y} width={r-x} height={d-y} fill="#957435" fillOpacity=".32" stroke="#efcd72" strokeDasharray=".4 .3" strokeWidth=".07"/>
+    <text x={(x+r)/2} y={4} fontSize=".95" textAnchor="middle" fill="#ffe197">天线净空 · 双层禁铜</text></>}
     {[2,1].map(side=><g key={side} stroke={side===1?'#ff9379':'#78b5ff'} strokeLinecap="round">
       {b.tracks.map((t,i)=>t.layer===side&&(!layer||side===layer)&&<line key={i} x1={t.x} y1={t.y} x2={t.u} y2={t.v}
         strokeWidth={t.width} opacity={dim(t.net)} onClick={()=>pick(t.net)}><title>{t.net+' · '+t.width+' mm'}</title></line>)}</g>)}

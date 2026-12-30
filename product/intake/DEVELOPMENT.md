@@ -1,16 +1,19 @@
-# CostPilot AI 1.5.0-review.2 · 开发和复测
+# CostPilot AI 1.6.0-preview.1 · 开发与验收
 
-本次代码包含资料、方案、原理图、PCB 和工程检查与交付工作台。仅作软件评审，release=false。普通用户直接打开 CostPilot/Start.cmd。以下命令从仓库根目录运行，$pkg 指向完整解压目录的绝对路径，$archive 指向交付 ZIP 的绝对路径。
+源码补丁任选一份，不能叠加。在新分支使用 git apply --check 通过后再 git apply。已有其他改动时请先比对。
 
-## 还原源码
+| 基线 | 补丁 |
+| --- | --- |
+| S81 · 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 | netlist-from-s81.patch |
+| 第五大功能 R2 · 492d7c5206a1536cd6507fb6a12ae761f6fac612 | netlist-from-review2.patch |
 
-在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 delivery-from-s81.patch。已有 PCB 提交 e69b07878ef9cd2bd1486eb323825ea79278bab2 使用 delivery-from-pcb.patch。已有第五大功能初版 f0e02cc6fcb2e0b3c26f5199b3ce9ceb1ac5bc6c 使用 delivery-from-review1.patch。三份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
+未实测远端合并后的 main。仓库根目录可运行 python -I -B -X utf8 product/intake/verify.py。需要 Python 3.11+ 和 Node 24，首次安装前端依赖和 pypdf 需要对应软件源。也可先将本包 CostPilot/brain/pdf_reader.zip 复制到本地仓库 brain/，保留许可证。脚本构建临时运行包并执行自检、单元测试、安装破坏测试和组件回放，不发 Release。工具脚本 lcsc_read.py 只在明确选择联网时另行运行。
 
-    $patch = Join-Path $pkg 'Development/delivery-from-s81.patch'
-    git apply --check $patch
-    if ($LASTEXITCODE -eq 0) { git apply $patch }
+## 网表接口
 
-补丁含 Python 和 React 源码、示例、测试和构建脚本。第三方 PDF 依赖单独提供。请保留许可证，避免将客户资料、密钥和实际项目快照提交到公开仓库。
+同源 /api/intake 使用 op=custom。action 支持 examples、modules、enet、build、verify、native、stock。build 的 spec 只允许 width、height、qty、csv。用 spec 复算工程，验证时不信任外部传入的布局、金额和检查结果。stock 根据 spec 绑定板上物料。旧方案使用 op=stock 和 saved。首次响应 form 为三份询价清单，后续 proof 为 Base64 ZIP，复核签收需带同一 ZIP、reviewHash、reviewer 和 confirmed=true。该状态是操作者声明，无外部认证。不要把含客户信息的原件、API 凭证或报价传入仓库。
+
+以下保留旧功能接口说明，构建脚本已纳入新入口。
 
 ## 构建
 
@@ -22,21 +25,21 @@
     node frontend/build-studio.cjs
     python -I -S -B -X utf8 product/intake/build.py ../output .
 
-预置 pdf_reader.zip 内含 pypdf 6.21.4，缺失时将最后一个参数替换为含该版本及许可证的 site-packages 目录。构建器只生成运行包，交付包另含两份参考工程、方案、报告与补丁。
+预置 pdf_reader.zip 内含 pypdf 6.21.4，缺失时将最后一个参数替换为含该版本及许可证的 site-packages 目录。构建器只生成运行包，交付包另含五份参考工程、方案、报告与补丁。
 
 ## 复测
 
     $app = Join-Path $pkg 'CostPilot'
     python -I -S -B -X utf8 "$app/start.py" --check
     python -I -S -B -X utf8 product/intake/test_install.py $archive
-    foreach ($suite in 'intake','plan','sheet','pcb','delivery') {
+    foreach ($suite in 'intake','plan','sheet','pcb','delivery','custom','stock') {
         python -I -S -B -X utf8 "product/intake/test_$suite.py" $app
         if ($LASTEXITCODE) { throw $suite }
     }
     python -I -S -B -X utf8 product/intake/intake_offline.py $app
     $repo = (Get-Location).Path
     $tmp = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
-    foreach ($suite in 'plan','sheet','pcb','delivery') {
+    foreach ($suite in 'plan','sheet','pcb','delivery','custom') {
         python -I -S -B -X utf8 "product/intake/${suite}_ui_fixture.py" $app "$tmp/$suite.json"
         if ($LASTEXITCODE) { throw $suite }
         node --permission "--allow-fs-read=$repo" "--allow-fs-read=$tmp" -r ./product/intake/offline.cjs "product/intake/${suite}_ui.cjs" "$tmp/$suite.json"

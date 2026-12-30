@@ -1,0 +1,34 @@
+"""One-command rehearsal from a clean checkout. Does not open the editor or send customer data."""
+from pathlib import Path
+import os,subprocess,sys,tempfile,zipfile,shutil
+repo=Path(__file__).resolve().parents[2]
+base=repo/'product/intake'
+os.chdir(repo)
+env=dict(os.environ,COSTPILOT_ALLOW_LIVE='0',DEEPSEEK_API_KEY='',PYTHONUTF8='1')
+for key in ('LCSC_MCP_TOKEN','OPENAI_API_KEY','GITHUB_TOKEN'):env.pop(key,None)
+def run(*args):subprocess.run(list(map(str,args)),env=env,check=True)
+def py(*args):run(sys.executable,'-I','-S','-B','-X','utf8',*args)
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory() as tmp:
+        t=Path(tmp)
+        if not (repo/'frontend/node_modules/typescript/bin/tsc').exists():
+            run(shutil.which('npm') or 'npm','ci','--prefix','frontend','--no-audit','--no-fund')
+        if not (repo/'brain/pdf_reader.zip').exists():
+            run(sys.executable,'-I','-m','pip','install','--disable-pip-version-check','--no-deps','--target',t/'site','pypdf==6.21.4')
+        run('node','frontend/node_modules/typescript/bin/tsc','-p','frontend','--noEmit')
+        run('node','frontend/build-studio.cjs')
+        py(base/'build.py',t,t/'site')
+        archive=t/'CostPilot_Delivery_Windows.zip'
+        with zipfile.ZipFile(archive) as z:
+            if z.testzip() is not None:raise RuntimeError('archive CRC')
+            z.extractall(t)
+        root=t/'CostPilot'
+        py(root/'start.py','--check')
+        for suite in ['custom','stock','delivery','intake','plan','sheet','pcb','install']:
+            py(base/('test_'+suite+'.py'),archive if suite=='install' else root)
+        for suite in ['custom','delivery','plan','sheet','pcb']:
+            fixture=t/(suite+'.json')
+            py(base/(suite+'_ui_fixture.py'),root,fixture)
+            run('node','--permission','--allow-fs-read='+str(repo),'--allow-fs-read='+str(t),
+                '-r',base/'offline.cjs',base/(suite+'_ui.cjs'),fixture)
+        print('CostPilot offline checks MATCH | native editor not run | release=false')

@@ -20,10 +20,10 @@ def strokes(ref,x,y):
             for a,b in zip(pts,pts[1:]):
                 yield ('C',.115),a,b
 
-def xy(point):
-    return 'X%dY%d'%(round(point[0]*1e6),round((40-point[1])*1e6))
+def xy(point,height=40):
+    return 'X%dY%d'%(round(point[0]*1e6),round((height-point[1])*1e6))
 
-def encode(function,objects):
+def encode(function,objects,height=40):
     apertures={a:n for n,a in enumerate(sorted(set(a for a,_,_ in objects)),10)}
     polarity='Negative' if function.startswith('Soldermask') else 'Positive'
     rows=['G04 CostPilot REVIEW ONLY - NOT FOR FABRICATION*','%FSLAX36Y36*%','%MOMM*%',
@@ -36,11 +36,11 @@ def encode(function,objects):
     for a,p,q in objects:
         if a!=last:rows.append(f'D{apertures[a]}*')
         last=a
-        if q is None:rows.append(xy(p)+'D03*')
-        else:rows.extend([xy(p)+'D02*',xy(q)+'D01*'])
+        if q is None:rows.append(xy(p,height)+'D03*')
+        else:rows.extend([xy(p,height)+'D02*',xy(q,height)+'D01*'])
     return ('\n'.join(rows+['M02*',''])).encode('ascii')
 
-def readback(raw):
+def readback(raw,width=50,height=40):
     """Decode only this writer's absolute, linear, positive-object subset."""
     data=raw.decode('ascii').splitlines()
     need(data[1:3]==['%FSLAX36Y36*%','%MOMM*%'] and data[-1]=='M02*','Gerber 单位或结束标记错误。')
@@ -52,8 +52,8 @@ def readback(raw):
         elif line.startswith('D'):ap=sizes[line[1:-1]]
         elif line.startswith('X'):
             x,y,cmd=re.fullmatch(r'X(-?\d+)Y(-?\d+)D0([123])\*',line).groups()
-            pt=(int(x),40000000-int(y))
-            need(ap and 0<=pt[0]<=50000000 and 0<=pt[1]<=40000000,'Gerber 坐标越界。')
+            pt=(int(x),height*1000000-int(y))
+            need(ap and 0<=pt[0]<=width*1000000 and 0<=pt[1]<=height*1000000,'Gerber 坐标越界。')
             if cmd=='2':start=pt
             elif cmd=='1':
                 need(start is not None and start!=pt,'Gerber 线段错误。')
@@ -64,11 +64,12 @@ def readback(raw):
 
 def generate(board,parts):
     layers={};counts={}
+    width,height=board['width'],board['height']
     def add(key,func,objs):
-        raw=encode(func,objs)
+        raw=encode(func,objs,height)
         pos=lambda p:None if p is None else tuple(round(v*1e6) for v in p)
         expected=[((a[0],*(round(x,6) for x in a[1:])),pos(p),pos(q)) for a,p,q in objs]
-        need(readback(raw)==expected,'Gerber 回读失败 · '+key)
+        need(readback(raw,width,height)==expected,'Gerber 回读失败 · '+key)
         layers['Gerber-REVIEW/'+key+'.gbr']=raw
         counts[key]=len(expected)
     holes=[];legend=[]
@@ -96,7 +97,7 @@ def generate(board,parts):
         vias=[(('C',VIA),(v['x'],v['y']),None) for v in board['vias']]
         add('Copper-'+label,f'Copper,L{side},'+label,tracks+rects(0)+vias)
         add('Mask-'+label,'Soldermask,'+label,rects(.08))
-    edge=[(0,0),(50,0),(50,40),(0,40),(0,0)]
+    edge=[(0,0),(width,0),(width,height),(0,height),(0,0)]
     add('Profile','Profile,NP',[(('C',.05),a,b) for a,b in zip(edge,edge[1:])])
     add('Plated','Plated,1,2,PTH',holes)
     add('Designators','Legend,Top',legend)

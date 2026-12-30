@@ -32,7 +32,8 @@ def bind(plan):
     sn.pkg.prepare(parts)
     return parts,nets,notes
 
-def labels(places,pads):
+def labels(places,pads,size=(WIDTH,HEIGHT),antenna=rt.ANT):
+    width,height=size
     # Keep text clear of all top pads and bodies. Fail if a label cannot fit.
     placed=[]
     for a in sorted(places,key=lambda a:(a['box'][2]-a['box'][0],a['ref'])):
@@ -47,16 +48,16 @@ def labels(places,pads):
                        (u+half+.22+off,y+delta),(l-half-.22-off,y+delta)]
         for x,y in opts:
             box=(x-half,y-.49,x+half,y+.49)
-            if min(box[0],box[1],WIDTH-box[2],HEIGHT-box[3])<.28:continue
+            if min(box[0],box[1],width-box[2],height-box[3])<.28:continue
             if any(rt.apart(box,o)<.12 for o in placed):continue
             if any(rt.apart(box,p['box'])<.12 for p in places):continue
-            if rt.apart(box,rt.ANT)<.12:continue
+            if antenna and rt.apart(box,antenna)<.12:continue
             a['label']=[round(x,3),round(y,3)]
             placed.append(box)
             break
         need('label' in a,'丝印空间不足 · '+r)
 
-def make_doc(schematic,places,traces,vias,title):
+def make_doc(schematic,places,traces,vias,title,size=(WIDTH,HEIGHT)):
     template=c.bridge.pcb_of(c.docs(sn.TEMPLATE))
     skip={'COMPONENT','ATTR','NET','PAD_NET','LINE','VIA','POLY','POUR','POURED','RULE_SELECTOR'}
     pcb=[row for row in template if row[0] not in skip]
@@ -92,17 +93,18 @@ def make_doc(schematic,places,traces,vias,title):
     for h in vias:
         add('VIA',netName=h['net'],centerX=mil(h['x']),centerY=mil(-h['y']),
             viaDiameter=mil(rt.VIA),holeDiameter=mil(rt.DRILL))
-    add('POLY',path=outline())
+    add('POLY',path=outline(size))
     doc={k:v for k,v in schematic.items() if k[0]!='CONFIG'}
     doc['PCB',sn.sha((title+'/pcb').encode())[:16]]=pcb
     doc['CONFIG','CONFIG']=schematic['CONFIG','CONFIG']
     return doc
 
-def outline():
-    w,h=mil(WIDTH),mil(-HEIGHT)
+def outline(size=(WIDTH,HEIGHT)):
+    w,h=mil(size[0]),mil(-size[1])
     return [0,0,'L',w,0,w,h,0,h,0,0]
 
-def copper(pads,tracks,vias,nets):
+def copper(pads,tracks,vias,nets,size=(WIDTH,HEIGHT),antenna=rt.ANT):
+    width,height=size
     # Union by actual copper contact, including each repeated pad and both via faces.
     # Rectangular pads, round-ended tracks, circular vias. No reliance on router paths.
     objects=[]
@@ -127,9 +129,10 @@ def copper(pads,tracks,vias,nets):
         return i
     minimum=1.
     for i,(n,l,box,a,b,r,typ) in enumerate(objects):
-        need(all(map(isfinite,box)) and min(box[0],box[1],WIDTH-box[2],HEIGHT-box[3])>=.29,'铜超出板边余量。')
-        clearance=rt.apart(box,rt.ANT) if not a else to_box(a,b,rt.ANT)-r
-        need(clearance>.05,'天线区域存在铜。')
+        need(all(map(isfinite,box)) and min(box[0],box[1],width-box[2],height-box[3])>=.29,'铜超出板边余量。')
+        if antenna:
+            clearance=rt.apart(box,antenna) if not a else to_box(a,b,antenna)-r
+            need(clearance>.05,'天线区域存在铜。')
         for j in range(i):
             m,k,other,u,v,s,kind=objects[j]
             if (l and k and l!=k) or rt.apart(box,other)>.99:continue
@@ -153,14 +156,14 @@ def copper(pads,tracks,vias,nets):
     need(not split,'存在未接铜段或未连接焊盘 · '+', '.join(split))
     return round(minimum,4)
 
-def audit(doc,parts,nets,places):
+def audit(doc,parts,nets,places,size=(WIDTH,HEIGHT),antenna=rt.ANT):
     sch={k:v for k,v in doc.items() if k[0]!='PCB'}
     sn.audit(sch,parts,nets)
     pc=c.bridge.pcb_of(doc)
     bid,=[i for k,i in sch if k=='BOARD']
     need(items(pc,'META')[0][1]['board']==bid,'板与原理图未绑定。')
     polys=items(pc,'POLY')
-    need(len(polys)==1 and polys[0][1]['layerId']==11 and polys[0][1]['path']==outline(),'板框变化。')
+    need(len(polys)==1 and polys[0][1]['layerId']==11 and polys[0][1]['path']==outline(size),'板框变化。')
     need({json.loads(i)[1] for i,v in items(pc,'NET')}==set(nets),'PCB 网络清单不一致。')
     need({k for k,_,_ in pc}<=set(t for t,i,v in c.bridge.pcb_of(c.docs(sn.TEMPLATE)))-
          {'POUR','RULE_SELECTOR'},'PCB 包含未审核对象。')
@@ -183,9 +186,9 @@ def audit(doc,parts,nets,places):
         for id,pad in items(doc['FOOTPRINT',f['Footprint']],'PAD'):
             n=pad['num'];net=mappings.pop((i,n,id))
             need(net==place['map'][n],'网络不匹配 · '+ref+'.'+n)
-            size=pad['defaultPad']
+            padsize=pad['defaultPad']
             x,y,w,h=rt.transform(*xy(inst),inst['angle'],mm(pad['centerX']),mm(pad['centerY']),
-                                 mm(size['width']),mm(size['height']))
+                                 mm(padsize['width']),mm(padsize['height']))
             pads.append(dict(ref=ref,num=n,net=net,x=x,y=y,w=w,h=h,through=pad['layerId']==12))
     need(not (mappings or table),'存在未配对的器件或焊盘。')
     for _,v in items(pc,'LINE'):
@@ -200,10 +203,10 @@ def audit(doc,parts,nets,places):
         need(v['layerId']==12 and mm(v['viaDiameter'])==rt.VIA and mm(v['holeDiameter'])==rt.DRILL,'过孔规格变化。')
         x,y=xy(v,'center')
         vias.append(dict(x=x,y=y,net=v['netName']))
-    clearance=copper(pads,tracks,vias,nets)
+    clearance=copper(pads,tracks,vias,nets,size,antenna)
     return dict(parts=places,pads=pads,tracks=tracks,vias=vias,nets=nets,minGap=clearance,
                 length=round(sum(hypot(t['x']-t['u'],t['y']-t['v']) for t in tracks),2),
-                antenna=rt.ANT,width=WIDTH,height=HEIGHT,unconnected=0,
+                antenna=antenna,width=size[0],height=size[1],unconnected=0,
                 layers=2,quoteStatus='INCOMPLETE',release=False,nativeDRC='NOT_RUN',
                 approvedForFabrication=False,readyForAutomaticRouting=False)
 

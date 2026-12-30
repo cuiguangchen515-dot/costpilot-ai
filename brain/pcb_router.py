@@ -112,19 +112,26 @@ def point(i):return (i%NX/S,(i%L//NX)/S,i//L+1)
 def index(p):return round(p['y']*S)*NX+round(p['x']*S)
 
 @lru_cache(None)
-def ring(radius):
+def ring(radius,stride=NX):
     k=ceil(radius*S)
-    return [j*NX+i for i in range(-k,k+1) for j in range(-k,k+1) if hypot(i,j)<=radius*S]
+    return [j*stride+i for i in range(-k,k+1) for j in range(-k,k+1) if hypot(i,j)<=radius*S]
 
 def stamp(grid,i,net):
     if 0<=i<len(grid) and grid[i]!=net:
         grid[i]=net if grid[i]==0 else -1
 
-def route(pads,order):
+def route(pads,order,size=(W,H),antenna=ANT):
+    # All grid state is request-local. Legacy defaults keep previous routes stable.
+    W,H=size
+    NX,NY=W*S+1,H*S+1
+    L=NX*NY
+    def index(p):return round(p['y']*S)*NX+round(p['x']*S)
+    def point(i):return (i%NX/S,(i%L//NX)/S,i//L+1)
+    def stencil(radius):return ring(radius,NX)
     edges=bytearray(L)
     for y in range(NY):
         for x in range(NX):
-            if min(x,y,NX-1-x,NY-1-y)<5 or (ANT[0]-.5<=x/S<=ANT[2]+.5 and y/S<=ANT[3]+.5):
+            if min(x,y,NX-1-x,NY-1-y)<5 or (antenna and antenna[0]-.5<=x/S<=antenna[2]+.5 and antenna[1]-.5<=y/S<=antenna[3]+.5):
                 edges[y*NX+x]=1
     walls=[-int(v) for v in edges]*2
     via=edges[:]
@@ -182,8 +189,8 @@ def route(pads,order):
         return []
     def commit(path,name,k):
         width=thickness(name)
-        wall_ring=ring(width/2+.13+MARGIN+.018)
-        via_ring=ring(width/2+VIA/2+MARGIN+.02)
+        wall_ring=stencil(width/2+.13+MARGIN+.018)
+        via_ring=stencil(width/2+VIA/2+MARGIN+.02)
         for i in path:
             for dv in wall_ring:stamp(walls,i+dv,k)
             for dv in via_ring:
@@ -195,9 +202,9 @@ def route(pads,order):
             if abs(step)==L:
                 x,y,_=point(b)
                 holes.append(dict(x=x,y=y,net=name))
-                for dv in ring(VIA/2+.13+MARGIN+.02):
+                for dv in stencil(VIA/2+.13+MARGIN+.02):
                     stamp(walls,b%L+dv,k);stamp(walls,b%L+dv+L,k)
-                for dv in ring(VIA+MARGIN+.02):
+                for dv in stencil(VIA+MARGIN+.02):
                     v=b%L+dv
                     if 0<=v<L:via[v]=1
             elif t+1<len(path) and path[t+1]-b==step:continue
@@ -228,11 +235,11 @@ def route(pads,order):
             tree.update(path);tree.update(starts)
     return (traces,holes),''
 
-def generate(pads):
+def generate(pads,size=(W,H),antenna=ANT):
     order=sorted({p['net'] for p in pads if p['net']},key=lambda n:(
         {'LX':0,'FB':1,'VIN':2,'FUSED':3,'VBUS':4,'V33':6,'GND':7}.get(n,5),n))
     for _ in range(4):
-        result,fail=route(pads,order)
+        result,fail=route(pads,order,size,antenna)
         if result:return result
         order.remove(fail);order.insert(0,fail)
-    need(False,'未完成布线 · '+fail+'。请撤销改脚或换档。')
+    need(False,'未完成布线 · '+fail+'。请调整器件位置或增大板框。')

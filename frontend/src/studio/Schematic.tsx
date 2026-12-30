@@ -2,13 +2,13 @@ import {useState} from 'react'
 import './schematic.css'
 
 type Pin={ncReason:string,num:string,label:string,x:number,y:number,net:string,side:number}
-type Part={package:string,landCount:number,ref:string,value:string,pins:Pin[],kind:string,x:number,y:number,w:number,h:number}
+export type Part={package:string,landCount:number,ref:string,value:string,pins:Pin[],kind:string,x:number,y:number,w:number,h:number}
 type Sheet={digest:string,parts:Part[],nets:Record<string,string[]>,notes:string[],pins:number,
   filename:string,sha256:string,canvas:{heads:{title:string,x:number,y:number}[],width:number,height:number}}
 type Result={sheet:Sheet,archive:string}
 type Props={plan:{digest:string,selected:string},blocked:boolean,save:(name:string,b:Blob)=>void}
 
-function SymbolView({a,focus,choose}:{a:Part,focus:string,choose:(s:string)=>void}){
+export function SymbolView({a,focus,choose}:{a:Part,focus:string,choose:(s:string)=>void}){
   const block=a.kind==='block'
   return <g transform={'translate('+a.x+' '+a.y+')'} textAnchor="middle">
     <title>{a.ref+' · '+a.value}</title>

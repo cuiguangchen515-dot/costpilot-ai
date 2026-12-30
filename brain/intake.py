@@ -134,6 +134,12 @@ def assist(text, consent, client=None):
 
 def action(body):
     op=body.get('op')
+    if op=='stock':
+        import stock_quote
+        return stock_quote.run(body)
+    if op=='custom':
+        import custom_board
+        return custom_board.run(body)
     if op=='delivery':
         from delivery import run
         return run(body)

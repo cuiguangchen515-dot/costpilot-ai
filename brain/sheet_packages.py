@@ -7,6 +7,7 @@ from intake_files import need
 # Dimensions and limitations are recorded in product/intake/SCHEMATIC.md.
 # A land has a pin name, centre, size and optional hole length/diameter.
 def pattern(a):
+    if 'lands' in a:return a['package'],a['lands']
     value=a['value']
     ref=a['ref'].rstrip('0123456789')
     def pair(name,dx,w,h):
@@ -87,8 +88,8 @@ def footprint(base,a):
     pads=pattern(a)[1]
     x=mil(max(abs(p[1])+p[3]/2 for p in pads)+.35)
     y=mil(max(abs(p[2])+p[4]/2 for p in pads)+.35)
-    if a['value']=='ESP32-S3-WROOM-1':y=mil(13.4)
-    if a['ref'].startswith('BZ'):y=mil(6.5);x=mil(6.5)
+    if 'lands' not in a and a['value']=='ESP32-S3-WROOM-1':y=mil(13.4)
+    if 'lands' not in a and a['ref'].startswith('BZ'):y=mil(6.5);x=mil(6.5)
     for _,attr in items(rows,'ATTR'):
         if attr['key']=='Name':attr['value']=title
         if attr['key']=='Designator':attr.update(value=a['ref'].rstrip('0123456789')+'?',y=y+mil(.75))
