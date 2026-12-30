@@ -56,6 +56,13 @@ export function CustomBoard({save}:Props){
   if(r.checked?.sha256!==res?.sha256||r.checked?.digest!==b?.digest)throw Error('文件不符。')
   M('本次评审包回读一致 · '+r.checked.files+' 件')
  })}
+ function compareContent(f:File){return invoke(async()=>{
+  const r=await rpc({op:'custom',action:'compare',spec,verify:await encoded(f,3000000)})
+  const c=r.comparison
+  if(c?.engineering!=='MATCH'||c.digest!==b?.digest)throw Error('工程内容不符。')
+  M('工程内容一致 · '+c.files+' 件 · '+(c.byteMatch?'压缩包字节一致':'压缩包字节不同')+
+    (c.legacyQuote?' · 旧版询价模板，核价前请重新导出。':'')+' · 仅比对内容，未认证来源。')
+ })}
  function compare(){return invoke(async()=>{
   if(!native||!enet)throw Error('请配对选择工程和网表。')
   const r=await rpc({op:'custom',action:'native',spec,native:await encoded(native,1500000),enet:await encoded(enet,1000000)})
@@ -97,7 +104,8 @@ export function CustomBoard({save}:Props){
     {tab==='导出与复核'&&<fieldset disabled={busy} className="gen-form">
       <div className="sc-actions"><button className="cp-primary" onClick={()=>save(b.filename,blob(res.nativeFile))}>下载嘉立创工程</button>
       <button onClick={()=>save('Review_'+b.digest.slice(0,12)+'.zip',blob(res.archive))}>下载评审包</button>
-      <label>复核本次原包<input type="file" aria-label="复核本次原包" accept=".zip" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void verify(f)}}/></label></div>
+      <label>复核本次原包<input type="file" aria-label="复核本次原包" accept=".zip" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void verify(f)}}/></label>
+      <label>跨环境比对内容<input type="file" aria-label="跨环境比对内容" accept=".zip" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void compareContent(f)}}/></label></div>
       <p>本机生成的评审包 SHA-256　{res.sha256}</p>
       <div className="gen-fields"><label>嘉立创另存工程<input type="file" accept=".epro2" onChange={e=>{M('');E('');A(e.target.files?.[0])}}/></label>
       <label>配套网表<input type="file" accept=".enet" onChange={e=>{M('');E('');H(e.target.files?.[0])}}/></label>

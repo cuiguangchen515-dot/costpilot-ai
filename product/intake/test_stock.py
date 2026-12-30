@@ -12,12 +12,24 @@ class Stock(unittest.TestCase):
     self.e={'test.csv':b'SYNTHETIC TEST ONLY '*5}
     for i,o in enumerate(self.b['options']):
         code='C'+str(900+i);url='https://item.szlcsc.com/'+str(900+i)+'.html'
-        for row in o['items']:row.update(code=code,url=url,fitChecked=True)
-        self.b['offers'][code]=dict(mpn='TEST',url=url,date=day,validTo=day,taxIncluded=True,stock=8,
+        for row in o['items']:row.update(code=code,url=url,mpn='UNIT-R470',fitChecked=True)
+        self.b['offers'][code]=dict(mpn='UNIT-R470',url=url,date=day,validTo=day,taxIncluded=True,stock=8,
             moq=5,multiple=4,tiers=[[5,'0.50'],[8,'0.0'+str(i+1)+'625']],evidence='test.csv')
         o.update(date=day,validTo=day,taxIncluded=True,days=3,process='test',destination='test',pcb='5',
             assembly='5',freight='0',other='0',total='10.'+str(13+8*i),evidence='test.csv',quoteId='TEST')
  def runbook(self):return s.evaluate(self.form,self.b,self.e,'UNIT TEST')
+ def test_no_role_mpn(self):
+    for ref,v,pkg in [('J1','HOST','GEN_HDR4'),('C1','100n','GEN_0603'),('U2','AHT20','GEN_SOIC8'),('R9','10k','GEN_0603')]:
+        form=s.template('d',1,[dict(ref=ref,value=v,package=pkg)])
+        for o in form['options']:
+            item=o['items'][0]
+            self.assertEqual((item['value'],item['mpn'],item['code'],item['url']),(v,'','',''))
+    self.assertTrue(s.mpn_ok('1N4148',item))
+ def test_legacy_placeholder_rejected(self):
+    for bad in ['HOST','100n','100nF','4.7k','1k','100R','10u','LED-KA','PTC TBD']:
+        self.assertFalse(s.mpn_ok(bad,dict(package='0603')))
+    for item in self.b['options'][0]['items']:item['mpn']='100n'
+    with self.assertRaises(InputError):self.runbook()
  def test_fen(self):
     r=self.runbook()
     self.assertEqual(r['verifiedSavings'],8)

@@ -184,6 +184,33 @@ def modules(keys):
     return dict(width=54,height=34,qty=100,csv='\n'.join([HEADER,header]+rows))
 
 def digest(spec):return de.sha(de.pack(spec))
+def contents(raw,limit,count):
+    safe=de.unzip(raw,limit,count)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        return {n:safe[n.casefold()] for n in z.namelist()}
+
+def compare_content(given,files,board,parts):
+    # Retain the strict byte check separately. Only canonical references to the
+    # received nested archive and the unmodified old quote template may differ.
+    received=contents(given,10_000_000,len(files))
+    need(received.keys()==files.keys(),'评审包文件列表不同。')
+    doc='Project/'+board['filename']
+    actual=received[doc]
+    need(contents(actual,6_000_000,2)==contents(files[doc],6_000_000,2),'原生工程内部文件变化。')
+    expected=dict(files)
+    expected[doc]=actual
+    expected['Reports/board.json']=de.pack(dict(board,sha256=de.sha(actual)))
+    path='Tables/quotes.json'
+    old=received[path]!=files[path]
+    if old:
+        expected[path]=de.pack(stock.template(board['digest'],board['qty'],parts,legacy=True))
+    expected['SHA256SUMS']=''.join(de.sha(v)+'  '+k+'\n' for k,v in sorted(expected.items()) if k!='SHA256SUMS').encode()
+    for k in sorted(expected):
+        if k!='SHA256SUMS':need(received[k]==expected[k],'评审文件变化 · '+k)
+    need(received['SHA256SUMS']==expected['SHA256SUMS'],'评审包清单不一致。')
+    return dict(digest=board['digest'],files=len(files),receivedSHA256=de.sha(given),
+                legacyQuote=old,engineering='MATCH',byteMatch=given==de.zip_files(files))
+
 def run(body):
     action=body.get('action')
     if action=='modules':return dict(spec=modules(body.get('modules')))
@@ -197,7 +224,7 @@ def run(body):
     pin=digest(spec);title='CP_GEN_'+pin[:12].upper()
     form=stock.template(pin,spec['qty'],parts)
     if action=='stock':return stock.bundle(body,form)
-    need(action in ('build','verify','native'),'请指定操作。')
+    need(action in ('build','verify','native','compare'),'请指定操作。')
     # A fixed four-lane maximum keeps large symbols readable.
     loads=[0]*min(4,(len(parts)+3)//4)
     for a in parts:
@@ -243,6 +270,8 @@ def run(body):
         '未执行原生 ERC / DRC 或独立 CAM，报价不全，禁止投板。release=false').replace('\\n','\n').encode('utf-8-sig')
     files['SHA256SUMS']=''.join(de.sha(v)+'  '+k+'\n' for k,v in sorted(files.items())).encode()
     archive=de.zip_files(files)
+    if action=='compare':
+        return dict(comparison=compare_content(de.blob(body['verify'],3_000_000),files,board,parts))
     if action=='verify':
         need(de.blob(body['verify'],3_000_000)==archive,'文件与当前输入重新生成的原包不一致。')
         return dict(checked=dict(digest=pin,sha256=de.sha(archive),files=len(files)))

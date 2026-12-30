@@ -1,17 +1,18 @@
-# CostPilot AI 1.6.0-preview.1 · 开发与验收
+# CostPilot AI 1.6.0-preview.2 · 开发与验收
 
 源码补丁任选一份，不能叠加。在新分支使用 git apply --check 通过后再 git apply。已有其他改动时请先比对。
 
 | 基线 | 补丁 |
 | --- | --- |
 | S81 · 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 | netlist-from-s81.patch |
+| 网表初版 · 7eb89ae4c3f13f0cd1eb89a2cd41ded3f275b91d | netlist-from-preview1.patch |
 | 第五大功能 R2 · 492d7c5206a1536cd6507fb6a12ae761f6fac612 | netlist-from-review2.patch |
 
 未实测远端合并后的 main。仓库根目录可运行 python -I -B -X utf8 product/intake/verify.py。需要 Python 3.11+ 和 Node 24，首次安装前端依赖和 pypdf 需要对应软件源。也可先将本包 CostPilot/brain/pdf_reader.zip 复制到本地仓库 brain/，保留许可证。脚本构建临时运行包并执行自检、单元测试、安装破坏测试和组件回放，不发 Release。工具脚本 lcsc_read.py 只在明确选择联网时另行运行。
 
 ## 网表接口
 
-同源 /api/intake 使用 op=custom。action 支持 examples、modules、enet、build、verify、native、stock。build 的 spec 只允许 width、height、qty、csv。用 spec 复算工程，验证时不信任外部传入的布局、金额和检查结果。stock 根据 spec 绑定板上物料。旧方案使用 op=stock 和 saved。首次响应 form 为三份询价清单，后续 proof 为 Base64 ZIP，复核签收需带同一 ZIP、reviewHash、reviewer 和 confirmed=true。该状态是操作者声明，无外部认证。不要把含客户信息的原件、API 凭证或报价传入仓库。
+同源 /api/intake 使用 op=custom。action 支持 examples、modules、enet、build、verify、compare、native、stock。build 的 spec 只允许 width、height、qty、csv。verify 逐字节检查严格原件。compare 核对外层文件清单、工程内部文件、项目摘要和两种已知的未编辑询价模板，另报 byteMatch 和 legacyQuote，不作为来源认证。用 spec 复算工程，验证时不信任外部传入的布局、金额和检查结果。stock 根据 spec 绑定板上物料。旧方案使用 op=stock 和 saved。首次响应 form 为三份询价清单，后续 proof 为 Base64 ZIP，复核签收需带同一 ZIP、reviewHash、reviewer 和 confirmed=true。该状态是操作者声明，无外部认证。不要把含客户信息的原件、API 凭证或报价传入仓库。
 
 以下保留旧功能接口说明，构建脚本已纳入新入口。
 

@@ -43,7 +43,7 @@ export function Stock({input,save}:{input:object,save:Save}){
    <a href="https://www.szlcsc.com/lc_agent.html" target="_blank" rel="noreferrer">立创商城查价 ↗</a>
    <label>导入报价原件 ZIP<input aria-label="导入报价原件" type="file" accept=".zip" disabled={busy} onChange={e=>{F(e.target.files?.[0]);O(false);Q(undefined);N('');E('')}}/></label>
    <button className="cp-primary" disabled={!file||busy} onClick={()=>run('check')}>核对三档报价</button></div>
-  <details><summary>凭证格式与计价口径</summary><p>按随包说明填写 quotes.json，每档的 items 都要逐位号核实料号和封装。原始商城报价、制板及贴装单和表格压在 ZIP 根目录，最大 12 MB。单价支持 6 位小数，按合并采购量、起订和包装倍数取阶梯，行金额四舍五入到分。签收需人工逐张查看原件，软件不鉴定文件真伪。</p></details>
+  <details><summary>凭证格式与计价口径</summary><p>按随包说明填写 quotes.json，每档的 items 都要逐位号核实料号和封装。mpn 只填厂家完整料号，不能填标称值或用途。未识别的型号请查原件后补入。原始商城报价、制板及贴装单和表格压在 ZIP 根目录，最大 12 MB。单价支持 6 位小数，按合并采购量、起订和包装倍数取阶梯，行金额四舍五入到分。签收需人工逐张查看原件，软件不鉴定文件真伪。</p></details>
   {err&&<p role="alert" className="pl-error">{err}</p>}
   {!q&&<p>INCOMPLETE　尚无已核定降本金额</p>}
   {q&&<><h4>{q.status}　{q.verifiedSavings===null?'尚未核定降本':'人工复核 · 整批均衡减低成本 '+money(q.verifiedSavings)}</h4>

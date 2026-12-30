@@ -18,13 +18,27 @@ def fen(v):return int((v*100).quantize(Decimal(1),rounding=ROUND_HALF_UP))
 def units(n):return type(n)==int and 1<=n<=100000000
 def link(s):return type(s)==str and re.fullmatch(r'https://item\.szlcsc\.com/[1-9]\d{0,11}\.html',s)
 
-def template(digest,qty,parts):
+def mpn_ok(mpn,expected):
+    if not nonempty(mpn) or mpn.strip()!=mpn:return False
+    # Unknown original values (including legitimate model names) need explicit review.
+    # Reject bare electrical values and role labels from older exported templates.
+    if re.fullmatch(r'[0-9]+(?:[.][0-9]+)?(?:[rkmgunpfµω]+|[rRkK][0-9]{1,3})?',mpn,re.I):return False
+    if mpn.upper() in {'HOST','LED','I2C','UART','UART-HDR','INPUT','OUTPUT','GND','NMOS-GSD','LED-KA','PWR','LOGIC','OUT','IN','RESET','BOOT','DC IN','OLED I2C','UART0 3V3 LOGIC','CONTROL'}:return False
+    if 'TBD' in mpn.upper() or mpn==expected['package']:return False
+    return True
+
+def template(digest,qty,parts,*,legacy=False):
     bom=[]
     for a in sorted(parts,key=lambda a:a['ref']):
         mpn=a['value']
         if mpn=='4.7k' and a['package'].endswith('0603') and a['ref'] in ('R1','R2') and 'lands' not in a:
             mpn='RS-03K4701FT'
         cid,url=PUBLIC.get(mpn,('',''))
+        if not legacy:
+            pkg=a['package']
+            valid=(mpn=='AHT20' and pkg in ('GEN_AHT20','CP_R1_AHT20_3X3_P1')) or (
+                   mpn=='RS-03K4701FT' and pkg in ('GEN_0603','CP_R1_R_0603') and re.fullmatch('R[0-9]+',a['ref']))
+            if not valid:mpn=cid=url=''
         bom.append(dict(ref=a['ref'],value=a['value'],package=a['package'],mpn=mpn,code=cid,
                         url='https://item.szlcsc.com/'+url+'.html' if url else '',fitChecked=False))
     return dict(schema='costpilot.stock/1',digest=digest,qty=qty,currency='CNY',offers={},
@@ -64,9 +78,13 @@ def evaluate(form,book,proofs,reviewer,day=None):
                  tier+' · 位号、标称值或封装变化 · '+ref)
             code=row['code']
             if not require(type(code)==str and re.fullmatch('C[1-9][0-9]{2,10}',code) and link(row['url'])
-                    and nonempty(row['mpn']) and row['fitChecked'] is True,tier+' · '+ref+' 待核定料号、链接和兼容性'):continue
+                    and mpn_ok(row['mpn'],expected) and row['fitChecked'] is True,tier+' · '+ref+' 待核定料号、链接和兼容性'):continue
             spec=(row['mpn'],row['package'],row['url'])
             need(skuMap.setdefault(code,spec)==spec and links.setdefault(row['url'],code)==code,code+' · 同料不同封装、型号或链接冲突。')
+            if row['mpn']=='AHT20':
+                need(row['package'] in ('GEN_AHT20','CP_R1_AHT20_3X3_P1'),ref+' · AHT20 与封装不匹配。')
+            if row['mpn']=='RS-03K4701FT':
+                need(row['package'] in ('GEN_0603','CP_R1_R_0603') and re.fullmatch('R[0-9]+',ref),ref+' · 电阻封装或位号不匹配。')
             if row['mpn'] in PUBLIC:
                 cid,pid=PUBLIC[row['mpn']]
                 need(code==cid and row['url']=='https://item.szlcsc.com/'+pid+'.html',ref+' · 已知商城映射不符。')

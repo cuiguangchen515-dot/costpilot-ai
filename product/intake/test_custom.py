@@ -62,6 +62,30 @@ J9,PORT_B,HDR3,RECV SEND GND,49,14,90""")
     def test_tamper(self):
         self.assertEqual(request(self.v,'verify',verify=self.r['archive'][:-12])['status'],'BLOCKED')
         self.assertEqual(request(self.v|{'qty':42},'verify',verify=self.r['archive'])['status'],'BLOCKED')
+    def test_content_compare(self):
+        def pack(d):
+            f=io.BytesIO()
+            with zipfile.ZipFile(f,'w',compression=zipfile.ZIP_STORED) as z:
+                for k,b in d.items():z.writestr(k,b)
+            return f.getvalue()
+        files=cb.contents(base64.b64decode(self.r['archive']),10_000_000,17)
+        def compare():
+            blob=base64.b64encode(pack(files)).decode()
+            return request(self.v,'compare',verify=blob)
+        got=compare()['comparison']
+        self.assertFalse(got['byteMatch']);self.assertEqual(got['engineering'],'MATCH')
+        self.assertEqual(request(self.v,'verify',verify=base64.b64encode(pack(files)).decode())['status'],'BLOCKED')
+        def resign():
+            files['SHA256SUMS']=''.join(cb.de.sha(b)+'  '+k+'\\n' for k,b in sorted(files.items()) if k!='SHA256SUMS').encode()
+        for k in ['Tables/BOM.csv','Tables/quotes.json','Reports/board.json','SHA256SUMS','Gerber-REVIEW/Profile.gbr']:
+            prev=files[k];files[k]+=b'x'
+            if k!='SHA256SUMS':resign()
+            self.assertEqual(compare()['status'],'BLOCKED',k)
+            files[k]=prev;resign()
+        doc=next(k for k in files if k.endswith('.epro2'))
+        nested=cb.contents(files[doc],6_000_000,2)
+        nested['project2.json']+=b'x';files[doc]=pack(nested);resign()
+        self.assertEqual(compare()['status'],'BLOCKED')
     def test_enet(self):
         row=dict(props={'Designator':'R9','Nominal':'1k','Origin Footprint':'CostPilot:GEN_0603'},
              pinInfoMap={'2':dict(number='2',net='OUT'),'1':dict(number='1',net='IN')})

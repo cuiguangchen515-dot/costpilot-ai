@@ -13,6 +13,7 @@ s=add('examples')['examples'][0].copy()
 s.pop('title')
 a=add('build',spec=s)
 add('verify',spec=s,verify=a['archive'])
+add('compare',spec=s,verify=a['archive'])
 s=s|{'width':46}
 add('build',spec=s)
 add('stock',spec=s)
