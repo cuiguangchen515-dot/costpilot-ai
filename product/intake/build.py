@@ -5,8 +5,8 @@ import sys, zipfile, json, hashlib, io, re
 BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
-DOWNLOAD='CostPilot_PCB_Windows.zip'
-VERSION='1.4.0-pcb.2'
+DOWNLOAD='CostPilot_Delivery_Windows.zip'
+VERSION='1.5.0-review.1'
 
 
 def sha(data):
@@ -34,7 +34,7 @@ def assets(site):
 def launch():
     text=(RC/'start.py').read_text('utf8')
     text=text.replace("VERSION = '1.0.0-rc.1'","VERSION = '"+VERSION+"'")
-    text=text.replace("'brain/OFFLINE_ONLY',","'brain/pcb_router.py','brain/pcb_design.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
+    text=text.replace("'brain/OFFLINE_ONLY',","'brain/delivery.py','brain/review_gerber.py','brain/pcb_router.py','brain/pcb_design.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
     text=text.replace("catalog['version']==VERSION","catalog['version']=='1.0.0-rc.1'")
     text=text.replace("    args = parser.parse_args()","    parser.add_argument('--intake-ai',action='store_true')\n    args = parser.parse_args()")
     text=text.replace("    os.environ.pop('DEEPSEEK_API_KEY',None)","    if not args.intake_ai or args.check or args.verify:\n        os.environ.pop('DEEPSEEK_API_KEY',None)")
@@ -70,6 +70,11 @@ def launch():
     from pcb_design import run as pcb
     board=pcb({'saved':sample})['board']
     assert board['unconnected']==0 and len(board['pads'])==118 and not board['release']
+    from delivery import run as deliver
+    result=deliver({'saved':sample})
+    assert result['report']['local']['pads']==118 and len(result['report']['gerber'])==7
+    assert not result['report']['approvedForFabrication']
+    print('DELIVERY SELF-CHECK MATCH | 7 review layers | release=false',flush=True)
     print('PCB SELF-CHECK MATCH | 118 pads | native DRC NOT_RUN',flush=True)
     print('SCHEMATIC SELF-CHECK MATCH | draft only | release=false',flush=True)
     print('PLANNER SELF-CHECK MATCH | two inputs, three tiers, release=false',flush=True)
@@ -89,7 +94,7 @@ def build(out,site):
         if not name.startswith('web/') and name!='brain/serve_studio.py':
             assert sha(data)==pin,name
         files[name]=data
-    for f in ('pcb_router.py','pcb_design.py','sheet_packages.py','sheet_logic.py','sheet_native.py','planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
+    for f in ('delivery.py','review_gerber.py','pcb_router.py','pcb_design.py','sheet_packages.py','sheet_logic.py','sheet_native.py','planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
         files['brain/'+f]=(ROOT/'brain'/f).read_bytes()
     files['start.py']=launch()
     for path,content in files.items():
@@ -98,7 +103,7 @@ def build(out,site):
     cmd=(RC/'Start.cmd').read_text('utf8')
     files['Start.cmd']=windows(cmd)
     files['Start_AI.cmd']=windows(cmd.replace('set "DEEPSEEK_API_KEY="','').replace('start.py %*','start.py --intake-ai %*'))
-    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'PCB.md').read_text('utf8')+'\n'+'\n\n'+(BASE/'SCHEMATIC.md').read_text('utf8')+'\n\n'+(BASE/'PLANNER.md').read_text('utf8')+'\n\n'+(BASE/'USER.md').read_text('utf8'))
+    files['README.txt']=b'\xef\xbb\xbf'+windows((BASE/'DELIVERY.md').read_text('utf8')+'\n\n'+(BASE/'PCB.md').read_text('utf8')+'\n'+'\n\n'+(BASE/'SCHEMATIC.md').read_text('utf8')+'\n\n'+(BASE/'PLANNER.md').read_text('utf8')+'\n\n'+(BASE/'USER.md').read_text('utf8'))
     for item in sorted((BASE/'examples').iterdir()):
         if item.is_file():
             files['examples/'+item.name]=item.read_bytes()

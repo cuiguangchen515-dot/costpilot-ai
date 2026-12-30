@@ -1,12 +1,12 @@
-# CostPilot AI 1.4.0-pcb.2 · 开发和复测
+# CostPilot AI 1.5.0-review.1 · 开发和复测
 
-本次代码包含资料、方案、原理图和 PCB 工作台。仅作软件评审，release=false。普通用户直接打开 CostPilot/Start.cmd。以下命令从仓库根目录运行，$pkg 指向完整解压目录的绝对路径，$archive 指向交付 ZIP 的绝对路径。
+本次代码包含资料、方案、原理图、PCB 和工程检查与交付工作台。仅作软件评审，release=false。普通用户直接打开 CostPilot/Start.cmd。以下命令从仓库根目录运行，$pkg 指向完整解压目录的绝对路径，$archive 指向交付 ZIP 的绝对路径。
 
 ## 还原源码
 
-在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 pcb-from-s81.patch。已有原理图 R1 提交 e1850a891fb0a056a9a6562fe17934729c1470c8 使用 pcb-from-schematic-r1.patch。两份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
+在干净的新分支上选一份补丁。S81 原始提交 388d4fc204db43c0c98dc8ecbe4a34678d843dd3 使用 delivery-from-s81.patch。已有PCB 提交 e69b07878ef9cd2bd1486eb323825ea79278bab2 使用 delivery-from-pcb.patch。两份补丁的目标相同，不能叠加。其他提交包括合并后的 main 需先核对差异，未在远端 main 上实测。
 
-    $patch = Join-Path $pkg 'Development/pcb-from-s81.patch'
+    $patch = Join-Path $pkg 'Development/delivery-from-s81.patch'
     git apply --check $patch
     if ($LASTEXITCODE -eq 0) { git apply $patch }
 
@@ -29,21 +29,29 @@
     $app = Join-Path $pkg 'CostPilot'
     python -I -S -B -X utf8 "$app/start.py" --check
     python -I -S -B -X utf8 product/intake/test_install.py $archive
-    foreach ($suite in 'intake','plan','sheet','pcb') {
+    foreach ($suite in 'intake','plan','sheet','pcb','delivery') {
         python -I -S -B -X utf8 "product/intake/test_$suite.py" $app
         if ($LASTEXITCODE) { throw $suite }
     }
     python -I -S -B -X utf8 product/intake/intake_offline.py $app
     $repo = (Get-Location).Path
     $tmp = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
-    foreach ($suite in 'plan','sheet','pcb') {
+    foreach ($suite in 'plan','sheet','pcb','delivery') {
         python -I -S -B -X utf8 "product/intake/${suite}_ui_fixture.py" $app "$tmp/$suite.json"
         if ($LASTEXITCODE) { throw $suite }
         node --permission "--allow-fs-read=$repo" "--allow-fs-read=$tmp" -r ./product/intake/offline.cjs "product/intake/${suite}_ui.cjs" "$tmp/$suite.json"
         if ($LASTEXITCODE) { throw $suite }
     }
 
-组件测试用真实打包引擎录制响应，校验请求、React 渲染状态和下载内容。确认弹窗使用测试替身。方案回放含 13 次调用，覆盖两档指纹、取消和确认两条路径。实际浏览器和专业版手测见包根目录。
+组件测试用真实打包引擎录制响应，校验请求、React 渲染状态和下载内容。确认弹窗使用测试替身。方案回放含 13 次调用，覆盖两档指纹、取消和确认两条路径。组件回放不代表浏览器或嘉立创实机验收。
+
+## 工程检查与交付
+
+POST /api/intake，op 为 delivery。saved 是完整方案。previous 可选，必须同一原始输入。native 与 enet 均为 Base64，须成对出现。evidence 为可选截图 ZIP，仅在给定前两项时接受。verify 接受原始评审包的 Base64，要求同方案、同附件并按字节比对。原生另存只用于一致性检查，输出工程为重新生成的工作台版本，不含未映射的手工改动。回传原件通过摘要关联，需分开归档。
+
+构建目录仅含运行包。将 product/intake/install.py 中的 @SUMS@ 换成解压后 CostPilot/SHA256SUMS 文件的 SHA-256 小写十六进制值，再把脚本放到 CostPilot 旁。collect_evidence.py 同级放置，需要保留 Reference 和 Evidence 两个目录。出包不附实拍原图。结构测试使用程序生成的测试数据，不作验收依据。
+
+Gerber 评审图层参考 [Ucamco 格式规范](https://www.ucamco.com/files/downloads/file_en/554/gerber-layer-format-specification-revision-2026-05_en.pdf)。回读只覆盖本生成器输出的指令子集，不能替代独立 CAM 审核。
 
 ## PCB 接口
 

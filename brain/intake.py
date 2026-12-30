@@ -134,6 +134,9 @@ def assist(text, consent, client=None):
 
 def action(body):
     op=body.get('op')
+    if op=='delivery':
+        from delivery import run
+        return run(body)
     if op=='pcb':
         from pcb_design import run
         return run(body)

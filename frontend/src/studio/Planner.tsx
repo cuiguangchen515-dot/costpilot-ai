@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import './planner.css'
+import {Delivery} from './Delivery'
 import {CircuitPCB} from './CircuitPCB'
 import {Schematic} from './Schematic'
 
@@ -11,7 +12,7 @@ type Plan={design:{name:string,requirements:Record<string,string>,sourceDigest:s
 type Props={incoming?:object,save:(n:string,b:Blob)=>void,back:()=>void}
 const money=(v:number|null)=>v===null?'待询价':'¥'+(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
 const describe=(v:Edit)=>typeof v==='string'?v:v.sku+' 单价 '+money(v.fen)
-const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图','PCB 布局布线']
+const tabs=['方案架构','物料与成本','引脚与连接','检查结果','修改记录','嘉立创原理图','PCB 布局布线','工程检查与交付']
 function Matrix({v}:{v:Variant}){
   const branches=Object.keys(v.groups).filter(k=>k!=='主控'&&k!=='输入电源')
   return <section className="pl-matrix">
@@ -127,6 +128,7 @@ export function Planner({save,incoming,back}:Props){
         <p>{blockers[0]?.text||'未完成封装、负载、原理图、布线和 DRC 验证，不可直接投板。'}</p></div><button onClick={()=>T(3)}>查看检查结果 →</button></div>
       <div className="pl-panel">
         <nav>{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>T(i)}>{label}{i===3?' ('+current.issues.length+')':''}</button>)}</nav>
+        {tab===7&&<Delivery key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/>}
         {tab===6&&<CircuitPCB key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/>}
         {tab===5&&<Schematic key={plan.digest} plan={plan} save={save} blocked={!!blockers.length}/> }
         {tab===0&&<><Matrix v={current}/><p className="pl-meta">模块分组示意，信号关系见「引脚与连接」。结构要求　{r.placement||'未指定'}</p></>}
