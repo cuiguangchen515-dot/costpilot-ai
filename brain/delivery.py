@@ -84,6 +84,13 @@ def verify_native(raw,enet,original,parts,board):
     doc=c.bridge.docs(io.BytesIO(raw))
     source=c.bridge.docs(io.BytesIO(original))
     need(set(doc)==set(source),'原生工程与方案文档标识不符，请检查是否跨档。')
+    # PCB equality alone cannot catch a stale schematic, especially a changed Value.
+    for key,expected_page in source.items():
+        if key[0]!='SCH_PAGE':continue
+        actual=doc[key]
+        need(len(actual)==len(expected_page) and
+             Counter(pack(r) for r in actual)==Counter(pack(r) for r in expected_page),
+             '原理图页记录与生成版本不一致，请复核参数和连接。')
     pc=c.bridge.pcb_of(doc);before=c.bridge.pcb_of(source)
     need(len(pc)<2000,'原生工程记录超限。')
     empty=[row for row in pc if row[0]=='NET' and json.loads(row[1])==['NET','']]
@@ -104,6 +111,9 @@ def verify_native(raw,enet,original,parts,board):
         for k in ['Channel ID','Unique ID','Footprint','Nominal','Device']:
             expected=inst['attrs'][k] if k in ('Channel ID','Unique ID') else attrs[k]
             need(props.get(k)==expected,'网表属性不符 · '+ref+' · '+k)
+        if attrs.get('Nominal') and attrs.get('Footprint') and any(
+                a['ref']==ref and a['package'].startswith('GEN_') for a in parts):
+            need(props.get('Value')==attrs['Nominal'],'网表 Value 与 Nominal 不一致 · '+ref)
         pins=row['pinInfoMap']
         mapping=next(a['map'] for a in board['parts'] if a['ref']==ref)
         need(set(mapping)==set(pins),'网表引脚集合变化 · '+ref)

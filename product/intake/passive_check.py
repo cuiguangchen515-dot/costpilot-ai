@@ -1,5 +1,5 @@
 """Generate a passive two-channel test bench from audited pad connectivity."""
-import math, re, shutil, subprocess, tempfile
+import math, os, re, shutil, subprocess, tempfile
 from pathlib import Path
 
 def model(board, gain_b):
@@ -43,6 +43,18 @@ def model(board, gain_b):
             analytic[k]=expected
     return '\n'.join(lines+['.tran 2u 8m','.end','']),measures,analytic
 
+def executable():
+    # Same supported local tool location as backend/app/spice/runner.py.
+    configured=os.environ.get('NGSPICE_BIN')
+    if configured:
+        path=Path(configured)
+        return str(path) if path.is_absolute() and path.is_file() else None
+    for name in ('ngspice_con','ngspice'):
+        path=shutil.which(name)
+        if path and Path(path).is_absolute():return path
+    local=Path.home()/'.costpilot-tools'/'ngspice-env'/'Library'/'bin'/'ngspice_con.exe'
+    return str(local) if local.is_file() else None
+
 def check(board,gain_b):
     result=dict(status='NO_MODEL',electricalPass=False,release=False,board=board['digest'])
     try: bench=model(board,gain_b)
@@ -52,14 +64,19 @@ def check(board,gain_b):
     def bad(vals):
         return [k for k,(lo,hi) in bounds.items() if k not in vals or not lo<=vals[k]<=hi]
     result.update(limits=bounds,analytic=calc,analyticFailures=bad(calc))
-    exe=shutil.which('ngspice')
+    exe=executable()
     if not exe:
         result.update(status='NOT_INSTALLED')
         return result,circuit,''
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp,'test.cir').write_text(circuit,encoding='ascii')
-        run=subprocess.run([exe,'-n','-b','test.cir'],cwd=tmp,stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT,timeout=30)
+        try:
+            run=subprocess.run([exe,'-n','-b','test.cir'],cwd=tmp,stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,timeout=30,
+                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        except (OSError,subprocess.TimeoutExpired) as err:
+            result.update(status='ENGINE_ERROR')
+            return result,circuit,type(err).__name__
     log=run.stdout.decode('utf8','replace')
     vals={}
     for k in bounds:

@@ -14,6 +14,35 @@ class Custom(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.v=specs()[0];cls.r=make(cls.v)
+    def test_native_parameters(self):
+        import tempfile
+        de=cb.de
+        raw=base64.b64decode(self.r['nativeFile'])
+        doc=de.c.bridge.docs(io.BytesIO(raw));pc=de.c.bridge.pcb_of(doc)
+        board=self.r['board'];parts=self.r['parts']
+        rows={}
+        for key,inst in de.items(pc,'COMPONENT'):
+            attr=de.c.children(pc,key)
+            ref=attr['Designator'];attr['Value']=attr['Nominal']
+            attr.update({k:inst['attrs'][k] for k in ('Channel ID','Unique ID')})
+            nets=next(a['map'] for a in board['parts'] if a['ref']==ref)
+            rows[ref]=dict(props=attr,pinInfoMap={n:dict(number=n,net=net) for n,net in nets.items()})
+        def verify(data):
+            return de.verify_native(data,de.pack(dict(components=rows)),raw,parts,board)
+        self.assertEqual(verify(raw)['status'],'MATCH')
+        props=rows['R1']['props']
+        for key in ('Value','Nominal'):
+            old=props[key];props[key]='36k'
+            with self.assertRaises(InputError):verify(raw)
+            props[key]=old
+        page=next(records for (t,_),records in doc.items() if t=='SCH_PAGE')
+        field=next(v for t,_,v in page if t=='ATTR' and v.get('key')=='Value')
+        field['value']='STALE'
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/board['filename']
+            de.c.bridge.encode(cb.sn.TEMPLATE,doc,path)
+            with self.assertRaisesRegex(InputError,'原理图页'):verify(path.read_bytes())
+
     def test_triplet(self):
         for s,count in zip(specs(),[8,16,28]):
             out=request(s);self.assertEqual(out['status'],'OK')

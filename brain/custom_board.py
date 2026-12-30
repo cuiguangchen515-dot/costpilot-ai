@@ -50,6 +50,8 @@ def enet(text):
         label=p.get('Origin Footprint','')
         # Never infer an unknown physical footprint merely from a pin count.
         pkg=label[14:] if label.startswith('CostPilot:GEN_') else '?'
+        if pkg!='?' and 'Value' in p and 'Nominal' in p:
+            need(p['Value']==p['Nominal'],ref+' · Value 与 Nominal 不一致，请确认原理图参数。')
         if pkg=='?' or '?' in names:notes.append(ref+' · '+label+' 请确认封装及空脚')
         lines.append([ref,p.get('Nominal') or p['Value'],pkg,' '.join(names),'','',''])
     return dict(csv=de.csv_file(lines).decode('utf-8-sig'),warnings=notes)
