@@ -1,0 +1,62 @@
+"""One local run for the untouched demo, excluding private customer/supplier inputs."""
+from pathlib import Path
+import hashlib,json,os,subprocess,sys,tempfile,zipfile
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here))
+import check_sourcing as guard
+
+def main():
+    guard.require(__debug__ and sys.version_info>=(3,11),'Use Python 3.11+ without -O')
+    seen=guard.verify()
+    h=hashlib.sha256()
+    for k in sorted(seen):
+        if k.startswith(('RFQ/','RFQ_RC/','Inbox/','Parts/')):h.update((here/k).read_bytes())
+    guard.require(h.hexdigest()==guard.BLANK,'Blank kit required')
+    out=Path(tempfile.mkdtemp(prefix='CostPilot-Check-',dir=here.parent))
+    jobs=[('install.py',),('test_aht20.py','CostPilot','-v'),('test_finish_review.py','-v'),
+          *guard.TASKS,('switch_rehearsal.py',out/'switch.zip'),
+          ('review_flow.py',out/'divider.zip','--require-spice'),('finish_review.py',)]
+    env={k:v for k,v in os.environ.items() if k.upper() in
+         'SYSTEMROOT WINDIR SYSTEMDRIVE COMSPEC USERPROFILE PATH PATHEXT HOME LANG LC_ALL NGSPICE_BIN'.split()}
+    summary=dict(softwarePass=False,release=False,verifiedSavings=None,customer='NOT_STARTED',tests={},
+                 manifestSHA256=guard.sha((here/'SHA256SUMS.txt').read_bytes()))
+    with tempfile.TemporaryDirectory(prefix='cp-') as scratch:
+        env.update({k:scratch for k in ('TMP','TEMP','TMPDIR')})
+        # Work on a separate copy to keep both the issued kit and the return folder clean.
+        kit=Path(scratch)/'app'
+        for k,digest in seen.items():
+            dest=kit/k
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            data=(here/k).read_bytes()
+            guard.require(guard.sha(data)==digest,'Changed file '+k)
+            dest.write_bytes(data)
+        for job in jobs:
+            print(job[0],flush=True)
+            try:
+                run=subprocess.run([sys.executable,'-I','-S','-B','-X','utf8',*job],cwd=kit,env=env,
+                    stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900)
+                log=run.stdout.replace(scratch.encode(),b'<TEMP>').replace(str(out).encode(),b'<OUTPUT>')
+                (out/(job[0]+'.log')).write_bytes(log)
+                rc=run.returncode
+            except (subprocess.TimeoutExpired,OSError):
+                rc=-1
+            summary['tests'][job[0]]=rc
+            if rc and job[0]=='install.py':break
+        expected=all(summary['tests'].get(job[0])==(2 if job[0]=='finish_review.py' else 0) for job in jobs)
+        reports=list(kit.glob('Joint-*/summary.json'))
+        if len(reports)==1:
+            detail=json.loads(reports[0].read_bytes())
+            checks=detail['checks']
+            (out/'joint.json').write_bytes(reports[0].read_bytes())
+            summary['softwarePass']=expected and checks['procurement'].get('open')==47 and (
+                checks['native'].get('status')=='MISSING' and checks['customer'].get('status')=='MISSING'
+                and checks['mixed'].get('layout')=='MATCH' and checks['mixed'].get('status')=='PARTIAL'
+                and checks['transient'].get('nominal',{}).get('status')=='PASS')
+    (out/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8')
+    files=[p for p in out.iterdir() if p.is_file() and p.suffix in ('.log','.json')]
+    result=out/'Muse_return_Offline.zip'
+    with zipfile.ZipFile(result,'x',zipfile.ZIP_DEFLATED) as z:
+        for p in files:z.write(p,p.name)
+    print(result,'softwarePass=',summary['softwarePass'],'release=false')
+    return 0 if summary['softwarePass'] else 1
+if __name__=='__main__':sys.exit(main())

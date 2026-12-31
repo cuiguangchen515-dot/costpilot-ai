@@ -154,7 +154,7 @@ def route(pads,order,size=(W,H),antenna=ANT,sensorZones=()):
                 if dist<.33:
                     stamp(walls,i,k)
                     if p['through']:stamp(walls,i+L,k)
-    # Keep both layers clear under AHT20-F except for outward top pad escapes.
+    # Keep both layers clear under the AHT20 family except for outward top pad escapes.
     # Extra half-grid clearance covers diagonal steps between sample points.
     for cx,cy,angle in sensorZones:
         for iy in range(max(0,floor((cy-2.1)*S)),min(NY,ceil((cy+2.1)*S)+1)):

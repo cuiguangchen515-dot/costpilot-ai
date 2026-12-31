@@ -60,4 +60,37 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(InputError,'PINMAP'):m.assess(board)
         u['value']='AHT20-F'
         self.assertIsNone(m.assess(board))
+    def test_dynamic_lag(self):
+        steps=m.transient()
+        self.assertEqual(len(steps['humidity']),5)
+        self.assertAlmostEqual(steps['humidity'][2]['rh'],55.28482,places=3)
+        self.assertLess(steps['thermal'][5]['temperature'],steps['thermal'][1]['temperature'])
+        self.assertFalse(steps['siliconVerified'])
+        for row in steps['humidity']+steps['thermal']:
+            t,h=m.decode(bytes.fromhex(row['frame']))
+            self.assertAlmostEqual(t,row['temperature'],places=4)
+            self.assertAlmostEqual(h,row['rh'],places=4)
+        for seconds,tau in [(-1,5),(1,4),(1,31),(float('nan'),8),(True,5)]:
+            with self.assertRaises(InputError):m.dynamic_step(10,20,20,40,seconds,tau)
+    def test_outward_only(self):
+        part=dict(ref='U1',x=10,y=18,angle=180)
+        board=dict(pads=[dict(ref='U1',x=9,y=18,net='GND')],tracks=[],vias=[dict(x=10,y=18.375)])
+        with self.assertRaisesRegex(InputError,'UNDER_VIA'):m.keepout(board,part)
+        board['vias']=[]
+        line=dict(x=8.25,y=18,u=9,v=18,width=.26,net='GND',layer=1)
+        board['tracks']=[line]
+        self.assertEqual(m.keepout(board,part)['outwardSegments'],1)
+        for invalid in [dict(layer=2),dict(net='SCL'),dict(u=10),dict(u=12),dict(y=17,v=19),dict(x=7,u=12,y=19.55,v=19.55)]:
+            board['tracks']=[dict(line,**invalid)]
+            with self.assertRaisesRegex(InputError,'UNDER_TRACK'):m.keepout(board,part)
+        board['tracks']=[dict(line,x=10,y=17,u=10,v=15.75)]
+        board['pads'][0].update(x=10,y=17)
+        self.assertEqual(m.keepout(board,dict(part,angle=90))['status'],'CLEAR')
+    def test_layout_identity(self):
+        from custom_board import digest,modules,de
+        sensor=modules(['sensor'])
+        old=de.sha(de.pack(sensor))
+        self.assertNotEqual(digest(sensor),old)
+        for spec in [modules(['rc']),dict(sensor,csv=sensor['csv'].replace(',AHT20,AHT20,',',AHT20-F,AHT20,'))]:
+            self.assertEqual(digest(spec),de.sha(de.pack(spec)))
 if __name__=='__main__':unittest.main()

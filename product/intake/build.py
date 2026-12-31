@@ -6,7 +6,7 @@ BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
 DOWNLOAD='CostPilot_Delivery_Windows.zip'
-VERSION='1.6.0-preview.4+review.1'
+VERSION='1.6.0-preview.4+review.2'
 
 
 def sha(data):

@@ -200,7 +200,11 @@ def modules(keys):
     header='J1,HOST,HDR'+str(len(ports))+','+' '.join(ports)+',5,17,90'
     return dict(width=54,height=34,qty=100,csv='\n'.join([HEADER,header]+rows))
 
-def digest(spec):return de.sha(de.pack(spec))
+def digest(spec):
+    # Keep the previous AHT20-F RFQ stable. Invalidate older AHT20 layouts/quotes.
+    if any(len(row)>1 and row[1].strip()=='AHT20' for row in csv.reader(io.StringIO(spec['csv']))):
+        return de.sha(de.pack(dict(input=spec,routing='AHT20_OUTWARD_1')))
+    return de.sha(de.pack(spec))
 def contents(raw,limit,count):
     safe=de.unzip(raw,limit,count)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -250,7 +254,7 @@ def run(body):
     canvas=sn.layout(parts)
     for j,h in enumerate(canvas['heads']):h['title']='NETLIST   /   '+str(j+1).zfill(2)
     places,pads=place(parts,size)
-    zones=[(r['x'],r['y'],r['angle']) for r in places if r['value']=='AHT20-F']
+    zones=[(r['x'],r['y'],r['angle']) for r in places if r['value'] in ('AHT20-F','AHT20')]
     tracks,vias=rt.generate(pads,size,None,zones)
     selection=None
     if not zones and any(a['ref']=='J3' and a['value'].startswith('CP-') for a in places):
@@ -265,6 +269,7 @@ def run(body):
     board=bd.audit(sn.c.bridge.docs(io.BytesIO(raw)),parts,nets,places,size,None)
     board.update(filename=title+'.epro2',sha256=de.sha(raw),digest=pin,antenna=[],nativeERC='NOT_RUN',
         verifiedSavings=None,release=False,scope='CUSTOM_NETLIST',qty=spec['qty'])
+    sensor_report=aht20_model.assess(board)
     if action=='native':
         try:match=de.verify_native(de.blob(body['native'],1500000),de.blob(body['enet'],1000000),raw,parts,board)
         except InputError:raise
@@ -278,7 +283,7 @@ def run(body):
     if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
         why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
         need(False,'电气仿真阻断导出 · '+why)
-    checks=dict(sensor=aht20_model.assess(board),catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
+    checks=dict(sensor=sensor_report,catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
     checks['routing']['optimization']=selection
     files,counts=ger.generate(board,parts)
     board['gerber']=counts

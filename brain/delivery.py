@@ -9,7 +9,7 @@ import part_candidates as catalog
 from intake_files import need, InputError
 from providers import strict
 
-VERSION='1.6.0-preview.4+review.1'
+VERSION='1.6.0-preview.4+review.2'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pack(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False).encode()
 def blob(s,limit):
@@ -168,7 +168,9 @@ def evidence_form(q):
 def evidence(data,q):
     if not data:return dict(status='MISSING')
     files=unzip(blob(data,10_000_000),12_000_000,7)
-    form=evidence_form(q)
+    return validate_evidence(files,evidence_form(q))
+
+def validate_evidence(files,form):
     need(set(files)=={'record.json',*form['screenshots']},'补证 ZIP 需要 record.json 和列出的 6 张原图，文件放根目录。')
     record=strict(files['record.json'].decode('utf-8-sig'))
     need(set(record)==set(form) and all(record[k]==form[k] for k in ('planDigest','project','screenshots')),

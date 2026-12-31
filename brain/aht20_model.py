@@ -69,6 +69,66 @@ def exercise(temp=25,rh=50):
     return dict(inputC=temp,inputRH=rh,decodedC=round(tc,5),decodedRH=round(h,5),
                 frame=frame.hex(' '),crc8=frame[-1],busy=busy)
 
+def dynamic_step(temp0,rh0,temp1,rh1,seconds,tau_c):
+    """Equivalent first-order temperature and moisture response, A5 p.2.
+    tau_c is an explicitly selected scenario, not a fitted die constant.
+    """
+    from math import expm1
+    numbers=(temp0,rh0,temp1,rh1,seconds,tau_c)
+    need(all(type(x) in (int,float) and -1e8<=x<=1e8 and isfinite(x) for x in numbers)
+         and 0<=seconds and 5<=tau_c<=30,'AHT20_STEP')
+    Sensor(temp0,rh0)
+    Sensor(temp1,rh1)
+    t=temp0+(temp1-temp0)*(-expm1(-seconds/tau_c))
+    h=rh0+(rh1-rh0)*(-expm1(-seconds/8))
+    vector=exercise(t,h)
+    return dict(elapsedS=seconds,tauCSeconds=tau_c,temperature=vector['decodedC'],
+                rh=vector['decodedRH'],frame=vector['frame'])
+
+def transient():
+    # Single-variable steps; humidity spec is given at 25 C and 1 m/s.
+    moisture=[dynamic_step(25,30,25,70,s,5) for s in (0,2,8,16,40)]
+    thermal=[dynamic_step(20,50,30,50,s,tau) for tau in (5,30) for s in (0,5,30,150)]
+    need(abs(moisture[2]['rh']-55.28482)<.001 and
+         all(abs(thermal[i]['temperature']-26.32121)<.001 for i in (1,6)),
+         'AHT20_DYNAMIC_DRIFT')
+    return dict(model='A5_FIRST_ORDER',humidity=moisture,thermal=thermal,
+                humidityTauSeconds=8,scope='EQUIVALENT_ONLY',siliconVerified=False)
+
+def keepout(board,part):
+    """Clip tracks including width to the package. Allow only own top pad corridors."""
+    cx,cy=part['x'],part['y']
+    swap=part['angle']%180!=0
+    def local(x,y):
+        dx,dy=x-cx,y-cy
+        return (dy,dx) if swap else (dx,dy)
+    pads=[(local(p['x'],p['y']),p['net']) for p in board['pads']
+          if p['ref']==part['ref'] and p['net']]
+    for hole in board['vias']:
+        dx,dy=local(hole['x'],hole['y'])
+        need(hypot(max(abs(dx)-1.5,0),max(abs(dy)-1.5,0))>.42,'AHT20_UNDER_VIA')
+    count=0
+    for line in board['tracks']:
+        x,y=local(line['x'],line['y'])
+        u,v=local(line['u'],line['v'])
+        edge=1.5+line['width']/2
+        lo,hi=0.,1.
+        for a,b in ((x,u),(y,v)):
+            if abs(a-b)<1e-10:
+                if abs(a)>edge:lo=2
+            else:
+                first,last=sorted(((-edge-a)/(b-a),(edge-a)/(b-a)))
+                lo=max(lo,first)
+                hi=min(hi,last)
+        if hi<lo:continue
+        def legal(px,py):
+            return all((x+(u-x)*t)*(1 if px>0 else -1)>=abs(px)-.07 and
+                       abs(y+(v-y)*t-py)<=.071 for t in (lo,hi))
+        need(line['layer']==1 and any(net==line['net'] and legal(px,py)
+             for (px,py),net in pads),'AHT20_UNDER_TRACK')
+        count+=1
+    return dict(status='CLEAR',outwardSegments=count,underVias=0,scope='TRACKS_VIAS_ONLY')
+
 def assess(board):
     # Accept only this exact sensor; -F and other variants have separate contracts.
     target=[a for a in board['parts'] if a['value']=='AHT20']
@@ -95,10 +155,11 @@ def assess(board):
         if not all(len(r)==1 for r in pullups):issues.append('请检查两路 4.7 kΩ 上拉')
         if (vdd,scl,sda,gnd) not in (('V33','SCL','SDA','GND'),('3V3','SCL','SDA','GND')):
             issues.append('请人工确认供电和总线网络映射')
-        rows.append(dict(ref=a['ref'],cap=near[1] if near else None,
+        clearance=keepout(board,a) if 'tracks' in board and 'vias' in board else None
+        rows.append(dict(ref=a['ref'],clearance=clearance,cap=near[1] if near else None,
                          distanceMm=round(near[0],3) if near else None,pullups=pullups,issues=issues))
     return dict(profile='AHT20 A5',address='0x38',scope='CALIBRATED_BEHAVIOR_ONLY',
-                protocol='PASS',hardware='REVIEW' if any(r['issues'] for r in rows) else 'NOMINAL_ONLY',
+                protocol='PASS',transient=transient(),hardware='REVIEW' if any(r['issues'] for r in rows) else 'NOMINAL_ONLY',
                 timelineMs=[100,110,189,191],trigger='ac 33 00',devices=rows,
                 vectors=[exercise(t,h) for t,h in ((-40,0),(0,33.25),(25,50),(42.375,76.5),(85,100))],
                 release=False)
