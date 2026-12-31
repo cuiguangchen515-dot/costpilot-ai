@@ -24,6 +24,8 @@ if __name__=='__main__':
             z.extractall(t)
         root=t/'CostPilot'
         py(root/'start.py','--check')
+        py(base/'test_aht20.py',root)
+        py(base/'test_part_review.py',root)
         py(base/'test_modules.py',root,t/'module-results','--only','offline')
         # External quote tools use blank fixtures only. Never copy customer originals to CI.
         for folder in ('RFQ','RFQ_RC'):

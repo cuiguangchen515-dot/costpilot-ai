@@ -8,7 +8,7 @@ import pcb_design as bd,pcb_router as rt,sheet_native as sn,review_gerber as ger
 import delivery as de,stock_quote as stock
 from intake_files import need,InputError
 from providers import strict
-import part_candidates as catalog
+import part_candidates as catalog, aht20_model
 import module_bench as bench, board_quality as quality
 
 HEADER='ref,value,package,pins,x,y,angle'
@@ -107,9 +107,13 @@ def place(parts,size):
     width,height=size
     placed=[];allpads=[];anchors=defaultdict(list)
     freq=Counter(p['net'] for a in parts for p in a['pins'] if p['net'])
+    sensor_refs={a['ref'] for a in parts if a['value']=='AHT20'}
+    def bypass(a):
+        return sensor_refs and a['value']=='10u' and a['package']=='GEN_0805' and a['ref'].startswith('C') and {p['net'] for p in a['pins']}=={'V33','GND'}
     def order(a):
         weight=sum(1/freq[p['net']] for p in a['pins'] if anchors.get(p['net']))
-        return (not bool(a['fixed']),-weight,-len(a['pins']),a['ref'])
+        priority=0 if a['ref'] in sensor_refs else 1 if bypass(a) else 2
+        return (not bool(a['fixed']),priority if any(bypass(k) for k in parts) else 2,-weight,-len(a['pins']),a['ref'])
     remaining=list(parts)
     while remaining:
         a=min(remaining,key=order);remaining.remove(a);ref=a['ref']
@@ -121,11 +125,14 @@ def place(parts,size):
             near=[(p,anchors[p['net']],1/freq[p['net']]) for p in pads if anchors.get(p['net'])]
             if a['fixed']:coords=[a['fixed'][:2]]
             else:coords=((x,y) for x in range(2,width,2) for y in range(2,height,2))
+            close=[(p,q) for p in pads if p['net']=='V33' for q in allpads
+                   if q['ref'] in sensor_refs and q['num']=='2' and q['net']=='V33'] if bypass(a) else []
             best=None
             for x,y in coords:
                 box=(x-dx,y-dy,x+dx,y+dy)
                 if min(x-dx,y-dy,width-x-dx,height-y-dy)<.32 or any(rt.apart(box,k['box'])<1.6 for k in placed):continue
                 score=(abs(x-width/2)+abs(y-height/2))*.095
+                if close:score+=8*min(hypot(x+p['x']-q['x'],y+p['y']-q['y']) for p,q in close)
                 if ref.startswith('J'):score+=2*min(x-dx,y-dy,width-x-dx,height-y-dy)
                 for p,points,m in near:
                     score+=m*min(abs(x+p['x']-u)+abs(y+p['y']-v) for u,v in points)
@@ -155,7 +162,7 @@ J1,I2C,HDR4,V33 GND SCL SDA,4,12,90
 U1,AHT20,AHT20,NC VDD:V33 SCL:SCL SDA:SDA GND:GND NC,,,
 R1,RS-03K4701FT,0603,V33 SDA,,,
 R2,RS-03K4701FT,0603,V33 SCL,,,
-C1,100n,0603,V33 GND,,,"""),
+C1,10u,0805,V33 GND,,,"""),
  dict(title='双路指示与开关',width=46,height=30,qty=100,csv=HEADER+"""
 J1,CONTROL,HDR4,V33 GND A B,4,15,90
 R1,1k,0603,A GA,,,
@@ -182,7 +189,7 @@ def modules(keys):
     if 'sensor' in keys:
         ports+=['SCL','SDA']
         rows+=['U1,AHT20,AHT20,NC VDD:V33 SCL:SCL SDA:SDA GND:GND NC,,,',
-               'R2,RS-03K4701FT,0603,V33 SDA,,,','R3,RS-03K4701FT,0603,V33 SCL,,,','C3,100n,0603,V33 GND,,,']
+               'R2,RS-03K4701FT,0603,V33 SDA,,,','R3,RS-03K4701FT,0603,V33 SCL,,,','C3,10u,0805,V33 GND,,,']
     if 'led' in keys:
         ports+=['EN']
         rows+=['R4,1k,0603,EN GATE,,,','R5,100k,0603,GATE GND,,,','Q1,NMOS-GSD,SOT23,G:GATE S:GND D:KLED,,,',
@@ -271,7 +278,7 @@ def run(body):
     if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
         why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
         need(False,'电气仿真阻断导出 · '+why)
-    checks=dict(catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
+    checks=dict(sensor=aht20_model.assess(board),catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
     checks['routing']['optimization']=selection
     files,counts=ger.generate(board,parts)
     board['gerber']=counts

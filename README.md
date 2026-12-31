@@ -1,5 +1,18 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+## 1.6.0-preview.4+review.1 联合复测
+
+[验收清单及测量边界](product/intake/FINAL_REVIEW.md) · 限定双层低速板，尚未发布。源代码自检用 Python 3.11+ 和 Node 24，运行 `python -I -B -X utf8 product/intake/verify.py`。联合包另有独立复测入口，需要 ngspice。
+
+| 案例 | 当前结果 | 放行前尚缺 |
+|---|---|---|
+| RC 100 块三档报价 | 空表按预期阻断，verifiedSavings=null | 含税原件与逐项复核 |
+| 八模块混合板 | 34 项参考量达标，AHT20 已校准协议模型通过，整板 PARTIAL | 新版原生 ERC、双轮 DRC、飞线及回读 |
+| 双路开关 | 修改 R1 后双图和仿真更新，旧报价被拒 | 全新真实客户验收 |
+
+温室板 53 行中 45 行候选、6 行待定、2 行停售，采购核准 0 行。release=false。以下为既往版本记录。
+
+
 > **未发布的评审分支** · [联合验收说明](product/intake/CLOSEOUT.md)
 > 一键复测 `python -I -B -X utf8 product/intake/verify.py`（Python 3.11+、Node 24）。当前仅支持限定双层低速板。以下 S81 内容为历史基线。
 >

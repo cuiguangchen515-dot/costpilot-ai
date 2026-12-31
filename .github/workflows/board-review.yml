@@ -30,11 +30,13 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ngspice
       - run: python -I -S -B -X utf8 product/intake/review_flow.py sample.zip --require-spice
       - run: python -I -S -B -X utf8 product/intake/test_modules.py . modules
+      - run: python -I -S -B -X utf8 product/intake/switch_rehearsal.py switches.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: passive-review-only
           path: |
             sample.zip
+            switches.zip
             modules/
           retention-days: 7

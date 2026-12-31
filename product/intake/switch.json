@@ -1,0 +1,6 @@
+{
+  "width": 42,
+  "height": 28,
+  "qty": 65,
+  "csv": "ref,value,package,pins,x,y,angle\nJ1,HOST,HDR4,V33 GND OPEN CLOSE,5,14,90\nJ2,SWITCH,HDR3,RAW_A GND RAW_B,37,14,90\nR1,10k,0603,V33 RAW_A,,,\nR2,10k,0603,V33 RAW_B,,,\nR3,1k,0603,RAW_A OPEN,,,\nR4,1k,0603,RAW_B CLOSE,,,\nC1,100n,0603,OPEN GND,,,\nC2,100n,0603,CLOSE GND,,,\nC3,100n,0603,V33 GND,,,"
+}
