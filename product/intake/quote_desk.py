@@ -83,11 +83,36 @@ def assemble(folder):
     result=s.bundle(dict(proof=base64.b64encode(raw).decode()),form)['quote']
     need(result['verifiedSavings'] is None and not result['release'],'导入工具不得自动签收')
     return raw,result
+def unresolved(q):
+    """Describe missing records without inventing amounts or signing a quote."""
+    buf=io.StringIO(newline='')
+    w=csv.writer(buf)
+    w.writerow(['表单','档位或商城编号','位号或字段','缺项','补齐方式'])
+    fees=dict(pcb='板费',assembly='贴装含插件',other='其他',freight='运费',total='整批总额')
+    def safe(s):
+        return "'"+s if s.lstrip().startswith(('=','-','+','@')) else s
+    for message in q['missing']:
+        target,_,reason=message.partition(' · ')
+        field=''
+        if re.fullmatch('C[0-9]+',target):
+            file,action='stock.csv','核对含税阶梯、现货、起订、倍数和备损，附当日原件'
+        elif '兼容性' in reason:
+            file,action='parts.csv','人工查手册、封装与脚序，核准后再登记'
+            field=reason.split()[0]
+        elif target in s.TIERS:
+            file,action='fees.csv','三档同工艺、同交期和地区，按含税原件录入'
+            field=fees.get(reason.split()[-1] if reason else '','')
+        else:
+            file,action='待核','人工复核三档及凭证'
+        w.writerow([file,safe(target),safe(field),safe(message),action])
+    return buf.getvalue().encode('utf-8-sig')
+
 def report(folder):
     raw,q=assemble(folder)
     out=folder/'results'/q['asOf']/q['reviewHash'][:16]
     out.mkdir(exist_ok=True,parents=True)
     data={'proof.zip':raw,'report.json':pack(q),'missing.txt':('\n'.join(q['missing']) or '请逐项对照原件再签收').encode('utf-8-sig')}
+    if q['missing']:data['open-items.csv']=unresolved(q)
     if q['byRef']:
         audit=io.StringIO(newline='')
         write=csv.writer(audit).writerow

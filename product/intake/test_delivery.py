@@ -46,7 +46,9 @@ class Checks(unittest.TestCase):
         records=lambda name:list(csv.reader(io.StringIO(self.files['tables/'+name+'.csv'].decode('utf-8-sig'))))[1:]
         self.assertEqual({row[0] for row in records('bom')},{p['ref'] for p in self.parts})
         bom=records('bom')
-        self.assertEqual(sum(r[6]=='CANDIDATE' for r in bom),18)
+        self.assertEqual(sum(r[6]=='CANDIDATE' for r in bom),21)
+        self.assertEqual(sum(r[6]=='NEEDS_SPEC' for r in bom),3)
+        self.assertTrue(all(not r[8] and r[11] for r in bom if r[6]=='NEEDS_SPEC'))
         self.assertTrue(all(r[5]=='未核准' for r in bom))
         self.assertEqual(sum(r[6]=='LIFECYCLE_HOLD' for r in bom),1)
         self.assertEqual(len(records('pins')),107)

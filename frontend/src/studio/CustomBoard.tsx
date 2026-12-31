@@ -10,7 +10,7 @@ type Props={save:(name:string,data:Blob)=>void}
 type Checks={
  digest:string,
  catalog:{total:number,candidates:number,rows:{ref:string,value:string,package:string,status:string,mpn:string,code:string,url:string}[]},
- simulation:{status:string,unmodeled:string[],values?:Record<string,number>,limits?:Record<string,[number,number]>},
+ simulation:{status:string,unmodeled:string[],interfaceOnly?:Record<string,string>,modeled?:string[],values?:Record<string,number>,limits?:Record<string,[number,number]>},
  routing:{score:number,lengthMm:number,alignedPercent:number,relocated:unknown[],remainingLabelConflicts:number}
 }
 function Diagnostics({checks,save}:Props&{checks:Checks}){
@@ -18,8 +18,10 @@ function Diagnostics({checks,save}:Props&{checks:Checks}){
  const status=s.status==='PASS'?'参考模型通过':s.status==='PARTIAL'?'仅部分模块通过':'未覆盖电气模型'
  return <details className="gen-report"><summary>仿真 · {status}　布局 {q.score}/100　候选料号 {c.candidates}/{c.total}</summary>
   <p>双层低速评审 · 走线 {q.lengthMm} mm，器件对齐 {q.alignedPercent}%，移动 {q.relocated.length} 处位号，剩余丝印框冲突 {q.remainingLabelConflicts} 处。评分由对齐、线长和过孔密度组成，不能代替原生 DRC。</p>
+  {s.modeled&&<p>电气模型 {s.modeled.length} 个位号 · 接口检查 {Object.keys(s.interfaceOnly||{}).length} 个位号 · 未覆盖 {s.unmodeled.length} 个位号</p>}
+  {Object.entries(s.interfaceOnly||{}).map(([ref,note])=><p key={ref}>{ref}　{note}</p>)}
   {!!s.unmodeled.length&&<p>未仿真位号　{s.unmodeled.join('、')}</p>}
-  {s.values&&<><p>ngspice · 25 °C 标称模型，独立激励。电压 V，电流 A（电源流出为负），pp 为峰峰值，gain 为直流比。未验证真实器件、时序或容差。</p>
+  {s.values&&<><p>ngspice · 25 °C 标称模型，独立激励。电压 V，电流 A，rise 为秒（电源流出为负），pp 为峰峰值，gain 为直流比。未验证真实器件、时序或容差。</p>
   <table><thead><tr><th>节点 / 指标</th><th>测量</th><th>允许范围</th></tr></thead>
    <tbody>{Object.entries(s.values).map(([k,v])=><tr key={k}><td>{k}</td><td>{+v.toPrecision(6)}</td><td>{s.limits?.[k].map(x=>+x.toPrecision(5)).join(' 至 ')}</td></tr>)}</tbody></table></>}
   <p>候选按标称与封装筛选，尚未核准。请复核数据手册、脚序、额定值和库存。核价表不会自动采纳。</p>

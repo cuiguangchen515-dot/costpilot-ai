@@ -58,7 +58,78 @@ def number(ref, value):
     need(1e-12<=v<=.001 if cap else 1<=v<=1e7,ref+' · 超出模型范围')
     return v
 
-def generate(parts):
+def legacy_bench(by, remaining, module_rows, deck, metric):
+    """Characterize host-side loads only on the tagged combination board."""
+    ports=by.get('J1',{}).get('map',{}).values()
+    keys=[key for key,signals,refs in (
+        ('rc',{'AIN','FILT'},{'R1','C2'}),('sensor',{'SCL','SDA'},{'U1','R2','R3','C3'}),
+        ('led',{'EN'},{'Q1','R4','R5','R6','D1'}),('uart',{'TX','RX'},{'R7','R8','J2'}))
+        if signals.intersection(ports) or refs.intersection(remaining)]
+    if not keys or not module_rows or ('J1' not in by and not {'C1','U1','J2','Q1'}.intersection(remaining)):
+        return [],remaining,{}
+    expected=module_rows(keys)['csv'].splitlines()[1:]
+    covered=set()
+    values={}
+    for row in expected:
+        ref,nom,pkg,pins,*_=row.split(',')
+        actual=by.get(ref)
+        pinmap={str(i):('' if token=='NC' else token.split(':')[-1])
+                for i,token in enumerate(pins.split(),1)}
+        need(actual and actual['package']=='GEN_'+pkg and actual['map']==pinmap,
+             ref+' · 混合板脚序或连接异常')
+        value=actual['value']
+        if ref[0] in 'RC':
+            values[ref]=4700 if ref in ('R2','R3') and value=='RS-03K4701FT' else number(ref,value)
+        else:
+            need(value==nom,ref+' · 混合板器件模型不符')
+        covered.add(ref)
+    other=sorted(set(remaining)-covered)
+    signals={v for r in covered for v in by[r]['map'].values()}-{'','V33','GND'}
+    need(not any(signals.intersection(by[r]['map'].values()) for r in other),
+         '混合板包含未建模信号负载')
+    interfaces={'J1':'主机脚序、激励与负载边界'}
+    # Test each bypass separately so swapping in a bad capacitor is observable.
+    for ref in ('C1','C3'):
+        if ref in values:
+            node='bias'+ref[1:]
+            deck.extend([f'V{node} {node} 0 sin(3.3 0.01 1k)',f'{ref} {node} 0 {values[ref]}'])
+            metric(node+'_pp_a','pp',f'i(v{node})',1.05e-5,1.48e-5)
+    if 'rc' in keys:
+        deck.extend(['Vain ain 0 sin(1.65 0.1 1k)',f"R1 ain filt {values['R1']}",
+                     f"C2 filt 0 {values['C2']}"])
+        metric('filt_pp','pp','v(filt)',.159,.18)
+        metric('filt_dc','avg','v(filt)',1.64,1.66)
+        metric('ain_pp_a','pp','i(vain)',.00009,.00012)
+    if 'sensor' in keys:
+        interfaces['U1']='仅供电旁路和 SCL/SDA 上拉响应，未模拟内部测量与协议'
+        # Independent bus fixture at 100 pF. Release an ideal current sink at t=8 ms.
+        for ref,n in [('R2','sda'),('R3','scl')]:
+            deck.extend([f'V{n} v{n} 0 3.3',f'{ref} v{n} {n} {values[ref]}',
+                         f'C{n} {n} 0 100p',f'I{n} {n} 0 pulse(0.65m 0 8m 10n 10n 12m 24m)'])
+            metric(n+'_low','avg',f'v({n})',.05,.4,3,7)
+            metric(n+'_high','avg',f'v({n})',3.25,3.35)
+            # Explicit breakpoints bracket the 30% / 70% transition.
+            deck.extend([f'.meas tran {n}_rise trig v({n}) val=0.99 rise=1 '
+                         f'targ v({n}) val=2.31 rise=1'])
+    if 'led' in keys:
+        deck.extend(['Vled vl 0 3.3','Ven en 0 pulse(0 3.3 8m 1u 1u 10m 20m)',
+                     f"R4 en gl {values['R4']}",f"R5 gl 0 {values['R5']}",
+                     f"R6 vl al {values['R6']}",'D1 al kl red',
+                     '.model red D(is=1e-18 n=2 rs=5)',
+                     'M1 kl gl 0 0 ledn W=100u L=1u','.model ledn NMOS(level=1 vto=1.4 kp=0.001)'])
+        metric('led_idle_a','avg','i(vled)',-1e-6,1e-9,3,7)
+        metric('led_on_a','avg','i(vled)',-.0018,-.0012)
+        metric('led_gate','avg','v(gl)',3.20,3.29)
+        metric('led_ctrl_a','avg','i(ven)',-35e-6,-30e-6)
+    if 'uart' in keys:
+        interfaces['J2']='UART 连接器脚序和双向线路直流压降，未验证协议'
+        for ref,n in [('R7','tx'),('R8','rx')]:
+            deck.extend([f'V{n} {n} 0 3.3',f'{ref} {n} {n}load {values[ref]}',
+                         f'Rload{n} {n}load 0 10k'])
+            metric(n+'_load','avg',f'v({n}load)',3.263,3.271)
+    return keys,other,interfaces
+
+def generate(parts,module_rows=None):
     by={p['ref']:p for p in parts}
     label=by.get('J3',{}).get('value','')
     # Recognize partial edits too. Never silently downgrade a damaged bench.
@@ -119,16 +190,20 @@ def generate(parts):
         metric('idle_a','avg','i(vdrive)',-1e-6,1e-9,3,7)
         metric('sink_a','avg','i(vdrive)',-.0035,-.003)
         metric('gate_v','avg','v(gate)',3.20,3.29)
-    return keys,other,'\n'.join(deck+['.tran 2u 16m','.end','']),limits
+    old,other,interfaces=legacy_bench(by,other,module_rows,deck,metric)
+    if 'sensor' in old:
+        limits.update(sda_rise=[3.0e-7,5.0e-7],scl_rise=[3.0e-7,5.0e-7])
+    interfaces['J3']='组合模块引脚与理想激励边界'
+    return keys+old,other,interfaces,'\n'.join(deck+['.tran 2u 16m','.end','']),limits
 
-def simulate(board):
-    bench=generate(board['parts'])
+def simulate(board,module_rows=None):
+    bench=generate(board['parts'],module_rows)
     report=dict(board=board['digest'],release=False,electricalPass=False,status='NO_MODEL',
                 models=[],unmodeled=[p['ref'] for p in board['parts']])
     if bench is None:
         return report
-    keys,other,circuit,bounds=bench
-    report.update(models=keys,unmodeled=other,limits=bounds,circuit=circuit)
+    keys,other,interfaces,circuit,bounds=bench
+    report.update(models=keys,interfaceOnly=interfaces,modeled=sorted({p['ref'] for p in board['parts']}-set(other)-set(interfaces)),unmodeled=other,limits=bounds,circuit=circuit)
     exe=executable()
     if not exe:
         report.update(status='NOT_INSTALLED')
@@ -153,6 +228,7 @@ def simulate(board):
             values[key]=float(m[1])
     failed=[k for k,(lo,hi) in bounds.items() if k not in values or not lo<=values[k]<=hi]
     ok=not failed and run.returncode==0 and not re.search(r'(?im)^\s*(?:fatal|error|warning:.*failed)',log)
-    report.update(status=('PARTIAL' if other else 'PASS') if ok else 'BLOCKED',
-        electricalPass=ok and not other,values=values,failed=failed,exitCode=run.returncode)
+    partial=bool(other or 'U1' in interfaces)
+    report.update(status=('PARTIAL' if partial else 'PASS') if ok else 'BLOCKED',
+        electricalPass=ok and not partial,referencePass=ok,values=values,failed=failed,exitCode=run.returncode)
     return report

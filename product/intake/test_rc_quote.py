@@ -16,7 +16,10 @@ def check(f):
             raise
         need(r['status']==condition and r['verifiedSavings'] is None and not r['release'],condition)
         return raw,r
-    expect('INCOMPLETE')
+    _,initial=expect('INCOMPLETE')
+    gaps=list(csv.reader(io.StringIO(desk.unresolved(initial).decode('utf-8-sig'))))[1:]
+    assert len(gaps)==len(initial['missing'])
+    assert {r[0] for r in gaps}=={'parts.csv','fees.csv','stock.csv'}
     parts,stock,fees=([list(r) for r in desk.rows(f,n)] for n in ('parts','stock','fees'))
     need(len(parts)==21 and len(stock)==8 and len(fees)==3,'BOM changed')
     day=desk.s.today()

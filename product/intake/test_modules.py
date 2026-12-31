@@ -29,8 +29,13 @@ def check(selected,name,spec=None):
     sim=c['simulation']
     mixed=name=='mixed'
     assert sim['status']==('PARTIAL' if mixed else 'PASS')
-    assert sim['electricalPass']==(not mixed) and bool(sim['unmodeled'])==mixed
-    assert set(sim['models'])==set(selected)&set(keys)
+    assert sim['electricalPass']==(not mixed) and not sim['unmodeled'] and sim['referencePass']
+    assert set(sim['modeled']).isdisjoint(sim['interfaceOnly'])
+    assert set(sim['modeled'])|set(sim['interfaceOnly'])=={p['ref'] for p in b['parts']}
+    if mixed:
+        assert set(sim['interfaceOnly'])=={'J1','J2','U1','J3'} and len(sim['modeled'])==24
+        assert len(sim['values'])==34
+    assert set(sim['models'])==set(selected)
     assert sim['exitCode']==0 and set(sim['limits'])==set(sim['values']) and not sim['failed']
     assert b['release'] is False and b['verifiedSavings'] is None and b['unconnected']==0
     assert not q['remainingLabelConflicts'] and 0<=q['score']<=100
@@ -77,6 +82,13 @@ def faults(live):
             v=cb.modules([key])
             wrong=dict(v,csv=v['csv'].replace(old,new))
             reasons[key]=reject(wrong,metric)
+        mixed=cb.modules(['rc','sensor','led','uart']+keys)
+        for token,new,why in [('R1,1k,','R1,36k,','filt_pp'),('R2,RS-03K4701FT','R2,1k','sda_low'),
+                ('R3,RS-03K4701FT','R3,1k','scl_low'),('R6,1k,','R6,36k,','led_on_a'),
+                ('R7,100R,','R7,1k,','tx_load'),('R8,100R,','R8,1k,','rx_load'),
+                ('C1,100n','C1,1u','bias1_pp_a'),('C3,100n','C3,1u','bias3_pp_a'),
+                ('J2,UART-HDR','J2,OTHER','型号')]:
+            reasons[why]=reject(dict(mixed,csv=mixed['csv'].replace(token,new)),why)
         for action in ['verify','compare']:
             reasons[action]=reject(wrong,'rx33_dc',action)
     print('rejected',len(reasons),flush=True)

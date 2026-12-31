@@ -267,7 +267,7 @@ def run(body):
     aligned=sum(any(a is not b and (a['x']==b['x'] or a['y']==b['y']) for b in places) for a in places)
     board['quality']=dict(aligned=aligned,alignmentPercent=round(100*aligned/len(places),1),
         labelBoxes=len(places),vias=len(vias),tracks=len(tracks),lengthMm=board['length'])
-    sim=bench.simulate(board)
+    sim=bench.simulate(board,modules)
     if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
         why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
         need(False,'电气仿真阻断导出 · '+why)

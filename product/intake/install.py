@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 
 PIN='@SUMS@'
-VERSION='1.6.0-preview.4+board.1'
+VERSION='1.6.0-preview.4+board.2'
 
 def digest(b):return hashlib.sha256(b).hexdigest()
 
