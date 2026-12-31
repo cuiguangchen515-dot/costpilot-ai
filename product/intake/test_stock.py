@@ -91,6 +91,15 @@ class Stock(unittest.TestCase):
     self.assertEqual(q['status'],'INCOMPLETE')
     self.assertEqual(q['options'][0]['lines'],[])
     self.assertIsNone(q['verifiedSavings'])
+ def test_changed_number_cannot_duplicate_offer(self):
+    a,b,c=self.b['options']
+    self.b['offers'].pop(b['items'][0]['code'])
+    b.update(items=copy.deepcopy(a['items']),total=a['total'],quoteId='OTHER-ID')
+    self.assertEqual(self.runbook()['status'],'INCOMPLETE')
+ def test_negative_spares(self):
+    for n in [-1,True,1.5,None]:
+        self.b['offers']['C900']['spares']=n
+        with self.assertRaises(InputError):self.runbook()
  def test_copy(self):
     a,b,c=self.b['options']
     for o in (b,c):

@@ -17,7 +17,9 @@ def rows(d,name):
     need(p.stat().st_size<=500000,'表格过大')
     reader=csv.reader(io.StringIO(p.read_text('utf-8-sig')),strict=True)
     head=COLUMNS[name].split()
-    need(next(reader,None)==head,name+' 表头变化，使用原模板，保存为 UTF-8 CSV')
+    actual=next(reader,None)
+    if name=='stock' and actual==head+['备损件数']:head=actual
+    need(actual==head,name+' 表头变化，使用原模板，保存为 UTF-8 CSV')
     for n,row in enumerate(reader,2):
         if not row:continue
         need(len(row)==len(head),f'{name} 第 {n} 行列数错误')
@@ -46,11 +48,12 @@ def assemble(folder):
     bound={r['code']:(r['mpn'],r['url']) for o in opts.values() for r in o['items']}
     expected_codes={r['code'] for o in opts.values() for r in o['items'] if r['code']}
     offered=set()
-    for code,mpn,url,day,end,tax,stock,moq,mult,steps,proof in rows(folder,'stock'):
+    for code,mpn,url,day,end,tax,stock,moq,mult,steps,proof,*extra in rows(folder,'stock'):
         need(code not in offered,'stock 编号重复 '+code)
         offered.add(code)
         need(bound.get(code)==(mpn,url),code+' 未匹配 parts')
-        if not any((day,end,tax,stock,moq,mult,steps,proof)):continue
+        if not any((day,end,tax,stock,moq,mult,steps,proof,*extra)):continue
+        if extra:need(extra[0]!='',code+' 请明确备损件数，已确认无备损时填 0')
         pairs=[]
         for item in steps.split('|'):
             pair=item.split(':')
@@ -58,6 +61,7 @@ def assemble(folder):
             pairs.append([num(pair[0]),pair[1]])
         book['offers'][code]=dict(mpn=mpn,url=url,date=day,validTo=end,taxIncluded=yes(tax),
             stock=num(stock),moq=num(moq),multiple=num(mult),tiers=pairs,evidence=proof)
+        if extra:book['offers'][code]['spares']=num(extra[0])
     need(offered==expected_codes,'stock 与 parts 编号不齐，请核对全部商品')
     for t,qty,day,end,tax,proc,dest,days,pcb,smt,freight,other,total,proof,qid in rows(folder,'fees'):
         need(t in opts and num(qty)==form['qty'],'fees 档位重复或批量不符')
@@ -67,7 +71,7 @@ def assemble(folder):
     need(not opts,'fees 缺档')
     files={'quotes.json':pack(book)}
     total=len(files['quotes.json'])
-    for name in sorted({r['evidence'] for r in [*book['options'],*book['offers'].values()] if r['evidence']}):
+    for name in sorted({name for r in [*book['options'],*book['offers'].values()] if r['evidence'] for name in r['evidence'].split('|')}):
         need(re.fullmatch('[a-z0-9_-]{1,70}[.](pdf|csv|xlsx|png|jpg|jpeg|json)',name) and name!='quotes.json','原件名只用小写英文、数字、下划线、连字符及支持的扩展名')
         d=folder/'proof'
         p=d/name
@@ -85,6 +89,17 @@ def report(folder):
     out.mkdir(exist_ok=True,parents=True)
     data={'proof.zip':raw,'report.json':pack(q),'missing.txt':('\n'.join(q['missing']) or '请逐项对照原件再签收').encode('utf-8-sig')}
     if q['byRef']:
+        audit=io.StringIO(newline='')
+        write=csv.writer(audit).writerow
+        write(['档位','位号或费用','编号','净需求','备损','包装起订余量','实购','含税单价元','小计分','商品链接','原件','原件SHA256'])
+        for t in q['options']:
+            def hashes(names):return '|'.join(q['evidence'][n.lower()] for n in names.split('|'))
+            for l in t['lines']:
+                write([t['tier'],' '.join(l['refs']),l['code'],l['required'],l['spares'],l['extra'],
+                       l['buy'],l['unit'],l['fen'],l['url'],l['proof'],hashes(l['proof'])])
+            for key,title in [('pcb','制板'),('assembly','贴装含插件'),('freight','运费'),('other','其他'),('total','整批总额（汇总）')]:
+                write([t['tier'],title,'','','','','','',t['fees'][key],'',t['documents'],hashes(t['documents'])])
+        data['source-lines.csv']=audit.getvalue().encode('utf-8-sig')
         table=[['位号或费用','低成本分','均衡分','高可靠分','均衡减低成本分','高可靠减低成本分','低成本链接','均衡链接','高可靠链接']]
         for r,delta in q['reconciliation'].items():
             if r.startswith('@'):

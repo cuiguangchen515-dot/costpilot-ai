@@ -31,6 +31,39 @@ def check(f):
     raw,r=expect('PENDING_REVIEW')
     need(len(r['byRef'])==7 and [t['totalFen'] for t in r['options']]==[2700,2800,2900],'totals')
     need(sum(x[0] for x in r['reconciliation'].values())==100,'sum')
+    # Split PCB/SMT originals, plus spares once per SKU (two resistors per board).
+    def extended(add):
+        with (f/'stock.csv').open('w',encoding='utf-8-sig',newline='') as out:
+            w=csv.writer(out);w.writerow(desk.COLUMNS['stock'].split()+['备损件数'])
+            for row in stock:w.writerow(row+[add if row[0]=='C116693' else '0'])
+    resistor=next(row for row in stock if row[0]=='C116693')
+    backup=resistor[:]
+    saved=[row[:] for row in fees]
+    for kind in ('pcb','smt'):
+        (f/'proof'/(kind+'.csv')).write_bytes(('SYNTHETIC ONLY '+kind+' ').encode()*8)
+    for i,row in enumerate(fees):
+        row[13]='pcb.csv|smt.csv'
+        row[12]=str(26+i)+'.20'
+    save('fees',fees)
+    resistor[6:10]=['240','1','40','1:0.01|240:0.005']
+    extended('3')
+    raw,r=expect('PENDING_REVIEW')
+    line=next(l for l in r['options'][0]['lines'] if l['code']=='C116693')
+    need([line[k] for k in ['required','spares','extra','buy','fen']]==[200,3,37,240,120],'spares and rounding')
+    need(r['options'][0]['documents']=='pcb.csv|smt.csv' and len(r['evidence'])==3,'proof mapping')
+    desk.report(f)
+    source=next((f/'results').rglob('source-lines.csv')).read_text('utf-8-sig')
+    need(source.count('200,3,37,240,0.005,120')==3 and 'pcb.csv|smt.csv' in source,'export')
+    for bad in ('-1','1.5',''):
+        extended(bad);expect('BLOCKED')
+    resistor[6]='239';extended('3');expect('INCOMPLETE')
+    resistor[6]='240';extended('3')
+    fees[0][13]='pcb.csv|missing.csv';save('fees',fees);expect('BLOCKED')
+    fees[0][13]='pcb.csv|pcb.csv';save('fees',fees);expect('INCOMPLETE')
+    resistor[:]=backup;save('stock',stock)
+    fees[:]=saved;save('fees',fees)
+    expect('PENDING_REVIEW')
+    print('PASS split documents, combined spares, stock boundary, tier change, trace export, legacy input')
     for table,rows,idx,col,v,want in [
         ('fees',fees,0,4,'否','INCOMPLETE'),('fees',fees,0,5,'other','INCOMPLETE'),
         ('fees',fees,0,6,'other','INCOMPLETE'),('fees',fees,0,7,'7','INCOMPLETE'),

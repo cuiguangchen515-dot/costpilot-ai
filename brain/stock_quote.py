@@ -66,7 +66,11 @@ def evaluate(form,book,proofs,reviewer,day=None):
         if not ok and why not in missing:missing.append(why)
         return bool(ok)
     def evidence(name):
-        return type(name)==str and re.fullmatch('[a-zA-Z0-9_-]{1,70}[.](?:pdf|png|jpg|jpeg|json|csv|xlsx)',name) and name.lower() in proofs
+        if type(name)!=str or not name:return False
+        names=name.lower().split('|')
+        return (len(names)<=12 and len(names)==len(set(names)) and
+            all(re.fullmatch('[a-z0-9_-]{1,70}[.](?:pdf|png|jpg|jpeg|json|csv|xlsx)',n)
+                and n in proofs for n in names))
     def dates(t):
         try:return t['date']==now and date.fromisoformat(t['validTo'])>=date.fromisoformat(now)
         except (TypeError,ValueError,KeyError):return False
@@ -136,15 +140,17 @@ def evaluate(form,book,proofs,reviewer,day=None):
         lines=[]
         for code,refs in sorted(groups.items()):
             o=offers.get(code)
-            if any(r['fitChecked'] is not True for r in opt['items'] if r['code']==code):continue
             if not require(type(o)==dict,code+' · 缺现货阶梯价'):continue
-            need(set(o)==set('mpn url date validTo taxIncluded stock moq multiple tiers evidence'.split()),code+' · 阶梯价字段错误。')
+            need(set(o)-{'spares'}==set('mpn url date validTo taxIncluded stock moq multiple tiers evidence'.split()),code+' · 阶梯价字段错误。')
             model,package,url=skuMap[code]
             need(o['mpn']==model and o['url']==url,code+' · 商品来源与选料不符。')
             if not require(dates(o) and o['taxIncluded'] is True and evidence(o['evidence']),code+' · 缺今日含税现货原件'):continue
             moq,mult,stock=o['moq'],o['multiple'],o['stock']
             need(units(moq) and units(mult) and type(stock)==int and 0<=stock<=10**10,code+' · 库存或包装不符。')
-            needed=qty*len(refs);buy=((max(needed,moq)+mult-1)//mult)*mult
+            spare=o.get('spares',0)
+            need(type(spare)==int and 0<=spare<=100000000,code+' · 备损件数须为非负整数。')
+            needed=qty*len(refs)
+            buy=((max(needed+spare,moq)+mult-1)//mult)*mult
             need(type(o['tiers'])==list and 1<=len(o['tiers'])<=40,code+' · 缺采购阶梯。')
             prev=0;unit=None
             for item in o['tiers']:
@@ -156,7 +162,9 @@ def evaluate(form,book,proofs,reviewer,day=None):
             require(stock>=buy,tier+' · '+code+' 现货不足')
             cost=fen(unit*buy)
             need(0<cost<=10**12,code+' · 行金额超出范围。')
-            lines.append(dict(refs=refs,code=code,mpn=model,url=url,required=needed,buy=buy,stock=stock,
+            if any(r['fitChecked'] is not True for r in opt['items'] if r['code']==code):continue
+            lines.append(dict(refs=refs,code=code,mpn=model,url=url,required=needed,spares=spare,
+                              extra=buy-needed-spare,buy=buy,stock=stock,
                               unit=str(unit),fen=cost,proof=o['evidence']))
         fees={}
         for k in ('pcb','assembly','freight','other','total'):
@@ -166,12 +174,15 @@ def evaluate(form,book,proofs,reviewer,day=None):
             require(fees['assembly']>0 and fees['pcb']>0,tier+' · PCB 或贴装缺少有效金额')
             amount=sum(l['fen'] for l in lines)+sum(fees[k] for k in fees if k!='total')
             require(amount==fees['total'],tier+' · 物料、制板、贴装、运费及其他费用与整批总价未对平')
-        byTier.append(dict(tier=tier,lines=lines,fees=fees,totalFen=amount))
+        byTier.append(dict(tier=tier,lines=lines,fees=fees,totalFen=amount,
+            documents=opt['evidence'],quoteId=opt['quoteId'],date=opt['date'],validTo=opt['validTo'],
+            process=opt['process'],destination=opt['destination'],days=opt['days']))
         if not missing:
             # Do not infer a saving by cloning the same quote under another filename.
-            choices.add((tuple(r['code'] for r in opt['items']),tuple(sorted(fees.items())),opt['quoteId'],de.sha(proofs[opt['evidence'].lower()])))
+            # A renamed attachment or different invoice number cannot create a new pricing option.
+            choices.add((tuple(r['code'] for r in opt['items']),tuple(sorted(fees.items()))))
     need(set(offers)<=used,'存在未绑定的供应商报价。')
-    if not missing:require(len(choices)==3,'三档中有相同选料、费用和单据的副本，请核对原件。')
+    if not missing:require(len(choices)==3,'三档中存在选料及费用完全相同的副本，请核对方案。')
     complete=not missing
     confirmed=complete and nonempty(reviewer)
     delta=None

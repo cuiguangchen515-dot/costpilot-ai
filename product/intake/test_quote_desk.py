@@ -9,7 +9,8 @@ def run(f):
         with (f/(name+'.csv')).open('w',encoding='utf-8-sig',newline='') as out:
             w=csv.writer(out);w.writerow(d.COLUMNS[name].split());w.writerows(rows)
     def get(n):return list(map(list,d.rows(f,n)))
-    assert len(d.assemble(f)[1]['missing'])==33
+    missing=d.assemble(f)[1]['missing']
+    assert sum('缺现货阶梯价' in item for item in missing)==6 and sum('待核对兼容性' in item for item in missing)==15
     day=d.s.today()
     stock=get('stock')
     parts=get('parts')
