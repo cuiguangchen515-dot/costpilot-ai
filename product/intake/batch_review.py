@@ -1,9 +1,16 @@
 """One local run for the untouched demo, excluding private customer/supplier inputs."""
 from pathlib import Path
-import hashlib,json,os,subprocess,sys,tempfile,zipfile
+import json,os,re,subprocess,sys,tempfile,zipfile,hashlib
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 import check_sourcing as guard
+
+def clean_log(raw,scratch,out):
+    text=raw.decode('utf8','replace')
+    for path,tag in [(scratch,'<TEMP>'),(out,'<OUTPUT>'),(here,'<KIT>'),(Path.home(),'<HOME>')]:
+        for value in (str(path),str(Path(path).resolve())):
+            text=re.sub(re.escape(value),tag,text,flags=re.I)
+    return text.encode('utf8')
 
 def main():
     guard.require(__debug__ and sys.version_info>=(3,11),'Use Python 3.11+ without -O')
@@ -35,7 +42,7 @@ def main():
             try:
                 run=subprocess.run([sys.executable,'-I','-S','-B','-X','utf8',*job],cwd=kit,env=env,
                     stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900)
-                log=run.stdout.replace(scratch.encode(),b'<TEMP>').replace(str(out).encode(),b'<OUTPUT>')
+                log=clean_log(run.stdout,scratch,out)
                 (out/(job[0]+'.log')).write_bytes(log)
                 rc=run.returncode
             except (subprocess.TimeoutExpired,OSError):
