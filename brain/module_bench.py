@@ -15,6 +15,9 @@ GROUPS = {
         ('Q10','NMOS-GSD','SOT23','G:G S:GND D:DOUT'), ('R15','1k','0603','V33 DOUT')]),
     'rx5': ('T', ['TX5','RX33'], [
         ('R16','10k','0603','TX5 RX33'), ('R17','20k','0603','RX33 GND')]),
+    'invert': ('I', ['DIN','INV'], [
+        ('R18','10k','0603','DIN GI'), ('R19','100k','0603','GI GND'),
+        ('Q11','NMOS-GSD','SOT23','G:GI S:GND D:INV'), ('R20','4.7k','0603','V33 INV')]),
 }
 
 def group(keys):
@@ -136,12 +139,12 @@ def generate(parts,module_rows=None):
     by={p['ref']:p for p in parts}
     label=by.get('J3',{}).get('value','')
     # Recognize partial edits too. Never silently downgrade a damaged bench.
-    tagged=any(re.fullmatch(r'CP-[PNDT]{1,4}',p['value']) and p['ref'][0]=='J' for p in parts)
+    tagged=any(re.fullmatch(r'CP-[PNDTI]{1,5}',p['value']) and p['ref'][0]=='J' for p in parts)
     edited=any(ref in by and net in by[ref]['map'].values()
-               for ref,net in [('R10','AVDD'),('R11','TEMP'),('Q10','DOUT'),('R16','RX33')])
+               for ref,net in [('R10','AVDD'),('R11','TEMP'),('Q10','DOUT'),('R16','RX33'),('Q11','INV')])
     # Treat a changed tag as a damaged board when both original resistors /
     # driver and connector signal names remain. Avoid reserving arbitrary CP- names.
-    known_ports={'AVDD','TEMP','DOUT','RX33'}
+    known_ports={'AVDD','TEMP','DOUT','RX33','INV'}
     if not tagged and not (edited and known_ports.intersection(by.get('J3',{}).get('map',{}).values())):
         return None
     keys=[k for k,v in GROUPS.items() if v[0] in label[3:]]
@@ -193,6 +196,22 @@ def generate(parts,module_rows=None):
         metric('idle_a','avg','i(vdrive)',-1e-6,1e-9,3,7)
         metric('sink_a','avg','i(vdrive)',-.0035,-.003)
         metric('gate_v','avg','v(gate)',3.20,3.29)
+    if 'invert' in keys:
+        # Nominal 3.3 V inverter with a 100 pF fixture. Bound both edges
+        # and DC levels. The model is a reference, not a qualified MOSFET.
+        deck += ['Vinv vi 0 3.3','Vdin din 0 pulse(0 3.3 4m 1u 1u 6m 20m)',
+                 f"R18 din gi {vals['R18']}",f"R19 gi 0 {vals['R19']}",
+                 f"R20 vi inv {vals['R20']}",'Cfixture inv 0 100p',
+                 'M11 inv gi 0 0 invn W=100u L=1u',
+                 '.model invn NMOS(level=1 vto=1.4 kp=0.001)']
+        metric('inv_before','avg','v(inv)',3.25,3.35,1,3)
+        metric('inv_on','avg','v(inv)',-.01,.05,6,9)
+        metric('inv_gate','avg','v(gi)',2.90,3.10,6,9)
+        metric('inv_current','avg','i(vinv)',-.00075,-.00065,6,9)
+        metric('inv_after','avg','v(inv)',3.25,3.35)
+        metric('inv_idle','avg','i(vinv)',-1e-6,1e-9)
+        deck.append('.meas tran inv_rise trig v(inv) val=0.99 rise=1 td=9m targ v(inv) val=2.31 rise=1 td=9m')
+        limits['inv_rise']=[3.0e-7,5.2e-7]
     old,other,interfaces=legacy_bench(by,other,module_rows,deck,metric)
     if 'sensor' in old:
         limits.update(sda_rise=[3.0e-7,5.0e-7],scl_rise=[3.0e-7,5.0e-7])

@@ -120,7 +120,7 @@ def stamp(grid,i,net):
     if 0<=i<len(grid) and grid[i]!=net:
         grid[i]=net if grid[i]==0 else -1
 
-def route(pads,order,size=(W,H),antenna=ANT,sensorZones=()):
+def route(pads,order,size=(W,H),antenna=ANT,sensorZones=(),*,anyContact=False):
     # All grid state is request-local. Legacy defaults keep previous routes stable.
     W,H=size
     NX,NY=W*S+1,H*S+1
@@ -191,7 +191,7 @@ def route(pads,order,size=(W,H),antenna=ANT,sensorZones=()):
         while queue:
             _,g,i,prev=heappop(queue)
             if cost[i]!=g:continue
-            if i==target:
+            if i==target or (anyContact and i in tree):
                 path=[]
                 while i is not None:
                     path.append(i);i=prior[i]
@@ -239,6 +239,7 @@ def route(pads,order,size=(W,H),antenna=ANT,sensorZones=()):
             a=b
     for name in order:
         terminals=groups[name][:]
+        if anyContact:terminals.reverse()
         p=terminals.pop(0)
         def ports(p):
             i=index(p)
@@ -274,4 +275,10 @@ def generate(pads,size=(W,H),antenna=ANT,sensorZones=()):
         for indices in ((0,2,3,1),(1,3,0,2),(3,2,1,0),(2,0,3,1)):
             result,fail=route(pads,[initial[i] for i in indices],size,antenna,sensorZones)
             if result:return result
+    # A blocked nearest grid point need not isolate the tree. Reverse the
+    # terminal growth direction and accept contact on the correct layer at
+    # any reachable tree cell. Keep all physical obstacles and locks intact.
+    for candidate in (initial,initial[::-1],order):
+        result,fail=route(pads,candidate,size,antenna,sensorZones,anyContact=True)
+        if result:return result
     need(False,'未完成布线 · '+fail+'。请调整器件位置或增大板框。')

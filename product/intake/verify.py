@@ -23,6 +23,11 @@ if __name__=='__main__':
             if z.testzip() is not None:raise RuntimeError('archive CRC')
             z.extractall(t)
         root=t/'CostPilot'
+        py(base/'make_wheel.py',root,t/'dist')
+        wheel=next((t/'dist').glob('*.whl'))
+        run(sys.executable,'-I','-m','pip','--isolated','--disable-pip-version-check','install','--no-index',
+            '--no-deps','--no-compile','--target',t/'wheel-install',wheel)
+        py(t/'wheel-install/costpilot_ai/__main__.py','--verify')
         py(root/'start.py','--check')
         py(base/'test_aht20.py',root)
         py(base/'test_part_review.py',root)

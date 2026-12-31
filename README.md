@@ -1,5 +1,29 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+## 1.6.0-preview.4+review.3 · 联合复测
+
+[复测说明](product/intake/JOINT_RUN.md) · 评审版。**release=false**，暂不用于采购和生产。
+
+从源码自检需 Python 3.11+、Node 24 和 npm。在仓库根目录运行 `python -I -B -X utf8 product/intake/verify.py`。首次构建需获取依赖。有源和布线扩展回归另需 ngspice，执行 `python -I -S -B -X utf8 product/intake/test_routes_active.py .`。分发包内运行 `python -I -S -B -X utf8 batch_review.py` 即可联合复测。
+
+| 功能 | 可复核证据 | 判定 |
+|---|---|---|
+| 资料导入 | 661c5c7，来源、编码器相位、约束保留 | 已在收尾分支 |
+| 方案规划 | 267888e，三档方案、修改与参数保留 | 已在收尾分支 |
+| 原理图与 PCB | e69b078，双层样本回读、V33 修复见本次增量 | 限定支持范围 |
+| 真实成本 | 三档 RC，8 个料号，缺同日含税原件 | INCOMPLETE，verifiedSavings=null |
+| 交付 | 八模块 E19B720DB6F3，工程与网表 MATCH，六张图可核 | 原图支持两轮各 126 项清零，飞线 0。待人工签收 |
+| 真实客户全流程 | 需全新项目及独立操作人 | 未启动 |
+
+| 案例 | 入口与复测 | 已见结果及边界 |
+|---|---|---|
+| 100 块 RC 比价 | RFQ_RC 三表，执行 `python -I -S -B -X utf8 rc_live.py` | 低成本、均衡、高可靠性优先共 21 行。8 个 SKU 中 C116693 每档净需 200 件，其他各 100。未填凭证时须拒绝给出降本。 |
+| V33 失败板 | Cases/V33.csv，54 × 34 mm，温湿度、LED、UART | 原 4 次依次卡 GND、SDA、GND、V33。保持锁定和双层避让，切换接线顺序并允许接入同网其他点。修复后 14 器件、39 焊盘、14 过孔、未连接 0、内部最小间距 0.23 mm。该三模块组合没有完整仿真模型。 |
+| 九模块组合 | Cases/Nine.csv，66 × 34 mm，全部勾选。另单选反相器，将 R20 从 4.7k 改为 36k，预期阻断 | 32 器件、87 焊盘、33 过孔、未连接 0、内部最小间距 0.2103 mm。41 项参考量满足范围，含通用 NMOS 反相器 7 项。100 pF 负载，理想输入，非厂商器件保证。AHT20 无内部精度模型，保持 PARTIAL。 |
+
+历史记录见下文，旧状态以对应构建为准。
+
+
 ## 联合收尾 · 1.6.0-preview.4+review.2
 
 [复测与证据要求](product/intake/JOINT_REVIEW.md) · AHT20 网表布局增加传感器下方避让，并加入一阶温湿度响应与 ngspice 对照。新版混合板为 CP_GEN_E19B720DB6F3。仅供评审，真实报价、手册审批、新版原生复验及独立客户验收待完成。旧版记录仅作历史对照。release=false。

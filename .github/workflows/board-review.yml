@@ -32,6 +32,8 @@ jobs:
       - run: python -I -S -B -X utf8 product/intake/test_modules.py . modules
       - run: python -I -S -B -X utf8 product/intake/sensor_check.py sensor-response.json
       - run: python -I -S -B -X utf8 product/intake/switch_rehearsal.py switches.zip
+      - run: python -I -S -B -X utf8 product/intake/test_rc_live.py
+      - run: python -I -S -B -X utf8 product/intake/test_routes_active.py .
       - uses: actions/upload-artifact@v4
         if: always()
         with:

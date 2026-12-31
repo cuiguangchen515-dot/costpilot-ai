@@ -105,12 +105,12 @@ export function CustomBoard({save}:Props){
   <fieldset disabled={busy} className="gen-form">
    <div className="pl-actions">{['RC 滤波','温湿度接口','双路指示开关'].map((x,i)=><button key={x} onClick={()=>example(i)}>{x}</button>)}
    <label>导入 CSV / JSON / .enet<input type="file" aria-label="导入网表" accept=".csv,.json,.enet" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/></label></div>
-   <div className="gen-fields">{[['rc','RC 滤波'],['sensor','I²C 温湿度'],['led','指示驱动'],['uart','UART 引出'],['supply','电源 RC 滤波'],['thermistor','NTC 采样'],['sink','NMOS 开漏'],['rx5','5 V → 3.3 V 分压']].map(([key,title])=><label key={key}>
+   <div className="gen-fields">{[['rc','RC 滤波'],['sensor','I²C 温湿度'],['led','指示驱动'],['uart','UART 引出'],['supply','电源 RC 滤波'],['thermistor','NTC 采样'],['sink','NMOS 开漏'],['rx5','5 V → 3.3 V 分压'],['invert','3.3 V NMOS 反相器']].map(([key,title])=><label key={key}>
      <input type="checkbox" checked={mods.includes(key)} onChange={e=>G(e.target.checked?[...mods,key]:mods.filter(v=>v!==key))}/>{title}</label>)}
      <button disabled={!mods.length} onClick={()=>{
        if(spec.csv.trim()!==header&&!confirm('用模块组合替换当前接线和尺寸？'))return
        void invoke(async()=>{const r=await rpc({op:'custom',action:'modules',modules:mods});set({...r.spec,qty:spec.qty})})
-     }}>组合为接线表</button></div><p>基础模块经 J1 接主机。后四项经 J3 引出，需本机 ngspice。TX5 为 5 V 输入，RX33 仅限高阻接收。混合时 V33 共用同一电源，勿重复供电。</p>
+     }}>组合为接线表</button></div><p>基础模块经 J1 接主机。后五项经 J3 引出，需本机 ngspice。DIN 输入，INV 在 100 pF 参考负载下验证。TX5 为 5 V 输入，RX33 仅限高阻接收。混合时 V33 共用同一电源，勿重复供电。</p>
    <div className="gen-fields">{(['width','height','qty'] as const).map((k,i)=><label key={k}>{['板宽 mm','板高 mm','数量'][i]}<input type="number" aria-label={k} value={spec[k]||''} onChange={e=>set({[k]:Number(e.target.value)})}/></label>)}
    <button className="cp-primary" onClick={run}>{busy?'正在处理…':'生成原理图与 PCB'}</button></div>
    <label>器件与连接表<textarea aria-label="器件与连接表" rows={8} spellCheck={false} value={spec.csv} onChange={e=>set({csv:e.target.value})}/></label>

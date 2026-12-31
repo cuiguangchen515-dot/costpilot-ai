@@ -177,7 +177,7 @@ D2,LED-KA,0805,K:KB A:LB,,,
 R6,1k,0603,V33 LB,,,
 C1,100n,0603,V33 GND,,,""")]
 def modules(keys):
-    need(type(keys)==list and 1<=len(keys)<=8 and all(type(x)==str and x in ('rc','sensor','led','uart',*bench.GROUPS) for x in keys)
+    need(type(keys)==list and 1<=len(keys)<=4+len(bench.GROUPS) and all(type(x)==str and x in ('rc','sensor','led','uart',*bench.GROUPS) for x in keys)
          and len(set(keys))==len(keys),'请勾选需要的模块。')
     if any(k in bench.GROUPS for k in keys):
         old=[k for k in keys if k not in bench.GROUPS]

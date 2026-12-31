@@ -12,7 +12,7 @@ sys.path.insert(0,str(a.runtime.resolve()/'brain'))
 import custom_board as cb, intake
 out=a.output
 out.mkdir(exist_ok=True,parents=True)
-keys=list(cb.bench.GROUPS)
+keys=['supply','thermistor','sink','rx5']  # Preserve the archived eight-module fixture.
 def save(name,x):
     (out/name).write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 def request(spec,action='build'):

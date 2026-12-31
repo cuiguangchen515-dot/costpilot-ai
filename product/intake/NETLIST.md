@@ -1,4 +1,4 @@
-# CostPilot AI 1.6.0-preview.4+review.2 · 低速板与同板核价
+# CostPilot AI 1.6.0-preview.4+review.3 · 低速板与同板核价
 
 Windows 需要 Python 3.11+。解压后打开 CostPilot/Start.cmd。旧版请保留在别的目录。默认离线，不需要联网或密钥。可用 python -I -S -B -X utf8 install.py 校验当前目录，附上已有父目录可并排安装。后续各章记录前版独立模块。当前软件仅供评审，release=false。
 

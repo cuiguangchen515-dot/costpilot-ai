@@ -46,6 +46,15 @@ def suggest(a):
     result.update(reference='',referenceCode='',referenceUrl='',review='核对数据手册、封装、引脚和额定值')
     group=ref[0]
     key=ref.rstrip('0123456789'),pkg.removeprefix('CP_R1_'),value
+    if key==('Q','GEN_SOT23','NMOS-GSD'):
+        if [p.get('label') for p in a.get('pins',[])]==['G','S','D']:
+            return dict(result,status='CANDIDATE',mpn='CJK3400A',code='C96627',
+                        url='https://item.szlcsc.com/97832.html',
+                        review='手册 1G/2S/3D。核对焊盘、门压、负载和温升。仿真使用通用模型。')
+        return dict(result,status='NEEDS_SPEC',review='需显式确认 1G/2S/3D')
+    if key==('J','GEN_HDR10','CP-PNDTI'):
+        return dict(result,status='CANDIDATE',mpn='PZ254V-11-10P',code='C492409',
+                    url='https://item.szlcsc.com/502965.html',review='复核 2.54 mm 直排、插合高度、孔径及方向')
     if pkg.startswith('CP_R1_') and key in REVIEW:
         status,mpn,code,page,note=REVIEW[key]
         url='https://item.szlcsc.com/'+page+'.html'

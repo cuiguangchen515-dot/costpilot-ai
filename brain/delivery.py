@@ -9,7 +9,7 @@ import part_candidates as catalog
 from intake_files import need, InputError
 from providers import strict
 
-VERSION='1.6.0-preview.4+review.2'
+VERSION='1.6.0-preview.4+review.3'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pack(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False).encode()
 def blob(s,limit):

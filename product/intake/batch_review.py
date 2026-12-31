@@ -20,7 +20,9 @@ def main():
         if k.startswith(('RFQ/','RFQ_RC/','Inbox/','Parts/')):h.update((here/k).read_bytes())
     guard.require(h.hexdigest()==guard.BLANK,'Blank kit required')
     out=Path(tempfile.mkdtemp(prefix='CostPilot-Check-',dir=here.parent))
-    jobs=[('install.py',),('test_aht20.py','CostPilot','-v'),('test_finish_review.py','-v'),
+    jobs=[('install.py',),('test_rc_live.py',),('make_wheel.py','CostPilot',scratch),
+          ('test_custom.py','CostPilot','-v'),('test_routes_active.py','CostPilot'),
+          ('CostPilot/start.py','--check'),('test_aht20.py','CostPilot','-v'),('test_finish_review.py','-v'),
           *guard.TASKS,('switch_rehearsal.py',out/'switch.zip'),
           ('review_flow.py',out/'divider.zip','--require-spice'),('finish_review.py',)]
     env={k:v for k,v in os.environ.items() if k.upper() in
@@ -43,7 +45,7 @@ def main():
                 run=subprocess.run([sys.executable,'-I','-S','-B','-X','utf8',*job],cwd=kit,env=env,
                     stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900)
                 log=clean_log(run.stdout,scratch,out)
-                (out/(job[0]+'.log')).write_bytes(log)
+                (out/(Path(job[0]).name+'.log')).write_bytes(log)
                 rc=run.returncode
             except (subprocess.TimeoutExpired,OSError):
                 rc=-1
