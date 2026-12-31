@@ -21,6 +21,10 @@
 - 报告是本地快照。公开商品信息核对日为 2026-12-31，来源见 sourcing_catalog.csv 对应的 https://item.szlcsc.com/商品页数字.html 。27 个不同商品号涵盖 RC、温室板候选和停售项。C209084、C5185852、C53200685 采用立创商城搜索索引，需重新查看商品页。标称一致不足以确认可替代或可靠性等级。
 - AHT20-F 的说明书可从 https://item.szlcsc.com/3517691.html 打开，重点见第 6 页图 8、第 8 页图 15 和第 9 页。上拉的接入点、滤波网络、底部走线及供电时序仍需工程复核。不能将 AHT20 的仿真结论套到 AHT20-F。
 
-## Muse 本轮范围
+## Muse 空表复测与回传
 
-使用完整未改动的包执行 01_Test.cmd，再执行 02_Review.cmd。预期测试退出 0，初始资料状态 INCOMPLETE、47 项待处理、verifiedSavings=null、release=false。仅回传测试日志与初始报告。无需重画或重新跑已通过的原生 RC 板。源码增量见 Source 文件夹，未合并、未推送。
+使用未改动的空白包，Windows 双击 03_Muse.cmd，其他系统运行 `python -I -S -B -X utf8 check_sourcing.py --return`。命令只在临时副本上复测，检查通过后在解压目录旁的 CostPilot-Return-* 目录写入 Muse_return_Sourcing.zip。不会上传任何内容。可重复运行，不必手动重定向日志。
+
+测试退出 0、初始复核退出 2、缺口 47 项时，空表复测成功。回传包包含两个日志、六个报告文件和带摘要的 summary.json。测试数据不代表真实供应商原件。请勿放入客户工程或报价资料。不要向原包目录写入旧日志、脚本或报告。
+
+01_Test.cmd 和 02_Review.cmd 仍可单独运行。直接重定向时，检查器只允许包根目录中正在作为标准输出或标准错误的 sourcing.log，建议优先使用 03_Muse.cmd。常规 02_Review.cmd 会在包内生成结果，之后请在全新解压目录做空表复测。无需重画已通过的 RC 板。
