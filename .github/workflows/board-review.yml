@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: python -I -S -B -X utf8 product/intake/test_batch_review.py -v
       - run: python -I -B -X utf8 product/intake/verify.py
   passive-check:
     runs-on: ubuntu-latest
@@ -32,6 +33,7 @@ jobs:
       - run: python -I -S -B -X utf8 product/intake/test_modules.py . modules
       - run: python -I -S -B -X utf8 product/intake/sensor_check.py sensor-response.json
       - run: python -I -S -B -X utf8 product/intake/switch_rehearsal.py switches.zip
+      - run: python -I -S -B -X utf8 product/intake/test_batch_review.py -v
       - run: python -I -S -B -X utf8 product/intake/test_rc_live.py
       - run: python -I -S -B -X utf8 product/intake/test_routes_active.py .
       - uses: actions/upload-artifact@v4
