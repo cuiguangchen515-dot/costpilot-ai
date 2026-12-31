@@ -31,10 +31,12 @@ if __name__=='__main__':
         for folder in ('RFQ','RFQ_RC'):
             shutil.copytree(base/'closeout'/folder,t/folder)
             (t/folder/'proof').mkdir()
-        for name in ('quote_desk','test_quote_desk','test_rc_quote'):
+        for name in ('quote_desk','test_quote_desk','test_rc_quote','procurement','part_review','test_procurement'):
             shutil.copyfile(base/(name+'.py'),t/(name+'.py'))
         py(t/'test_quote_desk.py')
         py(t/'test_rc_quote.py')
+        shutil.copyfile(base/'sourcing_catalog.csv',t/'sourcing_catalog.csv')
+        py(t/'test_procurement.py')
         py(base/'review_flow.py',t/'flow.zip')
         for suite in ['custom','stock','delivery','intake','plan','sheet','pcb','install']:
             py(base/('test_'+suite+'.py'),archive if suite=='install' else root)

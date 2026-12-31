@@ -1,5 +1,9 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
+## 采购复核
+
+[回件填写、核价与复测说明](product/intake/SOURCING.md) · 100 块 RC 板支持分批导入供应商回件、共用料合并采购及差额拆分。温室板逐行对照公开标称与人工登记。当前无真实报价原件，未签收，禁止据此采购。
+
 ## 1.6.0-preview.4+review.1 联合复测
 
 [验收清单及测量边界](product/intake/FINAL_REVIEW.md) · 限定双层低速板，尚未发布。源代码自检用 Python 3.11+ 和 Node 24，运行 `python -I -B -X utf8 product/intake/verify.py`。联合包另有独立复测入口，需要 ngspice。

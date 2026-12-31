@@ -107,7 +107,7 @@ def unresolved(q):
         w.writerow([file,safe(target),safe(field),safe(message),action])
     return buf.getvalue().encode('utf-8-sig')
 
-def report(folder):
+def report(folder,*,verbose=True):
     raw,q=assemble(folder)
     out=folder/'results'/q['asOf']/q['reviewHash'][:16]
     out.mkdir(exist_ok=True,parents=True)
@@ -143,8 +143,9 @@ def report(folder):
         if p.exists():need(p.read_bytes()==value,'输出已变，请先保留旧结果并换新目录')
         else:
             with p.open('xb') as f:f.write(value)
-    print(q['status'],'| 缺口',len(q['missing']),'| verifiedSavings=null | release=false')
-    print(out)
+    if verbose:
+        print(q['status'],'| 缺口',len(q['missing']),'| verifiedSavings=null | release=false')
+        print(out)
     return q
 if __name__=='__main__':
     try:
