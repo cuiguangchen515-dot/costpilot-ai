@@ -8,6 +8,8 @@ import pcb_design as bd,pcb_router as rt,sheet_native as sn,review_gerber as ger
 import delivery as de,stock_quote as stock
 from intake_files import need,InputError
 from providers import strict
+import part_candidates as catalog
+import module_bench as bench, board_quality as quality
 
 HEADER='ref,value,package,pins,x,y,angle'
 # Pad coordinates: top view, Y up relative to package, units mm. Review footprints only.
@@ -168,8 +170,11 @@ D2,LED-KA,0805,K:KB A:LB,,,
 R6,1k,0603,V33 LB,,,
 C1,100n,0603,V33 GND,,,""")]
 def modules(keys):
-    need(type(keys)==list and 1<=len(keys)<=4 and all(x in ('rc','sensor','led','uart') for x in keys)
+    need(type(keys)==list and 1<=len(keys)<=8 and all(type(x)==str and x in ('rc','sensor','led','uart',*bench.GROUPS) for x in keys)
          and len(set(keys))==len(keys),'请勾选需要的模块。')
+    if any(k in bench.GROUPS for k in keys):
+        old=[k for k in keys if k not in bench.GROUPS]
+        return bench.extend(keys,HEADER,modules(old)['csv'].splitlines()[1:] if old else [])
     ports=['V33','GND'];rows=['C1,100n,0603,V33 GND,,,']
     if 'rc' in keys:
         ports+=['AIN','FILT']
@@ -240,6 +245,10 @@ def run(body):
     places,pads=place(parts,size)
     zones=[(r['x'],r['y'],r['angle']) for r in places if r['value']=='AHT20-F']
     tracks,vias=rt.generate(pads,size,None,zones)
+    selection=None
+    if not zones and any(a['ref']=='J3' and a['value'].startswith('CP-') for a in places):
+        (tracks,vias),selection=quality.improve(pads,size,(tracks,vias))
+    moves=quality.clear_labels(places,pads,vias,size)
     schematic=sn.build(title,parts,canvas)
     doc=bd.make_doc(schematic,places,tracks,vias,title,size)
     with TemporaryDirectory() as tmp:
@@ -258,6 +267,12 @@ def run(body):
     aligned=sum(any(a is not b and (a['x']==b['x'] or a['y']==b['y']) for b in places) for a in places)
     board['quality']=dict(aligned=aligned,alignmentPercent=round(100*aligned/len(places),1),
         labelBoxes=len(places),vias=len(vias),tracks=len(tracks),lengthMm=board['length'])
+    sim=bench.simulate(board)
+    if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
+        why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
+        need(False,'电气仿真阻断导出 · '+why)
+    checks=dict(catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
+    checks['routing']['optimization']=selection
     files,counts=ger.generate(board,parts)
     board['gerber']=counts
     files['Project/'+board['filename']]=raw
@@ -282,5 +297,5 @@ def run(body):
     if action=='verify':
         need(de.blob(body['verify'],3_000_000)==archive,'文件与当前输入重新生成的原包不一致。')
         return dict(checked=dict(digest=pin,sha256=de.sha(archive),files=len(files)))
-    return dict(board=board,canvas=canvas,parts=parts,archive=base64.b64encode(archive).decode(),
+    return dict(checks=checks,board=board,canvas=canvas,parts=parts,archive=base64.b64encode(archive).decode(),
         nativeFile=base64.b64encode(raw).decode(),sha256=de.sha(archive))

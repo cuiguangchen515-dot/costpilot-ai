@@ -5,10 +5,11 @@ from pathlib import PurePosixPath
 import pcb_design as bd
 from pcb_design import c, items
 import planning, review_gerber
+import part_candidates as catalog
 from intake_files import need, InputError
 from providers import strict
 
-VERSION='1.5.0-review.2'
+VERSION='1.6.0-preview.4+board.1'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pack(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False).encode()
 def blob(s,limit):
@@ -224,8 +225,8 @@ def build(q,generated,v,parts,native,delta,proof):
     files={**layers,'Project/'+b['filename']:raw,'Project/'+tag+'.plan.json':pack(q),
         'Reports/board.json':pack(b),'Reports/engineering.json':pack(report),
         'Evidence/record.json':pack(evidence_form(q))}
-    files['Tables/BOM.csv']=csv_file([['位号','标称值','候选封装','每板数量','计划用量','状态']]+
-        [[a['ref'],a['value'],a['package'],1,qty,'未核准'] for a in parts])
+    files['Tables/BOM.csv']=csv_file([['位号','标称值','候选封装','每板数量','计划用量','状态','候选状态','候选型号','候选立创编号','资料链接']]+
+        [[a['ref'],a['value'],a['package'],1,qty,'未核准',*catalog.columns(a)] for a in parts])
     files['Tables/Estimate.csv']=csv_file([['方案分组','估价项','每板数量','单价分','每板小计分','依据']]+
         [[a['group'],a['model'],a['units'],a['unitFen'],a['subtotal'],a['basis']] for a in v['lines']])
     files['Tables/Placement.csv']=csv_file([['位号','层','X mm','Y mm','工程旋转角度']]+

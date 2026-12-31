@@ -5,8 +5,30 @@ import {SymbolView,type Part} from './Schematic'
 import './custom.css'
 
 type Spec={width:number,height:number,qty:number,csv:string}
-type Result={board:Board,parts:Part[],canvas:{heads:{x:number,y:number,title:string}[],width:number,height:number},nativeFile:string,archive:string,sha256:string}
+type Result={checks:Checks,board:Board,parts:Part[],canvas:{heads:{x:number,y:number,title:string}[],width:number,height:number},nativeFile:string,archive:string,sha256:string}
 type Props={save:(name:string,data:Blob)=>void}
+type Checks={
+ digest:string,
+ catalog:{total:number,candidates:number,rows:{ref:string,value:string,package:string,status:string,mpn:string,code:string,url:string}[]},
+ simulation:{status:string,unmodeled:string[],values?:Record<string,number>,limits?:Record<string,[number,number]>},
+ routing:{score:number,lengthMm:number,alignedPercent:number,relocated:unknown[],remainingLabelConflicts:number}
+}
+function Diagnostics({checks,save}:Props&{checks:Checks}){
+ const {catalog:c,simulation:s,routing:q}=checks
+ const status=s.status==='PASS'?'参考模型通过':s.status==='PARTIAL'?'仅部分模块通过':'未覆盖电气模型'
+ return <details className="gen-report"><summary>仿真 · {status}　布局 {q.score}/100　候选料号 {c.candidates}/{c.total}</summary>
+  <p>双层低速评审 · 走线 {q.lengthMm} mm，器件对齐 {q.alignedPercent}%，移动 {q.relocated.length} 处位号，剩余丝印框冲突 {q.remainingLabelConflicts} 处。评分由对齐、线长和过孔密度组成，不能代替原生 DRC。</p>
+  {!!s.unmodeled.length&&<p>未仿真位号　{s.unmodeled.join('、')}</p>}
+  {s.values&&<><p>ngspice · 25 °C 标称模型，独立激励。电压 V，电流 A（电源流出为负），pp 为峰峰值，gain 为直流比。未验证真实器件、时序或容差。</p>
+  <table><thead><tr><th>节点 / 指标</th><th>测量</th><th>允许范围</th></tr></thead>
+   <tbody>{Object.entries(s.values).map(([k,v])=><tr key={k}><td>{k}</td><td>{+v.toPrecision(6)}</td><td>{s.limits?.[k].map(x=>+x.toPrecision(5)).join(' 至 ')}</td></tr>)}</tbody></table></>}
+  <p>候选按标称与封装筛选，尚未核准。请复核数据手册、脚序、额定值和库存。核价表不会自动采纳。</p>
+  <table><thead><tr><th>位号</th><th>标称 / 封装</th><th>候选型号</th><th>商城</th></tr></thead>
+  <tbody>{c.rows.map(a=><tr key={a.ref}><td>{a.ref}</td><td>{a.value} · {a.package}</td><td>{a.mpn||'待选'}</td>
+    <td>{a.url?<a target="_blank" rel="noopener noreferrer" href={a.url}>{a.code}</a>:a.code?a.code+' 停售':'未绑定'}</td></tr>)}</tbody></table>
+  <button onClick={()=>save('Checks_'+checks.digest.slice(0,12)+'.json',new Blob([JSON.stringify(checks,null,2)],{type:'application/json'}))}>下载联合检查报告</button>
+ </details>
+}
 const header='ref,value,package,pins,x,y,angle'
 const initial={width:40,height:30,qty:100,csv:header+'\n'}
 const blob=(s:string)=>new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))],{type:'application/octet-stream'})
@@ -74,12 +96,12 @@ export function CustomBoard({save}:Props){
   <fieldset disabled={busy} className="gen-form">
    <div className="pl-actions">{['RC 滤波','温湿度接口','双路指示开关'].map((x,i)=><button key={x} onClick={()=>example(i)}>{x}</button>)}
    <label>导入 CSV / JSON / .enet<input type="file" aria-label="导入网表" accept=".csv,.json,.enet" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void open(f)}}/></label></div>
-   <div className="gen-fields">{[['rc','RC 滤波'],['sensor','I²C 温湿度'],['led','指示驱动'],['uart','UART 引出']].map(([key,title])=><label key={key}>
+   <div className="gen-fields">{[['rc','RC 滤波'],['sensor','I²C 温湿度'],['led','指示驱动'],['uart','UART 引出'],['supply','电源 RC 滤波'],['thermistor','NTC 采样'],['sink','NMOS 开漏'],['rx5','5 V → 3.3 V 分压']].map(([key,title])=><label key={key}>
      <input type="checkbox" checked={mods.includes(key)} onChange={e=>G(e.target.checked?[...mods,key]:mods.filter(v=>v!==key))}/>{title}</label>)}
      <button disabled={!mods.length} onClick={()=>{
        if(spec.csv.trim()!==header&&!confirm('用模块组合替换当前接线和尺寸？'))return
        void invoke(async()=>{const r=await rpc({op:'custom',action:'modules',modules:mods});set({...r.spec,qty:spec.qty})})
-     }}>组合为接线表</button></div><p>模块组合通过 J1 外接 3.3 V 主机，UART 为逻辑电平。生成前请核对引脚和供电。</p>
+     }}>组合为接线表</button></div><p>基础模块经 J1 接主机。后四项经 J3 引出，需本机 ngspice。TX5 为 5 V 输入，RX33 仅限高阻接收。混合时 V33 共用同一电源，勿重复供电。</p>
    <div className="gen-fields">{(['width','height','qty'] as const).map((k,i)=><label key={k}>{['板宽 mm','板高 mm','数量'][i]}<input type="number" aria-label={k} value={spec[k]||''} onChange={e=>set({[k]:Number(e.target.value)})}/></label>)}
    <button className="cp-primary" onClick={run}>{busy?'正在处理…':'生成原理图与 PCB'}</button></div>
    <label>器件与连接表<textarea aria-label="器件与连接表" rows={8} spellCheck={false} value={spec.csv} onChange={e=>set({csv:e.target.value})}/></label>
@@ -91,6 +113,7 @@ export function CustomBoard({save}:Props){
   {(err||note)&&<div role="status" className={'pl-msg'+(err?' pl-error':'')}>{err||note}</div>}
   {res&&b&&<div className="pl-panel br">
     <div className="br-stats">{[['器件',b.parts.length],['焊盘',b.pads.length],['网络',Object.keys(b.nets).length],['过孔',b.vias.length],['本地未连',b.unconnected],['异网间距下界',b.minGap+' mm']].map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div>
+    <Diagnostics checks={res.checks} save={save}/>
     <nav>{['PCB','原理图','现货核价','导出与复核'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>T(t)}>{t}</button>)}</nav>
     <div hidden={tab!=='现货核价'}><Stock input={{op:'custom',action:'stock',spec}} save={save}/></div>
     {(tab==='PCB'||tab==='原理图')&&<>

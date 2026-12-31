@@ -6,7 +6,7 @@ BASE=Path(__file__).resolve().parent
 ROOT=BASE.parents[1]
 RC=ROOT/'product/rc1'
 DOWNLOAD='CostPilot_Delivery_Windows.zip'
-VERSION='1.6.0-preview.4+rfq.1'
+VERSION='1.6.0-preview.4+board.1'
 
 
 def sha(data):
@@ -34,7 +34,7 @@ def assets(site):
 def launch():
     text=(RC/'start.py').read_text('utf8')
     text=text.replace("VERSION = '1.0.0-rc.1'","VERSION = '"+VERSION+"'")
-    text=text.replace("'brain/OFFLINE_ONLY',","'brain/custom_board.py','brain/stock_quote.py','brain/delivery.py','brain/review_gerber.py','brain/pcb_router.py','brain/pcb_design.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
+    text=text.replace("'brain/OFFLINE_ONLY',","'brain/module_bench.py','brain/part_candidates.py','brain/board_quality.py','brain/custom_board.py','brain/stock_quote.py','brain/delivery.py','brain/review_gerber.py','brain/pcb_router.py','brain/pcb_design.py','brain/sheet_packages.py','brain/sheet_logic.py','brain/sheet_native.py','brain/planning.py','brain/intake.py','brain/intake_rules.py','brain/intake_files.py','brain/pdf_reader.zip','brain/intake_ocr.ps1',")
     text=text.replace("catalog['version']==VERSION","catalog['version']=='1.0.0-rc.1'")
     text=text.replace("    args = parser.parse_args()","    parser.add_argument('--intake-ai',action='store_true')\n    args = parser.parse_args()")
     text=text.replace("    os.environ.pop('DEEPSEEK_API_KEY',None)","    if not args.intake_ai or args.check or args.verify:\n        os.environ.pop('DEEPSEEK_API_KEY',None)")
@@ -98,7 +98,7 @@ def build(out,site):
         if not name.startswith('web/') and name!='brain/serve_studio.py':
             assert sha(data)==pin,name
         files[name]=data
-    for f in ('custom_board.py','stock_quote.py','delivery.py','review_gerber.py','pcb_router.py','pcb_design.py','sheet_packages.py','sheet_logic.py','sheet_native.py','planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
+    for f in ('module_bench.py','part_candidates.py','board_quality.py','custom_board.py','stock_quote.py','delivery.py','review_gerber.py','pcb_router.py','pcb_design.py','sheet_packages.py','sheet_logic.py','sheet_native.py','planning.py','intake.py','intake_files.py','intake_rules.py','intake_ocr.ps1'):
         files['brain/'+f]=(ROOT/'brain'/f).read_bytes()
     files['start.py']=launch()
     for path,content in files.items():
