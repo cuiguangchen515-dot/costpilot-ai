@@ -56,8 +56,10 @@ def check(selected,name,spec=None):
 
 def reject(spec,why,action='build'):
     r=request(spec,action)
-    assert r['status']=='BLOCKED' and why in r['reason'],r.get('reason','unexpected export')
-    assert 'archive' not in r and 'nativeFile' not in r
+    assert r['status']=='BLOCKED',f"{action}: expected BLOCKED, got {r['status']}"
+    assert not {'archive','nativeFile','checked','comparison'}.intersection(r),'blocked response returned an artifact'
+    assert why in r['reason'],f"{action}: expected {why!r}, got {r['reason']!r}"
+    print('BLOCKED',action,r['reason'],flush=True)
     return r['reason']
 
 def faults(live):
@@ -87,16 +89,20 @@ def faults(live):
                 ('R3,RS-03K4701FT','R3,1k','scl_low'),('R6,1k,','R6,36k,','led_on_a'),
                 ('R7,100R,','R7,1k,','tx_load'),('R8,100R,','R8,1k,','rx_load'),
                 ('C1,100n','C1,1u','bias1_pp_a'),('C3,100n','C3,1u','bias3_pp_a'),
-                ('J2,UART-HDR','J2,OTHER','型号')]:
+                ('J2,UART-HDR','J2,OTHER','J2 · 混合板器件模型不符')]:
+            assert mixed['csv'].count(token)==1,token
             reasons[why]=reject(dict(mixed,csv=mixed['csv'].replace(token,new)),why)
+        # These two gates must use an invalid RX divider regardless of loop order.
+        bad_rx=dict(spec,csv=spec['csv'].replace('R16,10k,','R16,36k,'))
         for action in ['verify','compare']:
-            reasons[action]=reject(wrong,'rx33_dc',action)
+            reasons[action]=reject(bad_rx,'rx33_dc',action)
+        assert len(reasons)==22,sorted(reasons)
     print('rejected',len(reasons),flush=True)
     return reasons
 
 if not __debug__:
     raise SystemExit('Do not disable assertions')
-for mode in ([a.only] if a.only else ['negative','small','large','mixed']):
+def run_mode(mode):
     if mode in ('negative','offline'):
         rows=faults(mode=='negative')
     elif mode=='mixed':
@@ -108,4 +114,17 @@ for mode in ([a.only] if a.only else ['negative','small','large','mixed']):
         rows=[check(k,'all' if n==4 else '-'.join(k)) for n in ((1,2) if mode=='small' else (3,4))
               for k in itertools.combinations(keys,n)]
     save(mode+'.json',rows)
-print('BOARD MODULE CHECK MATCH | review only | release=false')
+if __name__=='__main__':
+    failures=[]
+    for mode in ([a.only] if a.only else ['small','large','mixed','negative']):
+        try:
+            run_mode(mode)
+        except Exception as exc:
+            import traceback
+            traceback.print_exc()
+            failures.append(dict(mode=mode,error=str(exc)))
+    save('summary',dict(failures=failures,modes=[a.only] if a.only else ['small','large','mixed','negative'],
+                        release=False))
+    if failures:
+        raise SystemExit(1)
+    print('BOARD MODULE CHECK MATCH | review only | release=false')
