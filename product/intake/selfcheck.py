@@ -13,6 +13,12 @@ def check(spec,action,**fields):
     assert result['release'] is False
     return result
 def main():
+    import ast
+    for name,key in [('build.py','VERSION'),('install.py','VERSION'),('make_wheel.py','RUNTIME')]:
+        tree=ast.parse((home/name).read_text('utf8'))
+        pins=[ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign)
+              and any(isinstance(x,ast.Name) and x.id==key for x in n.targets)]
+        assert pins==[cb.de.VERSION], name+' review version mismatch'
     spec=dict(width=44,height=26,qty=100,csv=cb.HEADER+"""
 J1,INPUT,HDR2,IN GND,4,13,90
 R1,1k,0603,IN OUT,,,
