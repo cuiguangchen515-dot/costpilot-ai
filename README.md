@@ -1,30 +1,47 @@
-# CostPilot-AI · 从需求到可复查的嘉立创工程
+# CostPilot-AI
 
-## 1.6.0-preview.4+review.4 · 联合补验
+面向嘉立创 EDA 的低速双层小板评审工作台。从需求或接线表生成可回读工程，对同一块板的三档选料做含税费用复核。
 
-[测试方法与边界](product/intake/FOUR.md) · 上版 Muse 离线 16 项符合预期。本版增加 J1 共享供电、AHT20 典型偏差注入、物料与原生资料复核。24 组接线及放置输入中 10 组参考模型通过，14 组部分覆盖。报价、签收、客户验收仍是独立条件。模块组合需要 ngspice。
+**开发预览 1.6.0-preview.4+review.5**　｜　未发布　｜　尚未完成独立客户总验收　｜　release=false
 
-[复测说明](product/intake/JOINT_RUN.md) · 评审版。**release=false**，暂不用于采购和生产。
+## 全新克隆后运行
 
-从源码自检需 Python 3.11+、Node 24 和 npm。在仓库根目录运行 `python -I -B -X utf8 product/intake/verify.py`。首次构建需获取依赖。有源和布线扩展回归另需 ngspice，执行 `python -I -S -B -X utf8 product/intake/test_routes_active.py .`。分发包内运行 `python -I -S -B -X utf8 batch_review.py` 即可联合复测。
+在仓库根目录使用 Python 3.11 或更新版本。下列命令只依赖标准库，不下载依赖，不要求 Key。
 
-| 功能 | 可复核证据 | 判定 |
+```sh
+python -I -S -B -X utf8 product/intake/selfcheck.py
+```
+
+它实际生成并回读一个小板工程、校验归档、修改阻值、拒绝旧包和越界锁位，再确认缺报价时不能给出降本结果。预期 OFFLINE_CORE 的 checks 为 MATCH，quote 为 INCOMPLETE，open 为 47。这个样例未配置电气模型，simulation 为 NO_MODEL。该命令不启动图形界面、云端 AI 或原生编辑器。
+
+完整构建和组件测试需要 Python 3.11+、Node 24、npm。第一次需要联网安装构建依赖。运行 `python -I -B -X utf8 product/intake/verify.py`。组合电路还需要 ngspice 控制台，可用 NGSPICE_BIN 指定可信程序绝对路径。实际工作台由独立评审包提供，Windows 双击 CostPilot/Start.cmd，其他系统可从包内执行 `python -I -S -B -X utf8 CostPilot/start.py`。默认离线。官方 AI 只使用 DeepSeek，需本机安全配置并显式同意。请勿提交密钥、供应商原件或客户工程。
+
+## 验收表
+
+| 能力 | 可复查结果 | 仍需验证 |
 |---|---|---|
-| 资料导入 | 661c5c7，来源、编码器相位、约束保留 | 已在收尾分支 |
-| 方案规划 | 267888e，三档方案、修改与参数保留 | 已在收尾分支 |
-| 原理图与 PCB | e69b078，双层样本回读、V33 修复见本次增量 | 限定支持范围 |
-| 真实成本 | 三档 RC，8 个料号，缺同日含税原件 | INCOMPLETE，verifiedSavings=null |
-| 交付 | 八模块 E19B720DB6F3，工程与网表 MATCH，六张图可核 | 原图支持两轮各 126 项清零，飞线 0。待人工签收 |
-| 真实客户全流程 | 需全新项目及独立操作人 | 未启动 |
+| 资料导入与规划 | 需求字段、三档方案与修改有回归用例 | 新客户未见项目及真实界面操作 |
+| 工程生成 | 低速双层样例支持原理图与 PCB 回读，异常阻断 | 不保证任意来图自动布通 |
+| 核价 | 100 块同板比价、单据分项、逐位号分摊、回执复算 | 缺同日含税原件，verifiedSavings=null |
+| 原生交付 | 八模块 6 张图待签收。V33、九模块已有回读记录 | 后两板待独立 ERC、双轮 DRC、飞线及重开面板 |
+| 模型范围 | 24 组接线及尺寸输入，10 组参考模型 PASS，14 组 PARTIAL | 不能据此声明芯片内部精度、整板实测或可制造性 |
+| 分发 | wheel 开发包及文件清单本地校验 | 本提交远端 CI、客户验收及单独发布批准 |
 
-| 案例 | 入口与复测 | 已见结果及边界 |
+## 三个复核案例
+
+| 案例 | 操作 | 判据 |
 |---|---|---|
-| 100 块 RC 比价 | RFQ_RC 三表，执行 `python -I -S -B -X utf8 rc_live.py` | 低成本、均衡、高可靠性优先共 21 行。8 个 SKU 中 C116693 每档净需 200 件，其他各 100。未填凭证时须拒绝给出降本。 |
-| V33 失败板 | Cases/V33.csv，54 × 34 mm，温湿度、LED、UART | 原 4 次依次卡 GND、SDA、GND、V33。保持锁定和双层避让，切换接线顺序并允许接入同网其他点。修复后 14 器件、39 焊盘、14 过孔、未连接 0、内部最小间距 0.23 mm。该三模块组合没有完整仿真模型。 |
-| 九模块组合 | Cases/Nine.csv，66 × 34 mm，全部勾选。另单选反相器，将 R20 从 4.7k 改为 36k，预期阻断 | 32 器件、87 焊盘、33 过孔、未连接 0、内部最小间距 0.2103 mm。41 项参考量满足范围，含通用 NMOS 反相器 7 项。100 pF 负载，理想输入，非厂商器件保证。AHT20 无内部精度模型，保持 PARTIAL。 |
+| 100 块 RC 滤波 I²C | 按 [询价要求](product/intake/RFQ_FINAL.md) 核对三档，只有 C1 变化 | 每档 7 个位号，R1/R2 同料合计 200 件。缺单据或合计相差一分钱都不能结算 |
+| V33 历史阻塞 | 运行 `python -I -S -B -X utf8 product/intake/test_route_failures.py .` | 首四次依次卡 GND、SDA、GND、V33。允许同网树接入后 39 焊盘、14 过孔、未连接 0。供电参考 29 项，含传感器仍 PARTIAL |
+| 九模块组合 | 运行 `python -I -S -B -X utf8 product/intake/test_routes_active.py .` | 87 焊盘、33 过孔、41 项参考量。反相器错值应阻断。未取得独立原生面板证据 |
 
-历史记录见下文，旧状态以对应构建为准。
+## 能力边界与复验
 
+CLI 提供 9 个固定规格电路族。模块组合与自定义接线是另外两种输入方式。接线入口仅限已支持封装、2–40 个器件、最多 150 焊盘，矩形板框边长 18–90 mm、面积最多 5000 mm²。超出上述输入限制直接拒绝。未覆盖的电气模型标记 NO_MODEL 或 PARTIAL。内部检查不代替嘉立创 ERC/DRC、阻抗、等长、高速、热分析或生产签核。四层、六层不在本版通用交付范围。
+
+[统一复验流程](product/intake/MUSE.md) · [传感器替代边界](product/intake/AHT20_Compatibility.md) · [发布说明草稿](product/intake/PREVIEW_NOTES.md)
+
+<details><summary>旧版说明与历史样本，仅作追溯</summary>
 
 ## 联合收尾 · 1.6.0-preview.4+review.2
 
@@ -262,3 +279,5 @@ npm run dev -- --host 127.0.0.1
 ## 许可与贡献
 
 原创程序采用 [MIT](LICENSE)。第三方库资料、裁剪的 KiCad 几何和示例数据见[来源与许可范围](docs/third-party.md)。请提交可复现的用例、预期结果和实际结果。请勿上传密钥、私人工程或账号截图。
+
+</details>

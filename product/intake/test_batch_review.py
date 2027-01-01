@@ -22,9 +22,9 @@ class BatchTests(unittest.TestCase):
                 self.assertEqual(cwd.parent,Path(env['TMPDIR']))
                 self.assertNotIn('LCSC_MCP_TOKEN',env)
                 self.assertNotIn('DEEPSEEK_API_KEY',env)
-                if name=='make_wheel.py':
-                    self.assertEqual(Path(cmd[9]),cwd.parent)
-                    self.assertTrue(Path(cmd[9]).is_dir())
+                if name=='release_preview.py':
+                    self.assertEqual(Path(cmd[9]),cwd.parent/'wheel-audit')
+                    self.assertFalse(Path(cmd[9]).exists())
                     if fault=='timeout':raise subprocess.TimeoutExpired(cmd,10,output=b'partial')
                 rc=0
                 if name=='finish_review.py':
@@ -54,16 +54,16 @@ class BatchTests(unittest.TestCase):
                 self.assertIs(summary['release'],False)
                 self.assertIsNone(summary['verifiedSavings'])
                 if fault=='timeout':
-                    raw=z.read('make_wheel.py.log')
+                    raw=z.read('release_preview.py.log')
                     self.assertIn(b'TimeoutExpired',raw)
                     self.assertIn(b'partial',raw)
-                    self.assertEqual(summary['failedTasks'],['make_wheel.py'])
+                    self.assertEqual(summary['failedTasks'],['release_preview.py'])
             self.assertEqual(result,int(bool(fault)))
             if fault=='install':
                 self.assertEqual(calls,['install.py'])
             else:
-                self.assertEqual(len(calls),18)
-                self.assertEqual(len(set(calls)),18)
+                self.assertEqual(len(calls),19)
+                self.assertEqual(len(set(calls)),19)
                 self.assertIn('CostPilot/start.py',calls)
                 self.assertEqual(calls[-1],'finish_review.py')
     def test_scratch_and_summary(self):self._exercise()

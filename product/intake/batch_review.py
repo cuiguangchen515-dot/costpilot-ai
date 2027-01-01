@@ -13,9 +13,10 @@ def clean_log(raw,scratch,out):
     return text.encode('utf8')
 
 def plan_jobs(out,scratch):
-    jobs=[('install.py',),('test_rc_live.py',),('make_wheel.py','CostPilot',scratch),
+    jobs=[('install.py',),('test_rc_live.py',),
+          ('release_preview.py','CostPilot',Path(scratch)/'wheel-audit'),
           ('test_custom.py','CostPilot','-v'),('test_routes_active.py','CostPilot'),
-          ('test_supply_matrix.py','CostPilot',out/'supply.json'),('four_checks.py',),
+          ('test_supply_matrix.py','CostPilot',out/'supply.json'),('four_checks.py',),('test_route_failures.py','CostPilot'),
           ('CostPilot/start.py','--check'),('test_aht20.py','CostPilot','-v'),('test_finish_review.py','-v'),
           *guard.TASKS,('switch_rehearsal.py',out/'switch.zip'),
           ('review_flow.py',out/'divider.zip','--require-spice'),('finish_review.py',)]
