@@ -30,6 +30,7 @@ if __name__=='__main__':
         py(t/'wheel-install/costpilot_ai/__main__.py','--verify')
         py(root/'start.py','--check')
         py(base/'test_aht20.py',root)
+        py(base/'test_field.py')
         py(base/'test_part_review.py',root)
         py(base/'test_modules.py',root,t/'module-results','--only','offline')
         # External quote tools use blank fixtures only. Never copy customer originals to CI.

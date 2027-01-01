@@ -9,5 +9,8 @@
   "ci_windows": "NOT_RUN",
   "ci_ubuntu": "NOT_RUN",
   "native_v33": "NOT_RUN",
-  "native_nine": "NOT_RUN"
+  "native_nine": "NOT_RUN",
+  "synthetic_trial": "NOT_RUN",
+  "schematic_pcb_cross_probe": "NOT_RUN",
+  "edited_project_old_archive_invalid": "NOT_RUN"
 }

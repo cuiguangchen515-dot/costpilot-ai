@@ -1,43 +1,69 @@
-# CostPilot-AI · Muse 统一复验
+# CostPilot-AI · Muse 修复复验
 
-2027-01-01　｜　候选 1.6.0-preview.4+review.5　｜　仅供评审
+2027-01-01 ｜ 1.6.0-preview.4+review.6 ｜ release=false
 
-本次一次接收、一次回传。三类结果分别登记。未知、未运行、条件通过、内部回读和界面模拟均不能写成实机或客户验收通过。请勿合入 main、打标签、发 Release、上传 PyPI、购买元件或修改已验证的原工程。
+**先看 00_复核结论.md，再按下列顺序测试。** 同一包只回传一次，CI、操作记录、原生证据、真实成本分别判定。严禁合并 main、发布、上 PyPI 或替客户下单。保留上轮原件，使用新目录。
 
-## 第一步　离线回归
+## 1　核源码与 CI
 
-将原包解压到短路径，备好 Python 3.11+ 和 ngspice 控制台。保持原目录干净，私件与现场截图都放在外面。Windows 双击 `00_Run_All.cmd`，也可在解压目录运行 `python -I -S -B -X utf8 batch_review.py`。默认不连接账号。
+按 Source/README.txt 核验增量，只推指定新审核分支。确认远端 SHA、树、Windows offline 和 Ubuntu passive-check 两个结果都属于本轮 HEAD。给出两个 job 链接，失败时保留首个失败步骤和原始断言。旧版 CI 和 Windows 上的命令复跑不能代替本轮云端结果。根因见 ROOT_CAUSE.md。
 
-本版共 19 项。18 项应返回 0，空白资料的 finish_review.py 必须返回 2，failedTasks 应为空。即使 softwarePass 为 true 也只说明软件回归符合预期。失败时保留同级 CostPilot-Check-* 下的原始日志。上版 18 项回执不通用。
+## 2　离线复跑
 
-## 第二步　工作台与核价
+用短路径解压到空目录，准备 Python 3.11+ 和 ngspice 控制台。Windows 双击 00_Run_All.cmd，或执行 `python -I -S -B -X utf8 batch_review.py`。保留新生成的同级 CostPilot-Check-* 目录。20 个任务中 19 个应返回 0，空白凭证下 finish_review.py 必须返回 2。核对 failedTasks=[]、softwarePass=true，确认 test_modules.py.log 出现 C3 measured、rejected 22。不把这个结果当作用户验收。
 
-1. 另复制一份私有工作副本。Windows 双击副本里的 CostPilot/Start.cmd。请独立选一块从未给开发者看过且已脱敏的双层低速板。用 CSV 或 .enet 导入，核对板框、位号、网络和锁位，生成并下载原理图和 PCB，重读评审包。通过浏览器实际操作记录界面和后端响应。无合适项目时填 NOT_RUN。此项是独立试用，真实客户总验收尚未启动。
-2. 用明确的原值和新值修改一处 R/C，核对新工程和新询价表。重新导入前一版评审包，必须拒绝。另试单端网络、锁位超框和缺 ngspice。失败时不得下载本次无效工程。工作副本的 Customer 目录也支持脱敏输入与 request.json，运行 04_Joint.cmd 输出改动前后文件和回读结果。仅标记 REHEARSAL_ONLY。
-3. 仅 Supplier 内的独立询价附件面向供应商。只询价不下单。未经授权不要发送。100 块、38 × 25 mm、两层、三个互斥方案，每个方案 7 个位号。C1 之外不换料。工艺、交期和地区待供应商确认并逐档一致。查阅 Precheck/Quote47.csv 和 Precheck/Panel53.csv。
-4. 收到真实原件后，在私有副本 Inbox 填 stock.csv、fees.csv。按询价附件填写 charges.csv 并放到 Inbox/proof 中，三档 fees.csv 的原件字段均须引用它和供应商原始单据，例如 `charges.csv|pcb.pdf|smt.pdf`。原件名使用小写英文、数字、下划线或短横线。不得用模拟报价或商城未明确含税的公示价填表。工程审核人逐位号确认 RFQ_RC/parts.csv 的兼容性。供应商回件不能替代人工兼容性核准。
-5. 运行 02_Review.cmd，打开最新 Review-* 目录内的 index.html。无原件预期 INCOMPLETE、verifiedSavings=null。报价齐全后逐项核算实购数、阶梯和单价，对照 source-lines.csv 与 compare.csv 的位号及链接。每档 R1/R2 合并 200 件再加一次备损。按起订与包装向上取整，行金额四舍五入到分。整批合计包含物料、板费、贴片与插件、运费，以及开机、钢网、测试和其他杂费。共用料金额应一致。
-6. 仅在真实凭证齐全且有权核图时，在工作台网表画板导入 RFQ_RC/input.json，进入现货核价，导入刚生成的 proof.zip。按原件核实后由实际复核者本人登记并下载 cost-review.json，放在工作副本 Signed 目录，再运行 02_Review.cmd。重新复算均衡减低成本，单位为整批人民币分。改价、换原件、跨日、伪造差价、少一项分摊都应阻断。若跨环境重打包导致哈希变化，请对新生成的同一 ZIP 重新核图。回执只是人工声明，不认证签署人或供应商身份。采购授权和发布状态始终为 false。
-7. 公开原件缺口与签收分开。53 行器件台账要求手册原始 PDF、页码、摘要、电气、封装、脚序、日期及审核人。停售和未定规格不能签收。详见 AHT20_Compatibility.md。
-
-## 第三步　独立分支、CI 与分发
-
-用 Source/README.txt 核验增量历史和目标 SHA。仅由 Muse 使用既有 Deploy key 将核验后的提交推送到指定的新分支，禁止强推和合并。另从该分支全新克隆，运行 README 第一条命令及完整构建测试，记录两个 CI job 的链接和实际状态。工作副本内可执行 `python -I -S -B -X utf8 release_preview.py CostPilot ../preview-out`，目录须未存在。检查预览 wheel 的 RECORD、安装与启动。未运行填 NOT_RUN。
-
-## 第四步　嘉立创原生复验
-
-只使用 Cases 中 CP_GEN_7A4BFE40467E（V33）和 CP_GEN_58A4EA701DF4（九模块）的独立副本。请勿重画原 RC 板或改动原工程。记录编辑器版本、导入警告、工程名和时间。每板核对 ERC、首轮 126 项 DRC、保存并关闭原理图和 PCB 两标签、同工程重开、第二轮 126 项 DRC 和飞线数。面板看不完整或检查项数未知则写 UNKNOWN。导出 .enet 和 .epro2 留在私有目录，用工作台对照相同输入回读。已有历史导出不能代替新面板。
-
-在本次 CostPilot-Check-* 下建 V33、Nine 两个目录，分别放 6 张完整原始 PNG，文件名为 erc.png、first.png、closed.png、reopened.png、second.png、nets.png。不得把单独 PCB 渲染图作为面板。复验图必须使用实际新时间。可用 `python -I -S -B -X utf8 native_receipt.py V33 ../CostPilot-Check-实际目录/V33 --out ../V33.html` 做人工核图，九模块改用 Nine。八模块另有私有核图页，保持待人工签收。
-
-## 最后　只回传一份
-
-将 field.template.json 复制到本次 CostPilot-Check-* 目录，命名为 field.json。仅填写 OBSERVED、BLOCKED、INCOMPLETE、UNKNOWN 或 NOT_RUN。OBSERVED 只表示有现场记录。请在回复文字中附 GitHub 分支、提交哈希、CI 链接及现场异常。不要发 Key、私钥、账号资料和未脱敏客户材料。
-
-从干净包根目录执行下行命令，把目录名换成本次实际值。
+下面所有命令在干净解压目录执行。用实际的同级目录替换 ../CHECK。所有现场材料均保存在该目录内。不要改包内文件。可先只生成空白表和本次样例。
 
 ```text
-python -I -S -B -X utf8 muse_collect.py ../CostPilot-Check-实际目录 ../Muse_return_CostPilot.zip
+python -I -S -B -X utf8 field_session.py ../CHECK --prepare
 ```
 
-回传只收离线日志包、受限的现场记录和符合要求的两组六图。缺图登记为 INCOMPLETE，登记齐全仍为 PENDING_HUMAN。若只有离线结果或收集失败，直接回传 Muse_return_Offline.zip 并说明现场缺口。不要把原生私图或整份验收包推入公开仓库。
+## 3　必跑真实浏览器工作台，缺任一项列缺口
+
+```text
+python -I -S -B -X utf8 field_session.py ../CHECK
+```
+
+打开终端打印的本机地址，进入「网表画板」。使用同一会话，按下表逐个导入新目录下的 JSON。该入口使用随包真实前后端，只给本次合成样本记时间、操作名、状态和归档摘要。不会记录请求正文或真实客户资料。随包 test_field.py 是接口单测，不能替代此项。
+
+| 次序 | 实操 | 核验 |
+|---|---|---|
+| 1 | 导入 A.json，生成，切换 PCB / 原理图，高亮 CH_A 与 CH_B，查看现货核价。到「导出与复核」下载工程与评审包，后者保存为 A.zip | 两个三针接口、两路滤波、6 个位号，R22 为 3.3k。未匹配仿真模型应保留 NO_MODEL。不得承诺成本或电气精度 |
+| 2 | 在「复核本次原包」选 A.zip | 回读一致 |
+| 3 | 导入 B.json 或仅将 R22 改成 6.8k，再生成并保存 B.zip | 旧展示失效，板框、数量与网络不变，工程和询价指纹更新 |
+| 4 | 保持 B 输入，用「复核本次原包」选择 A.zip | 拒绝旧版。不要使用「跨环境比对内容」代替这个步骤 |
+| 5 | 同一入口选择 B.zip | 新包回读一致 |
+| 6 | 导入 Open.json，点生成 | 明示单端网络 LOST，不得出现本次可下载工程或显示旧板冒充 |
+| 7 | 导入 Lock.json，点生成 | 明示锁位间距不足，禁止本次导出 |
+
+每一步查看工作台提示和终端，确认 events.jsonl 持续落盘。缺失事件不推定成功。发生异常保留原始记录并说明。不要把 A.zip 或 B.zip 放进原生证据目录。操作结束 Ctrl+C 停止本地服务。
+
+**陌生项目另验。** 本轮试题是首次准备时随机生成的双路采样接口板，属于合成盲测。另请使用独立选取且从未参与开发的脱敏项目，记录资料导入、板框、生成、核价状态、指定改值、更新、回读和异常行为。仅真实独立项目完成后才能把 independent_project 记为 OBSERVED。无项目记 NOT_RUN。不得将合成测试当作陌生客户总验收。不要上传客户文件、浏览器存储或 HAR。
+
+## 4　两板原生证据，只在副本操作
+
+V33 对应 CP_GEN_7A4BFE40467E，Nine 对应 CP_GEN_58A4EA701DF4。上轮现场报告为 V4.1.128 两板全零，但收到的 ZIP 未包含原图、.enet 或 .epro2。优先找回当时保存重开后的导出文件及同期记录。无法确认同次来源时请按同一工程重测，不能复制 Cases 输入冒充返回件。两板各任选一条，能提供两类时一起保留。
+
+- 路径 A。每板做 ERC、首轮 DRC、保存、关闭原理图和 PCB 两标签、同项目重开、第二轮 DRC、飞线检查。使用系统截图工具将完整窗口实际另存为 PNG，依次在 ../CHECK/V33 或 ../CHECK/Nine 内命名 erc.png、first.png、closed.png、reopened.png、second.png、nets.png。每张保存后切到文件管理器查看尺寸并重开确认。云端截图必须真正下载到跑脚本的文件系统。必须同时看清工程名、对应计数和检查范围。截图含账号隐私时选路径 B。
+- 路径 B。将同次保存重开的真实工程和网表下载到相应目录，固定命名 reopened.epro2、reopened.enet。填该目录 counts.json，保留 project。editor 填实际版本，observedAt 填带时区的 ISO 8601 实际观察时间。erc 依次填写致命、错误、警告、信息的数量。first 和 second 分别填写 [检查项总数,问题总数]，每轮标准均为 126 项与 0 问题。airwires 填飞线整数。saved、bothTabsClosed、reopenedSame 分别记录是否保存、两标签是否均已关闭、是否同工程重开一致，使用 true 或 false。不明填 null。未经观察不得补写零值。两次检查之间不得改板。
+
+路径 B 校验工程绑定、原理图页、PCB 记录、网络与网表属性和逐脚连接。计数仍属操作者现场声明，导出件自身不能证明 DRC 结果。原件与输入字节相同会单列，须人工确认导出来源。重复照片、跨板文件、实测不合格须保留异常。两种路径收齐后最多为 PENDING_HUMAN。
+
+## 5　报价和回传
+
+只有 Supplier 内的独立附件用于询价，未经授权请勿外发。书面原件未齐，保留 INCOMPLETE、verifiedSavings=null。真实回件的处理步骤如下。
+
+1. 收到真实原件后，在私有副本 Inbox 填 stock.csv、fees.csv。按询价附件填写 charges.csv 并放到 Inbox/proof 中，三档 fees.csv 的原件字段均须引用它和供应商原始单据，例如 `charges.csv|pcb.pdf|smt.pdf`。原件名使用小写英文、数字、下划线或短横线。不得用模拟报价或商城未明确含税的公示价填表。工程审核人逐位号确认 RFQ_RC/parts.csv 的兼容性。供应商回件不能替代人工兼容性核准。
+2. 运行 02_Review.cmd，打开最新 Review-* 目录内的 index.html。无原件预期 INCOMPLETE、verifiedSavings=null。报价齐全后逐项核算实购数、阶梯和单价，对照 source-lines.csv 与 compare.csv 的位号及链接。每档 R1/R2 合并 200 件再加一次备损。按起订与包装向上取整，行金额四舍五入到分。整批合计包含物料、板费、贴片与插件、运费，以及开机、钢网、测试和其他杂费。共用料金额应一致。
+3. 仅在真实凭证齐全且有权核图时，在工作台网表画板导入 RFQ_RC/input.json，进入现货核价，导入刚生成的 proof.zip。按原件核实后由实际复核者本人登记并下载 cost-review.json，放在工作副本 Signed 目录，再运行 02_Review.cmd。重新复算均衡减低成本，单位为整批人民币分。改价、换原件、跨日、伪造差价、少一项分摊都应阻断。若跨环境重打包导致哈希变化，请对新生成的同一 ZIP 重新核图。回执只是人工声明，不认证签署人或供应商身份。采购授权和发布状态始终为 false。
+4. 公开原件缺口与签收分开。53 行器件台账要求手册原始 PDF、页码、摘要、电气、封装、脚序、日期及审核人。停售和未定规格不能签收。详见 AHT20_Compatibility.md。
+
+在 ../CHECK/field.json 逐项记录 OBSERVED、INCOMPLETE、UNKNOWN、BLOCKED 或 NOT_RUN。synthetic_trial 只记合成样例。edited_project_old_archive_invalid 指旧评审包被拒，edited_project_old_quote_invalid 指实际旧报价被拒，两者分开。界面高亮核对、异常无导出需操作者本人观察。CI 每项都要另附链接和实际结论。
+
+```text
+python -I -S -B -X utf8 muse_collect.py ../CHECK ../Muse_return_CostPilot_Fix.zip
+```
+
+脚本写入后会重读 ZIP 并列出实际成员，不能覆盖旧包。逐个核对 receipt.json、Muse_return_Offline.zip、events.json 以及两板相应的六图或 reopened.epro2、reopened.enet、counts.json。若面板不全，工具只收整套六图。缺一份导出时不会打包孤立的另一份。请先补齐再用新文件名重新收集。退出码 2 表示已收集但仍有缺项或阻断，保留该 ZIP，说明缺口。0 只表示待人工复核。不能只回离线小包并声称原件齐全。
+
+**随附文字** 请给出分支、HEAD、两个 CI 链接，7 步操作及异常提示、真实独立项目是否执行、两板采用的证据路径与实际结果、报价状态和未完成事项。勿上传账号、密钥、未经脱敏的客户材料。不要将回传 ZIP 推送到公开仓库。

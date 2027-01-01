@@ -2,7 +2,7 @@
 
 面向嘉立创 EDA 的低速双层小板评审工作台。从需求或接线表生成可回读工程，对同一块板的三档选料做含税费用复核。
 
-**开发预览 1.6.0-preview.4+review.5**　｜　未发布　｜　尚未完成独立客户总验收　｜　release=false
+**开发预览 1.6.0-preview.4+review.6**　｜　未发布　｜　尚未完成独立客户总验收　｜　release=false
 
 ## 全新克隆后运行
 
@@ -39,7 +39,7 @@ python -I -S -B -X utf8 product/intake/selfcheck.py
 
 CLI 提供 9 个固定规格电路族。模块组合与自定义接线是另外两种输入方式。接线入口仅限已支持封装、2–40 个器件、最多 150 焊盘，矩形板框边长 18–90 mm、面积最多 5000 mm²。超出上述输入限制直接拒绝。未覆盖的电气模型标记 NO_MODEL 或 PARTIAL。内部检查不代替嘉立创 ERC/DRC、阻抗、等长、高速、热分析或生产签核。四层、六层不在本版通用交付范围。
 
-[统一复验流程](product/intake/MUSE.md) · [传感器替代边界](product/intake/AHT20_Compatibility.md) · [发布说明草稿](product/intake/PREVIEW_NOTES.md)
+[电气校验优先级与复现](product/intake/ROOT_CAUSE.md) · [统一复验流程](product/intake/MUSE.md) · [传感器替代边界](product/intake/AHT20_Compatibility.md) · [发布说明草稿](product/intake/PREVIEW_NOTES.md)
 
 <details><summary>旧版说明与历史样本，仅作追溯</summary>
 
