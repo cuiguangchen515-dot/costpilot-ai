@@ -61,8 +61,53 @@ def number(ref, value):
     need(1e-12<=v<=.001 if cap else 1<=v<=1e7,ref+' · 超出模型范围')
     return v
 
+def host_rail(keys,v,deck,metric):
+    """One connected J1 fixture, in addition to the isolated fault probes.
+    All values come from the pin-validated netlist. No layout parasitics.
+    """
+    deck.extend(['Vfeed ext 0 sin(3.3 10m 1k)','Rfeed ext rail .35',
+                 f"Cboard rail 0 {v['C1']}",'Vmeter rail load 0'])
+    # A 1 GΩ path represents the unloaded host connector.
+    deck.append('Rprobe load 0 1G')
+    if 'rc' in keys:
+        deck.extend(['Eain sig 0 rail 0 .5',f"Rin sig filtered {v['R1']}",
+                     f"Cin filtered 0 {v['C2']}"])
+        metric('board_filtered_pp','pp','v(filtered)',.0076,.0093)
+        metric('board_filtered_dc','avg','v(filtered)',1.63,1.67)
+    if 'sensor' in keys:
+        # Bounded current scenario, not a silicon model. Two open drains.
+        deck.extend([f"Cbypass load 0 {v['C3']}",
+                     'Idevice load 0 pulse(1u 800u 4m 10u 10u 9m 20m)',
+                     '.model bus_sw SW(Ron=30 Roff=1G Vt=1.6 Vh=0.1)'])
+        for r,n,delay in [('R2','data',5),('R3','clk',6)]:
+            deck.extend([f'R{n} load {n} {v[r]}',f'C{n} {n} 0 100p',
+                         f'Vctl{n} ctl{n} 0 pulse(0 3.3 {delay}m 1u 1u 4m 20m)',
+                         f'S{n} {n} 0 ctl{n} 0 bus_sw'])
+            metric('board_'+n+'_low','max',f'v({n})',0,.1,7,8)
+            metric('board_'+n+'_high','min',f'v({n})',3.24,3.35)
+    if 'led' in keys:
+        deck.extend(['Ectrl control 0 en 0 1',f"Rctrl control gate_b {v['R4']}",
+                     f"Rdown gate_b 0 {v['R5']}",f"Rled load anode {v['R6']}",
+                     'Dled anode cathode red','Mled cathode gate_b 0 0 ledn W=100u L=1u'])
+        metric('board_led_on','max','v(cathode)',-.01,.06)
+        metric('board_led_off','min','v(cathode)',1,3.4,3,5)
+    if 'uart' in keys:
+        for ref,n in [('R7','txb'),('R8','rxb')]:
+            deck.extend([f'Vstim{n} stim{n} 0 pulse(0 1 8m 1u 1u 10m 20m)',
+                         f'B{n} drv{n} 0 v=v(rail)*v(stim{n})',f'R{n} drv{n} {n} {v[ref]}',
+                         f'Rterm{n} {n} 0 10k',f'Cline{n} {n} 0 100p'])
+            metric('board_'+n+'_low','max',f'v({n})',-.01,.01,3,7)
+            metric('board_'+n+'_high','min',f'v({n})',3.24,3.29)
+    metric('board_rail_min','min','v(rail)',3.27,3.30,2,16)
+    metric('board_rail_max','max','v(rail)',3.30,3.32,2,16)
+    metric('board_rail_pp','pp','v(rail)',.018,.026,2,16)
+    metric('board_feed_peak_a','min','i(vfeed)',-.005,-.000004,2,16)
+    # Use an integer number of cycles, spanning simultaneous sensor + LED load.
+    nominal=(.0015 if 'led' in keys else 0)+(.0008 if 'sensor' in keys else 0)
+    metric('board_draw_a','avg','i(vmeter)',nominal*.80-2e-6,nominal*1.2+2e-6,10.5,12.5)
+
 def legacy_bench(by, remaining, module_rows, deck, metric):
-    """Characterize host-side loads only on the tagged combination board."""
+    """Characterize host-side loads only after identifying a supported J1 contract."""
     ports=by.get('J1',{}).get('map',{}).values()
     keys=[key for key,signals,refs in (
         ('rc',{'AIN','FILT'},{'R1','C2'}),('sensor',{'SCL','SDA'},{'U1','R2','R3','C3'}),
@@ -133,6 +178,8 @@ def legacy_bench(by, remaining, module_rows, deck, metric):
             deck.extend([f'V{n} {n} 0 3.3',f'{ref} {n} {n}load {values[ref]}',
                          f'Rload{n} {n}load 0 10k'])
             metric(n+'_load','avg',f'v({n}load)',3.263,3.271)
+    if "J3" not in by:
+        host_rail(keys,values,deck,metric)
     return keys,other,interfaces
 
 def generate(parts,module_rows=None):
@@ -145,11 +192,23 @@ def generate(parts,module_rows=None):
     # Treat a changed tag as a damaged board when both original resistors /
     # driver and connector signal names remain. Avoid reserving arbitrary CP- names.
     known_ports={'AVDD','TEMP','DOUT','RX33','INV'}
-    if not tagged and not (edited and known_ports.intersection(by.get('J3',{}).get('map',{}).values())):
-        return None
-    keys=[k for k,v in GROUPS.items() if v[0] in label[3:]]
-    expected=group(keys)
-    need(keys and label==expected[0][1],'J3 · 仿真模块标识不完整，请重新组合')
+    extended=tagged or (edited and known_ports.intersection(by.get('J3',{}).get('map',{}).values()))
+    if extended:
+        keys=[k for k,v in GROUPS.items() if v[0] in label[3:]]
+        expected=group(keys)
+        need(keys and label==expected[0][1],'J3 · 仿真模块标识不完整，请重新组合')
+    else:
+        j=by.get('J1',{})
+        ports=set(j.get('map',{}).values())
+        signals={'AIN','FILT','SDA','SCL','TX','RX','EN'}
+        if not (module_rows and signals.intersection(ports) and
+                (j.get('value')=='HOST' or
+                 ({'V33','GND'}<=ports and 'C1' in by and any(
+                   ref in by and net in by[ref]['map'].values() and net in ports
+                   for ref,net in [('R1','AIN'),('R4','EN'),('R7','TX'),('R2','SDA')])))):
+            return None
+        need('J3' not in by,'J3 · 额外接口超出基础模型')
+        keys,expected=[],[]
     vals={}
     for ref,val,pkg,pins in expected:
         a=by.get(ref)
@@ -213,9 +272,10 @@ def generate(parts,module_rows=None):
         deck.append('.meas tran inv_rise trig v(inv) val=0.99 rise=1 td=9m targ v(inv) val=2.31 rise=1 td=9m')
         limits['inv_rise']=[3.0e-7,5.2e-7]
     old,other,interfaces=legacy_bench(by,other,module_rows,deck,metric)
+    if not extended:need(old and not other,'J1 · 基础模块负载不完整或存在额外负载')
     if 'sensor' in old:
         limits.update(sda_rise=[3.0e-7,5.0e-7],scl_rise=[3.0e-7,5.0e-7])
-    interfaces['J3']='组合模块引脚与理想激励边界'
+    if extended:interfaces['J3']='组合模块引脚与理想激励边界'
     return keys+old,other,interfaces,'\n'.join(deck+['.tran 2u 16m','.end','']),limits
 
 def simulate(board,module_rows=None):

@@ -72,9 +72,13 @@ def faults(live):
                          ('CP-T','CP-X','标识'),('CP-T','USER','标识'),('R17,20k,0603','R17,20k,0805','脚序')]:
         reasons[bad]=reject(dict(spec,csv=spec['csv'].replace(orig,bad)),why)
     old=cb.modules(['rc'])
-    res=request(old)
-    assert res['checks']['simulation']['status']=='NO_MODEL'
-    assert res['checks']['simulation']['electricalPass'] is False
+    with patch.dict(os.environ,NGSPICE_BIN='missing-engine'):
+        reject(old,'ngspice')
+    if live:
+        assert request(old)['checks']['simulation']['status']=='PASS'
+    unrelated={k:v for k,v in cb.EXAMPLES[0].items() if k!='title'}
+    sim=request(unrelated)['checks']['simulation']
+    assert sim['status']=='NO_MODEL' and sim['electricalPass'] is False
     for value,pkg in [('90k','GEN_0603'),('10k','GEN_0402'),('10K','GEN_0603')]:
         assert cb.catalog.suggest(dict(ref='R1',package=pkg,value=value))['status']=='UNBOUND'
     assert cb.catalog.suggest(dict(ref='U1',package='GEN_AHT20',value='AHT20'))['status']=='LIFECYCLE_HOLD'

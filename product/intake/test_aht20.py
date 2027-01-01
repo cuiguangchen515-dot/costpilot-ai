@@ -6,6 +6,12 @@ import aht20_model as m
 from intake_files import InputError
 
 class Tests(unittest.TestCase):
+    def test_reference_injection(self):
+        report=m.accuracy_sweep()
+        self.assertIs(report['siliconVerified'],False)
+        self.assertEqual(len({row['frame'] for row in report['cases']}),9)
+        for x,y in [(-.31,0),(.31,0),(0,2.1),(0,-2.1)]:
+            with self.assertRaisesRegex(InputError,'REFERENCE_BAND'):m.accuracy_vector(x,y)
     def test_fixed_frame_and_polynomial(self):
         self.assertEqual(m.crc8(b'123456789'),0xf7)
         self.assertEqual(m.decode(bytes.fromhex('18 80 00 06 00 00 23')),(25,50))

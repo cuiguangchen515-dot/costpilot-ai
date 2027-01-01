@@ -69,6 +69,20 @@ def exercise(temp=25,rh=50):
     return dict(inputC=temp,inputRH=rh,decodedC=round(tc,5),decodedRH=round(h,5),
                 frame=frame.hex(' '),crc8=frame[-1],busy=busy)
 
+def accuracy_vector(bias_c,bias_rh):
+    """Inject a known offset before encoding. A typical envelope, not a pass bin."""
+    row=exercise(25+bias_c,50+bias_rh)
+    t,h=decode(bytes.fromhex(row['frame']))
+    need(abs(t-25)<=.3+100/SCALE and abs(h-50)<=2+50/SCALE,'AHT20_REFERENCE_BAND')
+    return dict(biasC=bias_c,biasRH=bias_rh,decodedC=row['decodedC'],
+                decodedRH=row['decodedRH'],frame=row['frame'])
+
+def accuracy_sweep():
+    return dict(scope='TYPICAL_ERROR_INJECTION',siliconVerified=False,
+                referenceC=25,referenceRH=50,supplyV=3.3,condensing=False,
+                typicalC=.3,typicalRH=2,quantizationBits=20,
+                cases=[accuracy_vector(t,h) for t in (-.3,0,.3) for h in (-2,0,2)])
+
 def dynamic_step(temp0,rh0,temp1,rh1,seconds,tau_c):
     """Equivalent first-order temperature and moisture response, A5 p.2.
     tau_c is an explicitly selected scenario, not a fitted die constant.
@@ -159,7 +173,7 @@ def assess(board):
         rows.append(dict(ref=a['ref'],clearance=clearance,cap=near[1] if near else None,
                          distanceMm=round(near[0],3) if near else None,pullups=pullups,issues=issues))
     return dict(profile='AHT20 A5',address='0x38',scope='CALIBRATED_BEHAVIOR_ONLY',
-                protocol='PASS',transient=transient(),hardware='REVIEW' if any(r['issues'] for r in rows) else 'NOMINAL_ONLY',
+                protocol='PASS',accuracy=accuracy_sweep(),transient=transient(),hardware='REVIEW' if any(r['issues'] for r in rows) else 'NOMINAL_ONLY',
                 timelineMs=[100,110,189,191],trigger='ac 33 00',devices=rows,
                 vectors=[exercise(t,h) for t,h in ((-40,0),(0,33.25),(25,50),(42.375,76.5),(85,100))],
                 release=False)

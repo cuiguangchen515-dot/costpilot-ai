@@ -4,19 +4,19 @@
 
 ## 一次检测
 
-本包已修复跨平台工程比对和无参数入口。先看 00_复核结论.md，本次只需补软件联合回归。
+本版测试入口及证据状态见 FOUR.md。下文保留原联合回归操作。
 
 1. 解压到短路径。使用 Python 3.11 或更新版本和 ngspice 控制台。若未加入 PATH，可把 NGSPICE_BIN 指向 ngspice_con.exe 的绝对路径。不要把报价、客户文件、令牌或截图放进空白测试目录。
 2. Windows 双击 `00_Run_All.cmd`，也可在解压目录执行 `python -I -S -B -X utf8 batch_review.py`。程序校验清单，在临时副本中运行。整个流程不调用商城，不上传文件。结束后看同级 CostPilot-Check-* 中的 summary.json、各项日志及 Muse_return_Offline.zip。仅回传该小包。若启动前校验失败，不得删改清单，请重新解压。
 3. 验收时检查 softwarePass、每个子任务退出码和明细。空白包没有供应商、客户和原生私件，finish_review.py 预期返回 2。此处预期阻断计入软件测试通过。其他任务均要求 0。即便 softwarePass=true 也不能发布。
-4. 预览工作台直接运行 `python -I -S -B -X utf8 CostPilot/start.py`。如需 pip 试装，在空目录运行 `python -I -S -B -X utf8 make_wheel.py CostPilot ../cp-dist`，再运行 `python -m pip install --no-index --no-deps ../cp-dist/costpilot_ai-1.6.0.dev403-py3-none-any.whl`。之后执行 `costpilot --check` 和 `costpilot`。wheel 为开发预览，未上传 PyPI。仅在新建环境中试装，避免影响旧版本。
+4. 预览工作台直接运行 `python -I -S -B -X utf8 CostPilot/start.py`。如需 pip 试装，在空目录运行 `python -I -S -B -X utf8 make_wheel.py CostPilot ../cp-dist`，再运行 `python -m pip install --no-index --no-deps ../cp-dist/costpilot_ai-1.6.0.dev404-py3-none-any.whl`。之后执行 `costpilot --check` 和 `costpilot`。wheel 为开发预览，未上传 PyPI。仅在新建环境中试装，避免影响旧版本。
 
 ## 三个案例
 
 | 案例 | 入口与复测 | 已见结果及边界 |
 |---|---|---|
 | 100 块 RC 比价 | RFQ_RC 三表，执行 `python -I -S -B -X utf8 rc_live.py` | 低成本、均衡、高可靠性优先共 21 行。8 个 SKU 中 C116693 每档净需 200 件，其他各 100。未填凭证时须拒绝给出降本。 |
-| V33 失败板 | Cases/V33.csv，54 × 34 mm，温湿度、LED、UART | 原 4 次依次卡 GND、SDA、GND、V33。保持锁定和双层避让，切换接线顺序并允许接入同网其他点。修复后 14 器件、39 焊盘、14 过孔、未连接 0、内部最小间距 0.23 mm。该三模块组合没有完整仿真模型。 |
+| V33 失败板 | Cases/V33.csv，54 × 34 mm，温湿度、LED、UART | 原 4 次依次卡 GND、SDA、GND、V33。保持锁定和双层避让，切换接线顺序并允许接入同网其他点。修复后 14 器件、39 焊盘、14 过孔、未连接 0、内部最小间距 0.23 mm。本版新增 29 项参考测量，传感器内部未覆盖。 |
 | 九模块组合 | Cases/Nine.csv，66 × 34 mm，全部勾选。另单选反相器，将 R20 从 4.7k 改为 36k，预期阻断 | 32 器件、87 焊盘、33 过孔、未连接 0、内部最小间距 0.2103 mm。41 项参考量满足范围，含通用 NMOS 反相器 7 项。100 pF 负载，理想输入，非厂商器件保证。AHT20 无内部精度模型，保持 PARTIAL。 |
 
 Cases 中 V33 对应 CP_GEN_7A4BFE40467E，Nine 对应 CP_GEN_58A4EA701DF4。两板已收到另存工程与网表，内容一致。未收到规则检查面板原图。原生样例不能替代独立客户验收。

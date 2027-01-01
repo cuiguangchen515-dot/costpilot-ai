@@ -1,0 +1,418 @@
+{
+ "date": "2027-01-01",
+ "scope": "IDENTITY_AND_SELECTED_PARAMETERS_ONLY",
+ "items": [
+  {
+   "code": "C6119883",
+   "mpn": "CGA0603X7R104K160JT",
+   "url": "https://item.szlcsc.com/7062589.html",
+   "pkg": "0603",
+   "fields": {
+    "容值": "100nF",
+    "精度": "±10%",
+    "额定电压": "16V",
+    "温度系数": "X7R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C2846678",
+   "mpn": "0603B104K160NT",
+   "url": "https://item.szlcsc.com/3041402.html",
+   "pkg": "0603",
+   "fields": {
+    "容值": "100nF",
+    "精度": "±10%",
+    "额定电压": "16V",
+    "温度系数": "X7R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C20539422",
+   "mpn": "TCC0603X7R104K160CT",
+   "url": "https://item.szlcsc.com/21878090.html",
+   "pkg": "0603",
+   "fields": {
+    "容值": "100nF",
+    "精度": "±10%",
+    "额定电压": "16V",
+    "温度系数": "X7R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C2691448",
+   "mpn": "PZ254V-11-04P",
+   "url": "https://item.szlcsc.com/2801085.html",
+   "pkg": "插件,P=2.54mm",
+   "fields": {
+    "插针结构": "1x4P",
+    "间距": "2.54mm",
+    "额定电流": "3A",
+    "额定电压": "250V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C3012622",
+   "mpn": "AHT20-F",
+   "url": "https://item.szlcsc.com/3517691.html",
+   "pkg": "SMD-6P,3x3mm",
+   "fields": {
+    "工作电压": "2.2V~5.5V",
+    "工作电流": "980uA"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C116693",
+   "mpn": "RS-03K4701FT",
+   "url": "https://item.szlcsc.com/117947.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "4.7kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C136585",
+   "mpn": "RS-03K3600FT",
+   "url": "https://item.szlcsc.com/147901.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "360Ω",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C380331",
+   "mpn": "TCC0805X5R106K100FT",
+   "url": "https://item.szlcsc.com/352736.html",
+   "pkg": "0805",
+   "fields": {
+    "容值": "10uF",
+    "精度": "±10%",
+    "额定电压": "10V",
+    "温度系数": "X5R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C103809",
+   "mpn": "RTT037503FTP",
+   "url": "https://item.szlcsc.com/105024.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "750kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C115320",
+   "mpn": "RS-03K1003FT",
+   "url": "https://item.szlcsc.com/116568.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "100kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C156350",
+   "mpn": "RS-03K5101FT",
+   "url": "https://item.szlcsc.com/167695.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "5.1kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C209084",
+   "mpn": "RMS06FT2403",
+   "url": "https://item.szlcsc.com/210119.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "240kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "50V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C252938",
+   "mpn": "GMD12075YB-3V2700",
+   "url": "https://item.szlcsc.com/247874.html",
+   "pkg": "插件,D=12mm",
+   "fields": {
+    "额定电压": "3V",
+    "工作电压": "2V~5V",
+    "工作电流": "30mA",
+    "脚间距": "7.6mm"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C25804",
+   "mpn": "0603WAF1002T5E",
+   "url": "https://item.szlcsc.com/26547.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "10kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "75V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C3151650",
+   "mpn": "USB4125-GF-A",
+   "url": "https://item.szlcsc.com/3712352.html",
+   "pkg": "SMD",
+   "fields": {
+    "额定电流 - 电源": "3A",
+    "额定电压": "48V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C328347",
+   "mpn": "AECR0603F20K0K9",
+   "url": "https://item.szlcsc.com/308249.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "20kΩ",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "50V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C347051",
+   "mpn": "ACD03K1000FT",
+   "url": "https://item.szlcsc.com/323729.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "100Ω",
+    "精度": "±1%",
+    "功率": "100mW",
+    "工作电压": "50V",
+    "温度系数": "±100ppm/℃"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C380327",
+   "mpn": "TCC0603X7R105K160CT",
+   "url": "https://item.szlcsc.com/352732.html",
+   "pkg": "0603",
+   "fields": {
+    "容值": "1uF",
+    "精度": "±10%",
+    "额定电压": "16V",
+    "温度系数": "X7R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C380336",
+   "mpn": "TCC0805X5R226K100FT",
+   "url": "https://item.szlcsc.com/352741.html",
+   "pkg": "0805",
+   "fields": {
+    "容值": "22uF",
+    "精度": "±10%",
+    "额定电压": "10V",
+    "温度系数": "X5R"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C4197882",
+   "mpn": "PVHT0603E9002BGTA",
+   "url": "https://item.szlcsc.com/4768290.html",
+   "pkg": "0603",
+   "fields": {
+    "阻值": "90kΩ",
+    "精度": "±0.1%"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C5185852",
+   "mpn": "LSDND4040MKT1R0MM",
+   "url": "https://item.szlcsc.com/5856072.html",
+   "pkg": "SMD,4x4mm",
+   "fields": {
+    "电感值": "1uH",
+    "精度": "±20%",
+    "额定电流": "4.5A",
+    "饱和电流(Isat)": "5A"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C5187495",
+   "mpn": "SY8089AAC",
+   "url": "https://item.szlcsc.com/5860741.html",
+   "pkg": "SOT-23-5",
+   "fields": {
+    "工作电压": "2.7V~5.5V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C53200685",
+   "mpn": "XY-PZ254V-11-03P",
+   "url": "https://item.szlcsc.com/56228065.html",
+   "pkg": "插件,P=2.54mm",
+   "fields": {
+    "插针结构": "1x3P",
+    "间距": "2.54mm"
+   },
+   "hold": false,
+   "source": "SZLCSC_SEARCH_AND_LCSC"
+  },
+  {
+   "code": "C54431901",
+   "mpn": "CYNR4020-2.2UH",
+   "url": "https://item.szlcsc.com/57761875.html",
+   "pkg": "SMD,4x4mm",
+   "fields": {
+    "电感值": "2.2uH",
+    "精度": "±30%",
+    "额定电流": "1.85A",
+    "饱和电流(Isat)": "3.4A"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C557591",
+   "mpn": "TS342A2P-WZ",
+   "url": "https://item.szlcsc.com/580410.html",
+   "pkg": "SMD,4x2.9mm",
+   "fields": {
+    "额定电压": "12V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C60726",
+   "mpn": "TPS62160DGKR",
+   "url": "https://item.szlcsc.com/61778.html",
+   "pkg": "MSOP-8",
+   "fields": {
+    "工作电压": "3V~17V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C503357",
+   "mpn": "AHT20",
+   "url": "https://item.szlcsc.com/515997.html",
+   "pkg": "DFN-6(3x3)",
+   "fields": {},
+   "hold": true,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C2913201",
+   "mpn": "ESP32-S3-WROOM-1-N8R8",
+   "url": "https://item.szlcsc.com/3198299.html",
+   "pkg": "SMD,25.5x18mm",
+   "fields": {
+    "核心芯片": "ESP32-S3R8",
+    "工作电压": "3V~3.6V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C84034",
+   "mpn": "B5819W",
+   "url": "https://item.szlcsc.com/85202.html",
+   "pkg": "SOD-123",
+   "fields": {
+    "直流反向耐压(Vr)": "40V",
+    "整流电流": "1A"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C49073022",
+   "mpn": "SMD1206-100/16N",
+   "url": "https://item.szlcsc.com/51445795.html",
+   "pkg": "1206",
+   "fields": {
+    "保持电流(Ihold)": "1A",
+    "跳闸电流(Itrip)": "2A"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  },
+  {
+   "code": "C20917",
+   "mpn": "AO3400A",
+   "url": "https://item.szlcsc.com/21629.html",
+   "pkg": "SOT-23",
+   "fields": {
+    "导通电阻(RDS(on))": "48mΩ@2.5V"
+   },
+   "hold": false,
+   "source": "SZLCSC_ITEM"
+  }
+ ]
+}

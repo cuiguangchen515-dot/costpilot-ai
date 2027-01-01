@@ -8,7 +8,7 @@ type Spec={width:number,height:number,qty:number,csv:string}
 type Result={checks:Checks,board:Board,parts:Part[],canvas:{heads:{x:number,y:number,title:string}[],width:number,height:number},nativeFile:string,archive:string,sha256:string}
 type Props={save:(name:string,data:Blob)=>void}
 type Checks={
- sensor?:{profile:string,protocol:string,hardware:string,transient?:{humidity:{rh:number}[],thermal:{temperature:number}[]},devices:{ref:string,clearance?:{status:string,outwardSegments:number},cap:string|null,distanceMm:number|null,issues:string[]}[],vectors:{inputC:number,inputRH:number,decodedC:number,decodedRH:number,frame:string}[]}|null,
+ sensor?:{profile:string,protocol:string,hardware:string,accuracy?:{cases:unknown[]},transient?:{humidity:{rh:number}[],thermal:{temperature:number}[]},devices:{ref:string,clearance?:{status:string,outwardSegments:number},cap:string|null,distanceMm:number|null,issues:string[]}[],vectors:{inputC:number,inputRH:number,decodedC:number,decodedRH:number,frame:string}[]}|null,
  digest:string,
  catalog:{total:number,candidates:number,rows:{ref:string,value:string,package:string,status:string,mpn:string,code:string,url:string}[]},
  simulation:{status:string,unmodeled:string[],interfaceOnly?:Record<string,string>,modeled?:string[],values?:Record<string,number>,limits?:Record<string,[number,number]>},
@@ -25,10 +25,11 @@ function Diagnostics({checks,save}:Props&{checks:Checks}){
   {checks.sensor&&<section><h4>{checks.sensor.profile} · 校准态协议仿真 {checks.sensor.protocol}</h4>
   <p>0x38 · 通电 100 ms 后读状态，等待 10 ms 后触发，检查忙状态、20 位转换与 CRC-8。结果仅对应数字行为模型，未测量实物精度。</p>
   {checks.sensor.devices.map(d=><p key={d.ref}>{d.ref} · {d.cap?d.cap+' 去耦焊盘间距 '+d.distanceMm+' mm':'未识别 10 µF 去耦'} · {d.issues.join(' / ')||'标称值检查通过，仍需核准'}{d.clearance?.status==='CLEAR'?' · 底部走线与过孔避让已核，覆铜待查':''}</p>)}
+  {checks.sensor.accuracy&&<p>25 °C、50% RH、3.3 V 非凝露条件下，按典型偏差 ±0.3 °C 和 ±2% RH 注入 {checks.sensor.accuracy.cases.length} 组数据，检查编码、传输与解码。未校准实物。</p>}
   {checks.sensor.transient&&<p>一阶响应模拟 · 25 °C 下湿度从 30% 跳至 70%，8 秒后读数 {checks.sensor.transient.humidity[2].rh.toFixed(2)}% RH。温度从 20 升至 30 °C，5 秒时两种导热情景为 {checks.sensor.transient.thermal[5].temperature.toFixed(2)} 至 {checks.sensor.transient.thermal[1].temperature.toFixed(2)} °C。芯片内部精度未验证。</p>}
   <table><thead><tr><th>输入 °C / %RH</th><th>解码 °C / %RH</th><th>七字节帧</th></tr></thead>
   <tbody>{checks.sensor.vectors.map(v=><tr key={v.frame}><td>{v.inputC} / {v.inputRH}</td><td>{v.decodedC} / {v.decodedRH}</td><td><code>{v.frame}</code></td></tr>)}</tbody></table></section>}
-  {s.values&&<><p>ngspice · 25 °C 标称模型，独立激励。电压 V，电流 A，rise 为秒（电源流出为负），pp 为峰峰值，gain 为直流比。未验证真实器件、时序或容差。</p>
+  {s.values&&<><p>ngspice · 25 °C 标称模型。board_ 表示 J1 基础板共用 3.3 V 电源的联合测试，其余为独立激励。电压 V，电流 A，rise 为秒（电源流出为负），pp 为峰峰值，gain 为直流比。未验证真实器件、时序或容差。</p>
   <table><thead><tr><th>节点 / 指标</th><th>测量</th><th>允许范围</th></tr></thead>
    <tbody>{Object.entries(s.values).map(([k,v])=><tr key={k}><td>{k}</td><td>{+v.toPrecision(6)}</td><td>{s.limits?.[k].map(x=>+x.toPrecision(5)).join(' 至 ')}</td></tr>)}</tbody></table></>}
   <p>候选按标称与封装筛选，尚未核准。请复核数据手册、脚序、额定值和库存。核价表不会自动采纳。</p>
@@ -110,7 +111,7 @@ export function CustomBoard({save}:Props){
      <button disabled={!mods.length} onClick={()=>{
        if(spec.csv.trim()!==header&&!confirm('用模块组合替换当前接线和尺寸？'))return
        void invoke(async()=>{const r=await rpc({op:'custom',action:'modules',modules:mods});set({...r.spec,qty:spec.qty})})
-     }}>组合为接线表</button></div><p>基础模块经 J1 接主机。后五项经 J3 引出，需本机 ngspice。DIN 输入，INV 在 100 pF 参考负载下验证。TX5 为 5 V 输入，RX33 仅限高阻接收。混合时 V33 共用同一电源，勿重复供电。</p>
+     }}>组合为接线表</button></div><p>模块组合均需本机 ngspice。基础模块经 J1 接主机，后五项经 J3 引出。DIN 输入，INV 在 100 pF 参考负载下验证。TX5 为 5 V 输入，RX33 仅限高阻接收。混合时 V33 共用同一电源，勿重复供电。</p>
    <div className="gen-fields">{(['width','height','qty'] as const).map((k,i)=><label key={k}>{['板宽 mm','板高 mm','数量'][i]}<input type="number" aria-label={k} value={spec[k]||''} onChange={e=>set({[k]:Number(e.target.value)})}/></label>)}
    <button className="cp-primary" onClick={run}>{busy?'正在处理…':'生成原理图与 PCB'}</button></div>
    <label>器件与连接表<textarea aria-label="器件与连接表" rows={8} spellCheck={false} value={spec.csv} onChange={e=>set({csv:e.target.value})}/></label>

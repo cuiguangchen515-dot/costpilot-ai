@@ -2,8 +2,8 @@
 from pathlib import Path
 import base64,csv,hashlib,io,json,sys,zipfile
 PACKAGE='costpilot_ai'
-VERSION='1.6.0.dev403'
-RUNTIME='1.6.0-preview.4+review.3'
+VERSION='1.6.0.dev404'
+RUNTIME='1.6.0-preview.4+review.4'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def ensure(ok):
     if not ok:raise ValueError('Unexpected runtime contents or version')

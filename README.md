@@ -1,8 +1,8 @@
 # CostPilot-AI · 从需求到可复查的嘉立创工程
 
-## 1.6.0-preview.4+review.3 · 联合复测
+## 1.6.0-preview.4+review.4 · 联合补验
 
-[2027-01-01 联合复测回执](product/intake/ROUTE_REPLAY.md) · 上一次 16 项中 15 项符合预期。已将生成副本的整包字节校验与工程内容校验分开，原始文件仍须逐字节相同。修复后的全套结果待复跑。
+[测试方法与边界](product/intake/FOUR.md) · 上版 Muse 离线 16 项符合预期。本版增加 J1 共享供电、AHT20 典型偏差注入、物料与原生资料复核。24 组接线及放置输入中 10 组参考模型通过，14 组部分覆盖。报价、签收、客户验收仍是独立条件。模块组合需要 ngspice。
 
 [复测说明](product/intake/JOINT_RUN.md) · 评审版。**release=false**，暂不用于采购和生产。
 

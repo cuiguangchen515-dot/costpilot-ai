@@ -131,7 +131,12 @@ J9,PORT_B,HDR3,RECV SEND GND,49,14,90""")
         import itertools
         for n in range(1,5):
             for keys in itertools.combinations(['rc','sensor','led','uart'],n):
-                spec=cb.modules(list(keys));b=make(spec)['board']
+                spec=cb.modules(list(keys))
+                if not cb.bench.executable():
+                    with self.assertRaisesRegex(InputError,'ngspice'):make(spec)
+                    continue
+                b=make(spec)['board']
+
                 self.assertEqual(b['unconnected'],0,keys)
                 self.assertEqual(b['quality']['labelBoxes'],len(b['parts']))
                 self.assertEqual('U1' in [a['ref'] for a in b['parts']],'sensor' in keys)

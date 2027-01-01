@@ -31,11 +31,14 @@ def case(keys,dx=0,dy=0):
             assert tuple(part[k] for k in ('x','y','angle'))==locked.pop(part['ref'])
     assert not locked
     s=r['checks']['simulation']
-    if set(keys).intersection(cb.bench.GROUPS):
-        assert s['referencePass'] and not s['failed'] and set(s['values'])==set(s['limits'])
-        assert s['status']==('PARTIAL' if 'sensor' in keys else 'PASS')
-        if 'invert' in keys:
-            assert sum(k.startswith('inv_') for k in s['values'])==7
+    assert s['referencePass'] and not s['failed'] and set(s['values'])==set(s['limits'])
+    assert s['status']==('PARTIAL' if 'sensor' in keys else 'PASS')
+    if 'invert' in keys:
+        assert sum(k.startswith('inv_') for k in s['values'])==7
+    assert not s['unmodeled'] and set(s['models'])==set(keys)
+    assert set(s['modeled'])|set(s['interfaceOnly'])=={part['ref'] for part in b['parts']}
+    if not set(keys).intersection(cb.bench.GROUPS):
+        assert 'board_rail_pp' in s['values'] and 'J3' not in s['interfaceOnly']
     if 'sensor' in keys:
         assert r['checks']['sensor']['protocol']=='PASS'
     if (dx,dy)==(0,0) and keys in (bad,full,full+['invert']):
