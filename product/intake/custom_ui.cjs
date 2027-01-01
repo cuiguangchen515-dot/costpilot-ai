@@ -66,7 +66,9 @@ async function run(){
  const {Stock}=req('./src/studio/Stock.tsx')
  const props=find((p,t)=>t===Stock)
  index=100
- tree=Stock(props)
+ const session=Stock(props)
+ assert.notEqual(session.key,Stock({...props,input:{...props.input,spec:{...props.input.spec,qty:333}}}).key)
+ tree=session.type(session.props)
  await button('下载逐位号询价表').onClick()
  assert.equal(JSON.parse(await saved[2].blob.text()).options.length,3)
  index=0

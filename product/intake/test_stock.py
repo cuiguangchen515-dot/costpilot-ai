@@ -64,6 +64,14 @@ class Stock(unittest.TestCase):
     for k,v in [('date','2000-01-01'),('taxIncluded',False),('validTo','2020-02-02'),('days',4),('process','other'),('destination','b'),('total','9'),('assembly','0')]:
         o=self.b['options'][1];old=o[k];o[k]=v
         self.assertIsNone(self.runbook()['verifiedSavings'],k);o[k]=old
+ def test_placeholder_and_partial_sign(self):
+    for name in ['-','待签收','UNKNOWN','N/A','  ','...','12345']:
+        self.assertIsNone(s.evaluate(self.form,self.b,self.e,name)['verifiedSavings'])
+    self.b['options'][0]['quoteId']='unknown'
+    self.assertEqual(self.runbook()['status'],'INCOMPLETE')
+    raw=s.de.zip_files(dict(self.e,**{'quotes.json':s.de.pack(self.b)}))
+    with self.assertRaises(InputError):
+        s.bundle(dict(proof=base64.b64encode(raw).decode(),confirmed=True,reviewHash=s.de.sha(raw),reviewer='UNIT TEST'),self.form)
  def test_out(self):
     self.b['offers']['C901']['stock']=7
     self.assertIsNone(self.runbook()['verifiedSavings'])

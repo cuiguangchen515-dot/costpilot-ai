@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as t:
         assert not invalid and len(a['registered'])==1 and not a['approvedForPurchase'] and len(a['open'])==52
     check()
     for kind in ('NEEDS_SPEC','LIFECYCLE_HOLD'):check(kind,True)
-    for change in [(4,'C123'),(5,'../test.pdf'),(6,'0'*64),(7,''),(9,'否'),(11,''),(12,'2099-12-31')]:
+    for change in [(4,'C123'),(5,'../test.pdf'),(6,'0'*64),(7,''),(9,'否'),(11,''),(11,'待签收'),(11,'unknown'),(12,'2099-12-31')]:
         check(invalid=True,change=change)
     check(invalid=True,missing=True)
-print('53 rows, 1 synthetic evidence registration, 10 invalid inputs rejected, no approval')
+print('53 rows, 1 synthetic evidence registration, 12 invalid inputs rejected, no approval')

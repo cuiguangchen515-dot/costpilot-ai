@@ -60,7 +60,10 @@ def inspect(folder,expected):
         require(data.startswith(b'%PDF-') and b'%%EOF' in data[-1024:] and hashlib.sha256(data).hexdigest()==digest,
                 tag+' 手册头尾或摘要不符')
         require(re.fullmatch('[1-9][0-9]{0,3}(?:[,/-][1-9][0-9]{0,3})*',page) and
-                electrical==land==pins=='已核' and 1<=len(person.strip())<=60 and date.fromisoformat(day)<=date.today(),
+                electrical==land==pins=='已核' and 1<=len(person.strip())<=60
+                and person.isprintable() and any(c.isalpha() for c in person)
+                and person.strip().casefold() not in {'待定','待签收','未知','unknown','pending','n/a','tbd'}
+                and date.fromisoformat(day)<=date.today(),
                 tag+' 需页码、三项人工复核、审核人和日期')
         checked.append(dict(part=tag,code=r[4],sha256=digest,page=page,at=day))
     require(not left,'台账缺少位号')

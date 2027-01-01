@@ -1,6 +1,6 @@
 """Local RC supplier response intake. Never edit the submitted inputs or grant approval."""
 from pathlib import Path
-import csv, io, json, re, sys, tempfile
+import base64, csv, io, json, re, sys, tempfile
 from html import escape
 from collections import Counter, defaultdict
 HERE=Path(__file__).resolve().parent
@@ -168,6 +168,41 @@ def summarize(staged,entries,changes,db):
     return dict(quote=q,items=rows,responses=changes,totals=totals,release=False,
                 verifiedSavings=None,approvedForPurchase=False)
 
+def apply_receipt(home,staged,proof,data):
+    """A receipt records the operator's decision. Always re-price from the originals."""
+    folder=home/'Signed'
+    if not folder.exists() and not folder.is_symlink():return
+    need(folder.is_dir() and not folder.is_symlink() and folder.resolve()==home.resolve()/'Signed',
+         '人工复核目录异常')
+    path=folder/'cost-review.json'
+    if not path.exists() and not path.is_symlink():return
+    raw=localfile(folder,path.name).read_bytes()
+    receipt=desk.strict(raw.decode('utf-8-sig'))
+    q=data['quote']
+    need(q['status']=='PENDING_REVIEW' and not q['missing'] and q['digest']==RC,
+         '当前报价不完整或已过期，请将历史回执另存后重新对账')
+    need(type(receipt)==dict and receipt.get('status')=='REVIEWED'
+         and receipt.get('reviewHash')==q['reviewHash']
+         and receipt.get('bookSHA256')==q['bookSHA256']
+         and receipt.get('evidence')==q['evidence'] and receipt.get('asOf')==q['asOf'],
+         '人工回执与本次报价、原件或日期不一致，请重新复核')
+    actual=desk.s.bundle(dict(proof=base64.b64encode(proof).decode(),
+        reviewer=receipt.get('reviewer'),confirmed=True,reviewHash=q['reviewHash']),
+        desk.template(staged))['quote']
+    need(actual['status']=='REVIEWED' and type(actual['verifiedSavings'])==int
+         and desk.pack(actual)==desk.pack(receipt),'回执与原件复算结果不符')
+    delta=data['totals'][1]['total']-data['totals'][0]['total']
+    need(delta==actual['verifiedSavings']==sum(r[0] for r in actual['reconciliation'].values()),
+         '均衡与低成本差额未对平')
+    data.update(quote=actual,verifiedSavings=delta,
+                receiptSHA256=desk.s.de.sha(raw),reviewScope='HUMAN_DECLARATION_ONLY')
+
+def saving_label(fen):
+    if fen is None:return '尚未签收'
+    v=abs(fen)
+    if not v:return '两档同价'
+    return ('低成本档节省 ' if fen>0 else '低成本档多花 ')+f'¥{v//100}.{v%100:02d}'
+
 def render(data):
     q=data['quote']
     g=data['greenhouse']
@@ -196,13 +231,21 @@ td{font-size:14px;overflow-wrap:anywhere}tr:last-child td{border:0}a,summary{col
 </style><main><header><nav><span>CostPilot AI　/　采购复核</span><span>内部评审　·　未发布</span></nav>
 <h1>100 块 RC 板，三档报价对照</h1><small>38 × 25 mm　/　双层　/　每档独立核价　/　人民币含税　/　"""+h(q['asOf'])+"""</small></header>"""
     fit=sum(r['reviewed'] for r in data['items'])
-    body+='<section class="grid">'+card('报价待处理项',len(q['missing']))+card('已勾选兼容性',f'{fit} / 21')+card('引入凭证文件',len(q['evidence']))+card('已核实降本','尚未签收')+'</section>'
+    body+='<section class="grid">'+card('报价待处理项',len(q['missing']))+card('已勾选兼容性',f'{fit} / 21')+card('引入凭证文件',len(q['evidence']))+card('整批差额 · 人工复核',saving_label(q['verifiedSavings']))+'</section>'
     body+='<p class="note">'+('当前缺少同条件证据或对账未完成，保留空金额。' if q['missing'] else '三档算术对账完成，请对照原件逐行复核。')+' 报价不构成采购批准。三档共用 6 个位号，仅 C1 料号不同。档位名称不代表可靠性排名。</p>'
+    if q['status']=='REVIEWED':
+        body+='<p>复核人 '+h(q['reviewer'])+' · 回执与本次原件复算一致，未认证供应商或签署人身份。</p>'
+    elif q['status']=='PENDING_REVIEW':
+        body+='<p>请在工作台导入 RFQ_RC/input.json，再在现货核价页核对本目录 proof.zip。逐份查看原件后登记本人复核，下载 cost-review.json，放入独立工作副本的 Signed 目录再运行核价。</p>'
     body+='<h2>01　成本构成</h2>'
     titles='方案 共用料 C1 制板 贴装含插件 运费 其他 整批总额'
     if data['totals']:
         def money(fen):return f'¥{fen//100}.{fen%100:02d}'
         body+=table(titles,[[h(t['tier'])]+[money(v) for v in [t['common'],t['c1'],*t['fees'],t['total']]] for t in data['totals']])
+        if q.get('chargeBreakdown'):
+            body+=table('档位 开机 钢网 贴片 插件 测试 其他杂费',[
+                [h(row['tier'])]+[money(row['feesFen'][k]) for k in desk.s.CHARGE_COLUMNS[13:]]
+                for row in q['chargeBreakdown']])
         body+='<p>下表为录入金额差异，正数表示比低成本档贵。请核对真实交期、税额和费用归属。</p>'
         def signed(x):return ('−' if x<0 else '')+money(abs(x))
         body+=table('位号或费用 均衡减低成本 高可靠性优先减低成本',
@@ -231,7 +274,7 @@ td{font-size:14px;overflow-wrap:anywhere}tr:last-child td{border:0}a,summary{col
 <small>报告仅在本地生成。点击商品编号将打开立创商城。重新运行脚本可更新回件记录。</small></main></html>"""
 
 def status_line(result):
-    return result['status']+' | open='+str(len(result['missing']))+' | verifiedSavings=null |'
+    return result['status']+' | open='+str(len(result['missing']))+' | verifiedSavings='+json.dumps(result['verifiedSavings'])+' |'
 
 def run(home,runtime=None):
     db=catalog()
@@ -244,12 +287,17 @@ def run(home,runtime=None):
         entries,changes=merge(home/'RFQ_RC',home/'Inbox',staged,db)
         data=summarize(staged,entries,changes,db)
         data['greenhouse']=g
-        page=render(data).encode('utf8')
         result=desk.report(staged,verbose=False)
         need(result==data['quote'],'复核期间数据变化')
         src=staged/'results'/result['asOf']/result['reviewHash'][:16]
+        apply_receipt(home,staged,(src/'proof.zip').read_bytes(),data)
+        result=data['quote']
+        page=render(data).encode('utf8')
         out=Path(tempfile.mkdtemp(prefix='Review-',dir=home))
         for file in src.iterdir():(out/file.name).write_bytes(file.read_bytes())
+        if result['status']=='REVIEWED':
+            (out/'report.json').write_bytes(desk.pack(result))
+            (out/'missing.txt').write_text('全部金额已复算，保留人工声明。未批准采购。',encoding='utf-8-sig')
         (out/'review.json').write_bytes(desk.pack(data))
         (out/'index.html').write_bytes(page)
         print(status_line(result),out/'index.html','| release=false')
@@ -258,7 +306,7 @@ def run(home,runtime=None):
 if __name__=='__main__':
     try:
         path,status=run(HERE)
-        sys.exit(0 if status=='PENDING_REVIEW' else 2)
+        sys.exit(0 if status in ('PENDING_REVIEW','REVIEWED') else 2)
     except (ValueError,OSError,KeyError,TypeError,csv.Error) as exc:
-        print('BLOCKED',exc)
+        print('BLOCKED | quote=INCOMPLETE | verifiedSavings=null | release=false |',exc)
         sys.exit(1)

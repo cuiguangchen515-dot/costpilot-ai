@@ -15,7 +15,12 @@ CAPS={'0603B104K160NT':('C2846678','3041402'),'TCC0603X7R104K160CT':('C20539422'
 FILTER={'RS-03K3600FT':('C136585','147901'),'TCC0805X5R106K100FT':('C380331','352736')}
 CATALOG={**PUBLIC,**CAPS,**FILTER,'AHT20-F':('C3012622','3517691'),'PZ254V-11-04P':('C2691448','2801085')}
 def today():return datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-def nonempty(s):return type(s)==str and 0<len(s.strip())<=180 and s.strip() not in ('TBD','UNBOUND','待核实','-')
+def nonempty(s):
+    return (type(s)==str and s.isprintable() and 0<len(s.strip())<=180 and
+            s.strip().casefold() not in {'tbd','unbound','待核实','待定','待签收','待确认','待供应商确认','未知',
+                                         'unknown','pending','none','null','n/a','暂无','未确认','-'})
+def valid_reviewer(s):
+    return nonempty(s) and len(s.strip())<=60 and any(c.isalpha() for c in s)
 def money(s,places=2):
     need(type(s)==str and re.fullmatch(r'(?:0|[1-9]\d{0,6})(?:\.\d{1,'+str(places)+r'})?',s),'金额应为非负人民币字符串。')
     return Decimal(s)
@@ -54,6 +59,47 @@ def template(digest,qty,parts,*,legacy=False,r3=False):
         options=[dict(tier=t,qty=qty,date='',validTo='',taxIncluded=False,process='',destination='',days=None,
          pcb='',assembly='',freight='',other='',total='',evidence='',quoteId='',
          items=[dict(row) for row in bom]) for t in TIERS])
+RC_DIGEST='0f34a4c5af611d879f7cdae1b757e902a295a711d11142a0b545abb8069e4599'
+CHARGE_COLUMNS='档位 报价单号 工艺 交付地区 交期天 含税 板材 板厚 铜厚 表面处理 阻焊丝印 贴装面 发票及税率 开机 钢网 贴片 插件 测试 其他杂费'.split()
+
+def charges(opts,proofs):
+    """Cross-check the itemized vendor attachment against the three totals."""
+    import csv,io
+    raw=proofs.get('charges.csv')
+    if not raw:return ['贴装明细 · 缺 charges.csv，请随费用原件提供三档分项'],[]
+    need(len(raw)<=100000,'贴装明细过大')
+    try:
+        table=list(csv.reader(io.StringIO(raw.decode('utf-8-sig')),strict=True))
+    except (UnicodeError,csv.Error) as exc:
+        need(False,'贴装明细文件不是有效 UTF-8 CSV')
+    need(len(table)==4 and table[0]==CHARGE_COLUMNS and
+         all(len(row)==len(CHARGE_COLUMNS) for row in table),'贴装明细表头或行数不符')
+    records={row[0]:row for row in table[1:]}
+    need(set(records)==set(TIERS),'贴装明细缺档或档位重复')
+    issues=[];sums=[];first=records[TIERS[0]]
+    for opt in opts:
+        tier=opt['tier'];row=records[tier];prefix=tier+' · 贴装明细 '
+        docs=opt['evidence'].lower().split('|')
+        if 'charges.csv' not in docs or len(docs)<2:
+            issues.append(prefix+'须同时引用 charges.csv 和供应商原件')
+        for n,want in enumerate([opt['quoteId'],opt['process'],opt['destination'],str(opt['days']),'是'],1):
+            if row[n]!=want:issues.append(prefix+CHARGE_COLUMNS[n]+'与费用单不一致')
+        for n in range(6,13):
+            if not nonempty(row[n]) or row[n]!=first[n]:
+                issues.append(prefix+CHARGE_COLUMNS[n]+'缺失或跨档不一致')
+        try:
+            values=[fen(money(v)) for v in row[13:]]
+        except ValueError:
+            issues.append(prefix+'金额未填写或格式错误，确认为零的项目填 0')
+            continue
+        for field,value,title in [('assembly',sum(values[2:4]),'贴片与插件'),
+                                  ('other',sum(values[:2])+sum(values[4:]),'开机、钢网、测试与其他杂费')]:
+            diff=value-fen(money(opt[field]))
+            if diff:issues.append(prefix+title+f'相差 {diff:+d} 分')
+        sums.append(dict(tier=tier,terms=dict(zip(CHARGE_COLUMNS[6:13],row[6:13])),
+                         feesFen=dict(zip(CHARGE_COLUMNS[13:],values))))
+    return issues,sums
+
 def evaluate(form,book,proofs,reviewer,day=None):
     # All comparisons are computed from the immutable BOM, never from submitted totals.
     now=day or today()
@@ -86,7 +132,8 @@ def evaluate(form,book,proofs,reviewer,day=None):
         require(dates(opt) and opt['taxIncluded'] is True and all(nonempty(s) for s in key[:2]) and units(key[2])
              and nonempty(opt['quoteId']) and evidence(opt['evidence']),tier+' · 缺今日含税 PCB、贴装及交期凭证')
         if condition is None:condition=key
-        require(key==condition,'工艺、交期或交付地区不一致')
+        for field,a,b in zip(('工艺','交付地区','交期天数'),key,condition):
+            require(a==b,tier+' · '+field+'与低成本档不一致')
         groups=defaultdict(list)
         for expected,row in zip(source['items'],opt['items']):
             ref=expected['ref']
@@ -159,7 +206,7 @@ def evaluate(form,book,proofs,reviewer,day=None):
                 need(price>0,code+' · 不能使用零元物料。')
                 if prev<=buy:unit=price
             need(unit is not None and o['tiers'][0][0]<=moq,code+' · 起订价不完整。')
-            require(stock>=buy,tier+' · '+code+' 现货不足')
+            require(stock>=buy,tier+' · '+code+f' 现货不足 · 需采购 {buy} 件，现货 {stock} 件')
             cost=fen(unit*buy)
             need(0<cost<=10**12,code+' · 行金额超出范围。')
             if any(r['fitChecked'] is not True for r in opt['items'] if r['code']==code):continue
@@ -173,7 +220,7 @@ def evaluate(form,book,proofs,reviewer,day=None):
         if len(fees)==5 and sum(len(l['refs']) for l in lines)==len(source['items']):
             require(fees['assembly']>0 and fees['pcb']>0,tier+' · PCB 或贴装缺少有效金额')
             amount=sum(l['fen'] for l in lines)+sum(fees[k] for k in fees if k!='total')
-            require(amount==fees['total'],tier+' · 物料、制板、贴装、运费及其他费用与整批总价未对平')
+            require(amount==fees['total'],tier+f" · 物料和费用合计 {amount} 分，单据 {fees['total']} 分，相差 {amount-fees['total']:+d} 分，未对平")
         byTier.append(dict(tier=tier,lines=lines,fees=fees,totalFen=amount,
             documents=opt['evidence'],quoteId=opt['quoteId'],date=opt['date'],validTo=opt['validTo'],
             process=opt['process'],destination=opt['destination'],days=opt['days']))
@@ -183,8 +230,12 @@ def evaluate(form,book,proofs,reviewer,day=None):
             choices.add((tuple(r['code'] for r in opt['items']),tuple(sorted(fees.items()))))
     need(set(offers)<=used,'存在未绑定的供应商报价。')
     if not missing:require(len(choices)==3,'三档中存在选料及费用完全相同的副本，请核对方案。')
+    breakdown=[]
+    if form['digest']==RC_DIGEST and not missing:
+        issues,breakdown=charges(opts,proofs)
+        missing.extend(issues)
     complete=not missing
-    confirmed=complete and nonempty(reviewer)
+    confirmed=complete and valid_reviewer(reviewer)
     delta=None
     if complete:
         # Balance rounding and packaging residues deterministically across references.
@@ -205,7 +256,7 @@ def evaluate(form,book,proofs,reviewer,day=None):
         byRef={ref:[dict(code=l['code'],mpn=l['mpn'],url=l['url'],proof=l['proof'],
                          fen=share(t)[ref]) for t in byTier for l in t['lines'] if ref in l['refs']]
                for ref in delta if not ref.startswith('@')} if complete else {},
-        reviewer=reviewer if confirmed else None,evidence={k:de.sha(v) for k,v in proofs.items()},
+        chargeBreakdown=breakdown,reviewer=reviewer if confirmed else None,evidence={k:de.sha(v) for k,v in proofs.items()},
         bookSHA256=de.sha(de.pack(book)),supplierAuthenticated=False)
 
 def bundle(body,form):
@@ -223,9 +274,10 @@ def bundle(body,form):
         if name.endswith('.json'):need(type(strict(raw.decode('utf-8-sig'))) in (list,dict),'报价原件 JSON 异常。')
     reviewer=body.get('reviewer','')
     need(type(reviewer)==str and len(reviewer)<=60,'复核人信息异常。')
+    if reviewer:need(valid_reviewer(reviewer),'复核人须填写可辨识的姓名或代号。')
     report=evaluate(form,book,files,reviewer.strip())
     if reviewer:
-        need(body.get('reviewHash')==de.sha(de.blob(body['proof'],12000000)) and body.get('confirmed') is True,
+        need(report['status']=='REVIEWED' and body.get('reviewHash')==de.sha(de.blob(body['proof'],12000000)) and body.get('confirmed') is True,
             '请先完成对账，再人工核对同一份原件。')
     report['reviewHash']=de.sha(de.blob(body['proof'],12000000))
     return dict(quote=report)

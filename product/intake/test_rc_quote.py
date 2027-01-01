@@ -31,6 +31,14 @@ def check(f):
     expect('INCOMPLETE')
     for r in parts:r[-1]='是'
     save('parts',parts)
+    expect('INCOMPLETE')
+    with (f/'proof/charges.csv').open('w',encoding='utf8',newline='') as fp:
+        writer=csv.writer(fp)
+        writer.writerow(desk.s.CHARGE_COLUMNS)
+        for i,t in enumerate(desk.s.TIERS):
+            writer.writerow([t,f'TEST-{i}','TEST','TEST','4','是']+['FIXTURE']*7+[0,0,9+i,1,0,0])
+    for row in fees:row[13]+='|charges.csv'
+    save('fees',fees)
     raw,r=expect('PENDING_REVIEW')
     need(len(r['byRef'])==7 and [t['totalFen'] for t in r['options']]==[2700,2800,2900],'totals')
     need(sum(x[0] for x in r['reconciliation'].values())==100,'sum')
@@ -45,7 +53,7 @@ def check(f):
     for kind in ('pcb','smt'):
         (f/'proof'/(kind+'.csv')).write_bytes(('SYNTHETIC ONLY '+kind+' ').encode()*8)
     for i,row in enumerate(fees):
-        row[13]='pcb.csv|smt.csv'
+        row[13]='pcb.csv|smt.csv|charges.csv'
         row[12]=str(26+i)+'.20'
     save('fees',fees)
     resistor[6:10]=['240','1','40','1:0.01|240:0.005']
@@ -53,7 +61,7 @@ def check(f):
     raw,r=expect('PENDING_REVIEW')
     line=next(l for l in r['options'][0]['lines'] if l['code']=='C116693')
     need([line[k] for k in ['required','spares','extra','buy','fen']]==[200,3,37,240,120],'spares and rounding')
-    need(r['options'][0]['documents']=='pcb.csv|smt.csv' and len(r['evidence'])==3,'proof mapping')
+    need(r['options'][0]['documents']=='pcb.csv|smt.csv|charges.csv' and len(r['evidence'])==4,'proof mapping')
     desk.report(f)
     source=next((f/'results').rglob('source-lines.csv')).read_text('utf-8-sig')
     need(source.count('200,3,37,240,0.005,120')==3 and 'pcb.csv|smt.csv' in source,'export')

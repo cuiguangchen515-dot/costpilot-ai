@@ -96,12 +96,21 @@ def unresolved(q):
         field=''
         if re.fullmatch('C[0-9]+',target):
             file,action='stock.csv','核对含税阶梯、现货、起订、倍数和备损，附当日原件'
+        elif target=='贴装明细' or reason.startswith('贴装明细'):
+            file,action='charges.csv','核对工艺、税率和六项明细，随原件一起引用'
+            field='贴装及其他费用'
+        elif '现货不足' in reason and re.fullmatch('C[0-9]+',reason.split()[0]):
+            file,action='stock.csv','核对实际采购量、备损和包装倍数，再向供应商确认库存'
+            field=reason.split()[0]
         elif '兼容性' in reason:
             file,action='parts.csv','人工查手册、封装与脚序，核准后再登记'
             field=reason.split()[0]
         elif target in s.TIERS:
             file,action='fees.csv','三档同工艺、同交期和地区，按含税原件录入'
             field=fees.get(reason.split()[-1] if reason else '','')
+            if '未对平' in reason:field='整批总额'
+            for token in ('工艺','交付地区','交期天数'):
+                if reason.startswith(token+'与'):field=token.removesuffix('数')
         else:
             file,action='待核','人工复核三档及凭证'
         w.writerow([file,safe(target),safe(field),safe(message),action])
