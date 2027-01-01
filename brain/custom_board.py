@@ -259,6 +259,8 @@ def run(body):
     selection=None
     if not zones and any(a['ref']=='J3' and a['value'].startswith('CP-') for a in places):
         (tracks,vias),selection=quality.improve(pads,size,(tracks,vias))
+    absent=sorted(set(nets)-{t['net'] for t in tracks})
+    need(not absent,'未完成布线 · 缺少铜线 · '+', '.join(absent)+'。未生成工程。')
     moves=quality.clear_labels(places,pads,vias,size)
     schematic=sn.build(title,parts,canvas)
     doc=bd.make_doc(schematic,places,tracks,vias,title,size)

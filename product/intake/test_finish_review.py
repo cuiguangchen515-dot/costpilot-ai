@@ -56,4 +56,29 @@ class Checks(unittest.TestCase):
             self.assertEqual(a['status'],'PREFLIGHT_ONLY')
             self.assertEqual(a['run'],'NOT_STARTED')
             self.assertNotEqual(a['before'],a['after'])
+            archived=f.cb.modules(['sensor','led','uart'])
+            (customer/'project.csv').write_bytes(archived.pop('csv').encode())
+            (customer/'request.json').write_bytes(f.de.pack(dict(archived,width=58,change='把 R4 从 1k 改成 2k')))
+            with self.assertRaisesRegex(ValueError,'样例重复'):f.customer(home)
+            self.assertFalse((home/'CustomerRehearsal.zip').exists())
+    def test_customer_rehearsal_and_no_auto_acceptance(self):
+        with tempfile.TemporaryDirectory() as d:
+            home=Path(d)
+            for k in ['switch.json','closeout/divider.json','Mixed/input.json','RFQ_RC/input.json','RFQ/input.json']:
+                (home/k).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(HERE/k,home/k)
+            customer=home/'Customer'
+            customer.mkdir()
+            (customer/'project.csv').write_text(f.cb.HEADER+'''
+J1,PROBE,HDR2,SIG RET,4,12,90
+R9,12k,0603,SIG MON,,,
+C7,100n,0603,MON RET,,,
+J2,OUT,HDR2,MON RET,35,12,90''',encoding='utf8')
+            (customer/'request.json').write_bytes(f.de.pack(dict(width=39,height=24,qty=60,change='把 R9 从 12k 改成 15k')))
+            a=f.customer(home,home)
+            self.assertEqual((a['status'],a['run'],a['native']),('REHEARSAL_ONLY','NOT_STARTED','NOT_RUN'))
+            self.assertEqual(a['simulation'],['NO_MODEL','NO_MODEL'])
+            self.assertTrue(a['staleQuoteRejected'])
+            self.assertIsNone(a['verifiedSavings'])
+            self.assertTrue((home/'CustomerRehearsal.zip').is_file())
 if __name__=='__main__':unittest.main()

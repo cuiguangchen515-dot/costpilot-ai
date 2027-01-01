@@ -90,7 +90,10 @@ def replay(spec,text,demo=False):
             state['simulation']=sim
             data[tag+'/test.cir']=circuit.encode()
             if log:data[tag+'/ngspice.log']=log.encode()
-        else:state['simulation']=dict(status='NO_APPROVED_TEST_PROFILE',electricalPass=False)
+        else:
+            sim=r['checks']['simulation']
+            state['simulation']={k:sim[k] for k in ('status','referencePass','electricalPass','failed','unmodeled') if k in sim}
+            data[tag+'/checks.json']=cb.de.pack(r['checks'])
         states.append(state)
         data[tag+'/input.json']=json.dumps(specimen,ensure_ascii=False,indent=2).encode()
         data[tag+'/'+b['filename']]=z.read('Project/'+b['filename'])
@@ -128,6 +131,8 @@ def main():
     print('review only',result['case'],'stale quote rejected', 'electrical',gates,'release=false')
     if args.require_spice:
         fault=result.get('negativeTest',{})
-        need(all(gates) and fault.get('status')=='BLOCKED' and fault.get('exitCode')==0 and
-             'outb' in fault.get('failed',[]) and len(fault.get('values',{}))==6,'仿真未通过或缺少可验证的故障检测')
+        need(all(gates),'仿真未通过或存在未覆盖的器件')
+        if not args.input:
+            need(fault.get('status')=='BLOCKED' and fault.get('exitCode')==0 and
+                 'outb' in fault.get('failed',[]) and len(fault.get('values',{}))==6,'缺少可验证的故障检测')
 if __name__=='__main__':main()

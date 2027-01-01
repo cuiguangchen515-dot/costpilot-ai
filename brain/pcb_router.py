@@ -265,20 +265,32 @@ def generate(pads,size=(W,H),antenna=ANT,sensorZones=()):
     order=sorted({p['net'] for p in pads if p['net']},key=lambda n:(
         {'LX':0,'FB':1,'VIN':2,'FUSED':3,'VBUS':4,'V33':6,'GND':7}.get(n,5),n))
     initial=order[:]
+    # Identical deterministic attempts cannot recover. Preserve the original
+    # order transitions but cache failures within this one board only.
+    failed={}
+    def attempt(names,any_contact=False):
+        key=(tuple(names),any_contact)
+        if key in failed:return None,failed[key]
+        result,net=route(pads,names,size,antenna,sensorZones,anyContact=any_contact)
+        if not result:
+            need(net in names,'未完成布线 · 未返回有效阻塞网络。')
+            failed[key]=net
+        return result,net
     for _ in range(4):
-        result,fail=route(pads,order,size,antenna,sensorZones)
+        result,fail=attempt(order)
         if result:return result
         order.remove(fail);order.insert(0,fail)
     # A narrow sensor exit can make the same two nets displace one
     # another. Try interleaving signal and power nets before giving up.
     if sensorZones and len(initial)==4:
         for indices in ((0,2,3,1),(1,3,0,2),(3,2,1,0),(2,0,3,1)):
-            result,fail=route(pads,[initial[i] for i in indices],size,antenna,sensorZones)
+            result,fail=attempt([initial[i] for i in indices])
             if result:return result
     # A blocked nearest grid point need not isolate the tree. Reverse the
     # terminal growth direction and accept contact on the correct layer at
     # any reachable tree cell. Keep all physical obstacles and locks intact.
     for candidate in (initial,initial[::-1],order):
-        result,fail=route(pads,candidate,size,antenna,sensorZones,anyContact=True)
+        result,fail=attempt(candidate,True)
         if result:return result
-    need(False,'未完成布线 · '+fail+'。请调整器件位置或增大板框。')
+    blocked='、'.join(dict.fromkeys(failed.values()))
+    need(False,f'未完成布线 · {blocked} · 已尝试 {len(failed)} 种路径。请调整锁位或增大板框，未生成工程。')

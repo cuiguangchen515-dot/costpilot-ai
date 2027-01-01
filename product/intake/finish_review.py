@@ -72,7 +72,7 @@ def key(spec):
     parts=cb.parse(spec)[1]
     return sorted((p['ref'],p['value'],p['package'],tuple(a['net'] for a in p['pins'])) for p in parts)
 
-def customer(home):
+def customer(home,out=None):
     folder=home/'Customer'
     available=[n for n in ('project.csv','project.enet') if (folder/n).exists()]
     if not available:return dict(status='MISSING',run='NOT_STARTED')
@@ -92,15 +92,35 @@ def customer(home):
     examples=[{k:v for k,v in row.items() if k!='title'} for row in cb.EXAMPLES]
     for n in ['switch.json','closeout/divider.json','Mixed/input.json','RFQ_RC/input.json','RFQ/input.json']:
         examples.append(strict((home/n).read_text('utf-8-sig')))
+    # Include all module combinations from the 24 historical layout inputs.
+    # Width, quantity, locks, and row order do not create an independent board.
+    from itertools import combinations
+    old=['rc','sensor','led','uart']
+    eight=old+['supply','thermistor','sink','rx5']
+    cases=[list(c) for count in range(1,5) for c in combinations(old,count)]
+    cases+=[['invert'],['invert','sink'],['supply','rx5','invert'],old[1:]+['invert'],eight,eight+['invert']]
+    examples.extend(cb.modules(c) for c in cases)
     signature=key(spec)
     need(all(signature!=key(row) for row in examples),'与已知样例重复，不能当成独立客户作品')
+    if out is not None:
+        summary,files=review_flow.replay(spec,change)
+        need(summary['staleQuoteRejected'] and not summary['release'] and
+             [s['digest'] for s in summary['states']]==[cb.digest(spec),cb.digest(revised)],'工程修订回读不一致')
+        files['report.json']=de.pack(summary)
+        local=out/'CustomerRehearsal.zip'
+        with local.open('xb') as fp:fp.write(de.zip_files(files))
+        return dict(status='REHEARSAL_ONLY',run='NOT_STARTED',sourceSHA256=de.sha(content),
+            before=cb.digest(spec),after=cb.digest(revised),independence='UNVERIFIED',
+            simulation=[s['simulation']['status'] for s in summary['states']],
+            staleQuoteRejected=True,release=False,verifiedSavings=None,native='NOT_RUN')
     return dict(status='PREFLIGHT_ONLY',run='NOT_STARTED',sourceSHA256=de.sha(content),
                 before=cb.digest(spec),after=cb.digest(revised),independence='UNVERIFIED')
 
 def procurement_status(home):
     path,status=procurement.run(home)
     r=json.loads((path/'review.json').read_bytes())
-    return dict(status=status,open=len(r['quote']['missing']),verifiedSavings=None,
+    return dict(status=status,open=len(r['quote']['missing']),verifiedSavings=r['verifiedSavings'],
+        receiptSHA256=r.get('receiptSHA256'),supplierAuthenticated=False,
         folder=path.name,partRegister=r['greenhouse']['counts'],
         registered=len(r['greenhouse']['register']['registered']),approvedForPurchase=False)
 
@@ -111,7 +131,7 @@ def main():
                 project=MIXED,checks={})
     jobs={'native':lambda:native(HERE,out)}
     if not sys.argv[1:]:
-        jobs.update(procurement=lambda:procurement_status(HERE),customer=lambda:customer(HERE),
+        jobs.update(procurement=lambda:procurement_status(HERE),customer=lambda:customer(HERE,out),
                     transient=sensor_check.check,mixed=lambda:shape(HERE))
     errors=[]
     for name,fn in jobs.items():
@@ -119,6 +139,9 @@ def main():
         except Exception as e:
             errors.append(name)
             record=dict(status='BLOCKED',reason=str(e)[:500])
+        if name=='procurement' and record.get('status')=='REVIEWED':
+            result['verifiedSavings']=record['verifiedSavings']
+            result['savingsScope']='RC_ONLY_CNY_FEN_BATCH_BALANCED_MINUS_LOW'
         result['checks'][name]=record
         print(name,record.get('status','REFERENCE_ONLY'),record.get('reason',''),flush=True)
         (out/'summary.json').write_bytes(de.pack(result))
