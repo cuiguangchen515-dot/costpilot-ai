@@ -62,8 +62,9 @@ class BatchTests(unittest.TestCase):
             if fault=='install':
                 self.assertEqual(calls,['install.py'])
             else:
-                self.assertEqual(len(calls),19)
-                self.assertEqual(len(set(calls)),19)
+                self.assertEqual(len(calls),20)
+                self.assertEqual(len(set(calls)),20)
+                self.assertIn('test_modules.py',calls)
                 self.assertIn('CostPilot/start.py',calls)
                 self.assertEqual(calls[-1],'finish_review.py')
     def test_scratch_and_summary(self):self._exercise()

@@ -56,9 +56,14 @@ def check(selected,name,spec=None):
     return summary
 
 def reject(spec,why,action='build'):
-    r=request(spec,action)
+    # Every fault in this suite is resolvable from the netlist or bench.
+    # A route or placement failure must not mask the real electrical error.
+    with patch.object(cb,'place',wraps=cb.place) as layout, patch.object(cb.rt,'generate',wraps=cb.rt.generate) as router:
+        r=request(spec,action)
+    layout.assert_not_called()
+    router.assert_not_called()
     assert r['status']=='BLOCKED',f"{action}: expected BLOCKED, got {r['status']}"
-    assert not {'archive','nativeFile','checked','comparison'}.intersection(r),'blocked response returned an artifact'
+    assert not {'board','archive','nativeFile','native','checked','comparison'}.intersection(r),'blocked response returned an artifact'
     assert why in r['reason'],f"{action}: expected {why!r}, got {r['reason']!r}"
     print('BLOCKED',action,r['reason'],flush=True)
     return r['reason']
@@ -96,7 +101,21 @@ def faults(live):
                 ('C1,100n','C1,1u','bias1_pp_a'),('C3,10u','C3,1u','bias3_pp_a'),
                 ('J2,UART-HDR','J2,OTHER','J2 · 混合板器件模型不符')]:
             assert mixed['csv'].count(token)==1,token
-            reasons[why]=reject(dict(mixed,csv=mixed['csv'].replace(token,new)),why)
+            fault=dict(mixed,csv=mixed['csv'].replace(token,new))
+            reasons[why]=reject(fault,why)
+            for action in ('verify','compare','native'):
+                assert reject(fault,why,action)==reasons[why]
+            if why=='bias3_pp_a':
+                # The original 0805 C3 mutation must really run ngspice.
+                projection=cb.electrical_input(cb.parse(fault)[1])
+                report=cb.bench.simulate(dict(parts=projection,digest=cb.digest(fault)),cb.modules)
+                assert report['exitCode']==0 and report['status']=='BLOCKED'
+                assert why in report['failed'] and 0<report['values'][why]<report['limits'][why][0]
+                print('C3 measured', report['values'][why], 'required',report['limits'][why])
+                broken=dict(fault,csv=fault['csv'].replace('V33 SDA,,,','V33 LOST,,,'))
+                reject(broken,'单端网络')
+                with patch.dict(os.environ,NGSPICE_BIN='missing-engine'):
+                    reject(fault,'ngspice')
         # These two gates must use an invalid RX divider regardless of loop order.
         bad_rx=dict(spec,csv=spec['csv'].replace('R16,10k,','R16,36k,'))
         for action in ['verify','compare']:

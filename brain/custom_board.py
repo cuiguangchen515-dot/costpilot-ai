@@ -233,6 +233,18 @@ def compare_content(given,files,board,parts):
     return dict(digest=board['digest'],files=len(files),receivedSHA256=de.sha(given),
                 legacyQuote=old,engineering='MATCH',byteMatch=given==de.zip_files(files))
 
+def electrical_input(parts):
+    # module_bench models the normalized netlist, not placement or copper.
+    return [dict(ref=a['ref'],value=a['value'],package=a['package'],
+                 map={p['num']:p['net'] for p in a['pins']}) for a in parts]
+
+def check_electrical(model,pin):
+    sim=bench.simulate(dict(parts=model,digest=pin),modules)
+    if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
+        why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
+        need(False,'电气仿真阻断导出 · '+why)
+    return sim
+
 def run(body):
     action=body.get('action')
     if action=='modules':return dict(spec=modules(body.get('modules')))
@@ -247,6 +259,10 @@ def run(body):
     form=stock.template(pin,spec['qty'],parts)
     if action=='stock':return stock.bundle(body,form)
     need(action in ('build','verify','native','compare'),'请指定操作。')
+    # Diagnose electrical faults before a value-dependent placement can
+    # obscure them. Stock drafts are separate and never authorize export.
+    model=electrical_input(parts)
+    sim=check_electrical(model,pin)
     # A fixed four-lane maximum keeps large symbols readable.
     loads=[0]*min(4,(len(parts)+3)//4)
     for a in parts:
@@ -271,6 +287,9 @@ def run(body):
     board=bd.audit(sn.c.bridge.docs(io.BytesIO(raw)),parts,nets,places,size,None)
     board.update(filename=title+'.epro2',sha256=de.sha(raw),digest=pin,antenna=[],nativeERC='NOT_RUN',
         verifiedSavings=None,release=False,scope='CUSTOM_NETLIST',qty=spec['qty'])
+    # Reuse the one measurement only for the same audited component map.
+    audited=[{k:p[k] for k in ('ref','value','package','map')} for p in board['parts']]
+    need(audited==model and sim['board']==pin,'回读器件与仿真输入不符，已阻断导出。')
     sensor_report=aht20_model.assess(board)
     if action=='native':
         try:match=de.verify_native(de.blob(body['native'],1500000),de.blob(body['enet'],1000000),raw,parts,board)
@@ -281,10 +300,6 @@ def run(body):
     aligned=sum(any(a is not b and (a['x']==b['x'] or a['y']==b['y']) for b in places) for a in places)
     board['quality']=dict(aligned=aligned,alignmentPercent=round(100*aligned/len(places),1),
         labelBoxes=len(places),vias=len(vias),tracks=len(tracks),lengthMm=board['length'])
-    sim=bench.simulate(board,modules)
-    if sim['status'] not in ('NO_MODEL','PASS','PARTIAL'):
-        why={'NOT_INSTALLED':'未安装 ngspice，请配置 NGSPICE_BIN 后重试','ENGINE_ERROR':'ngspice 执行失败'}.get(sim['status'],'超限或缺测 · '+', '.join(sim.get('failed',[])))
-        need(False,'电气仿真阻断导出 · '+why)
     checks=dict(sensor=sensor_report,catalog=catalog.audit(parts),simulation=sim,routing=quality.metrics(board,moves),digest=pin)
     checks['routing']['optimization']=selection
     files,counts=ger.generate(board,parts)
