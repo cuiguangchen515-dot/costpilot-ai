@@ -2,6 +2,8 @@
 
 ## 1.6.0-preview.4+review.3 · 联合复测
 
+[2027-01-01 联合复测回执](product/intake/ROUTE_REPLAY.md) · 上一次 16 项中 15 项符合预期。已将生成副本的整包字节校验与工程内容校验分开，原始文件仍须逐字节相同。修复后的全套结果待复跑。
+
 [复测说明](product/intake/JOINT_RUN.md) · 评审版。**release=false**，暂不用于采购和生产。
 
 从源码自检需 Python 3.11+、Node 24 和 npm。在仓库根目录运行 `python -I -B -X utf8 product/intake/verify.py`。首次构建需获取依赖。有源和布线扩展回归另需 ngspice，执行 `python -I -S -B -X utf8 product/intake/test_routes_active.py .`。分发包内运行 `python -I -S -B -X utf8 batch_review.py` 即可联合复测。

@@ -1,10 +1,10 @@
-# CostPilot-AI 联合复测 · 2026-12-31
+# CostPilot-AI 联合复测 · 2027-01-01
 
 **本次是一份开发预览，release=false。** 适用范围为已支持封装和明确接线的双层低速小板。请勿用于直接投产或下单。
 
 ## 一次检测
 
-本包已修复测试入口。先看 00_复核结论.md，本次只需补软件联合回归。
+本包已修复跨平台工程比对和无参数入口。先看 00_复核结论.md，本次只需补软件联合回归。
 
 1. 解压到短路径。使用 Python 3.11 或更新版本和 ngspice 控制台。若未加入 PATH，可把 NGSPICE_BIN 指向 ngspice_con.exe 的绝对路径。不要把报价、客户文件、令牌或截图放进空白测试目录。
 2. Windows 双击 `00_Run_All.cmd`，也可在解压目录执行 `python -I -S -B -X utf8 batch_review.py`。程序校验清单，在临时副本中运行。整个流程不调用商城，不上传文件。结束后看同级 CostPilot-Check-* 中的 summary.json、各项日志及 Muse_return_Offline.zip。仅回传该小包。若启动前校验失败，不得删改清单，请重新解压。

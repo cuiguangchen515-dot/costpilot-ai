@@ -1,7 +1,12 @@
 """Run offline from repo or portable runtime. No external board or account."""
-import itertools, sys, json, hashlib
+import base64, itertools, sys, json
 from pathlib import Path
-sys.path.insert(0,str(Path(sys.argv[1]).resolve()/'brain'))
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here))
+from route_proof import runtime,check_project,PINS
+try:root=runtime(here,sys.argv[1:])
+except ValueError as exc:raise SystemExit(str(exc))
+sys.path.insert(0,str(root/'brain'))
 import custom_board as cb
 from intake_files import InputError
 if not __debug__: raise SystemExit("assertions required")
@@ -33,8 +38,12 @@ def case(keys,dx=0,dy=0):
             assert sum(k.startswith('inv_') for k in s['values'])==7
     if 'sensor' in keys:
         assert r['checks']['sensor']['protocol']=='PASS'
+    if (dx,dy)==(0,0) and keys in (bad,full,full+['invert']):
+        name='V33' if keys==bad else 'Eight' if keys==full else 'Nine'
+        assert b['filename']==PINS[name]['file'],name
+        info=check_project(name,base64.b64decode(r['nativeFile'],validate=True),b['sha256'])
+        print('EPRO2',json.dumps(info,sort_keys=True),flush=True)
     if keys==full:
-        assert b['sha256']=='fab59dd4247dfc023c9d24be00c30da0d39db6b758e7b52f5b84b4a51cff0c2d'
         assert len(s['values'])==34
     if keys==full+['invert']:
         assert len(s['values'])==41 and len(b['pads'])==87
@@ -42,6 +51,13 @@ def case(keys,dx=0,dy=0):
           s['status'],len(s.get('values',{})),b['sha256'],flush=True)
     return b['sha256']
 
+# In the portable kit, independently authenticate the supplied archives.
+# A regenerated archive never replaces an original.
+if (here/'CostPilot').is_dir():
+    for key,pin in PINS.items():
+        source=here/('Mixed' if key=='Eight' else 'Cases')/pin['file']
+        check_project(key,source.read_bytes(),pin['archive'],original=True)
+    print('ORIGINAL EPRO2 BYTE MATCH 3/3',flush=True)
 cases=[list(c) for n in range(1,5) for c in itertools.combinations(old,n)]
 cases+=[['invert'],['invert','sink'],['supply','rx5','invert'],bad+['invert'],full,full+['invert']]
 seen=[case(c) for c in cases]
